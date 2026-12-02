@@ -1,39 +1,40 @@
 /* V4 交付页样式。按钮类选择器统一挂在 .agentv2 下：
    全局 `.agentv2 button`（类+元素）优先级高于裸 `.v4-*`（类），
-   不挂父级时未选中的交付卡片会被全局青绿色按钮样式覆盖。 */
+   不挂父级时未选中的交付卡片会被全局青绿色按钮样式覆盖。
+   配色与 V3 工作台一致：白底、#173a3d 正文、#d8e2e3 描边，强调色沿用 V4 紫。 */
 .v4-deliveries{display:flex;flex-direction:column;gap:16px}
 .v4-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .v4-head h2{margin:4px 0 6px}
-.v4-badge{border:1px solid #343a46;border-radius:999px;padding:6px 12px;color:#aeb4c0;font-size:12px;white-space:nowrap}
+.v4-badge{border:1px solid #d8e2e3;border-radius:999px;padding:6px 12px;color:#627d7f;font-size:12px;white-space:nowrap}
 .v4-grid{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:16px;align-items:start}
 .v4-list{display:flex;flex-direction:column;gap:10px}
-.agentv2 .v4-item{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border:1px solid #2b303a;border-radius:12px;background:#141820;color:inherit;cursor:pointer}
-.agentv2 .v4-item:hover,.agentv2 .v4-item.active{border-color:#7c5cff;background:#191d29}
-.v4-item small{color:#8d94a3;font-size:11px;word-break:break-all}
-.v4-item span{color:#9aa0ad;font-size:12px}
-.v4-detail{min-width:0;border:1px solid #2b303a;border-radius:14px;background:#141820;padding:18px}
+.agentv2 .v4-item{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border:1px solid #d8e2e3;border-radius:12px;background:#fff;color:#173a3d;cursor:pointer}
+.agentv2 .v4-item:hover,.agentv2 .v4-item.active{border-color:#6b4ee6;background:#f5f2ff}
+.v4-item small{color:#627d7f;font-size:11px;word-break:break-all}
+.v4-item span{color:#627d7f;font-size:12px}
+.v4-detail{min-width:0;border:1px solid #d8e2e3;border-radius:14px;background:#fff;padding:18px}
 .v4-detail-head h3{margin:6px 0}
-.v4-detail-head small{color:#8d94a3;word-break:break-all}
-.v4-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;border-bottom:1px solid #2b303a;padding-bottom:10px}
-.agentv2 .v4-tabs button{border:1px solid #343a46;border-radius:999px;background:#1b202b;color:inherit;padding:6px 12px;cursor:pointer}
-.agentv2 .v4-tabs button.active{background:#7c5cff;border-color:#7c5cff;color:#fff}
+.v4-detail-head small{color:#627d7f;word-break:break-all}
+.v4-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;border-bottom:1px solid #cadada;padding-bottom:10px}
+.agentv2 .v4-tabs button{border:1px solid #bfcfd0;border-radius:999px;background:#fff;color:#173a3d;padding:6px 12px;cursor:pointer}
+.agentv2 .v4-tabs button.active{background:#6b4ee6;border-color:#6b4ee6;color:#fff}
 .v4-stack{display:flex;flex-direction:column;gap:10px}
-.v4-lede{font-size:16px;line-height:1.55;color:#eef0f4}
-.v4-copy{white-space:pre-wrap;background:#0f1218;border:1px solid #2b303a;border-radius:10px;padding:14px;line-height:1.65}
+.v4-lede{font-size:16px;line-height:1.55;color:#173a3d}
+.agentv2 .v4-copy{white-space:pre-wrap;background:#f7faf9;border:1px solid #d8e2e3;border-radius:10px;padding:14px;line-height:1.65;color:#173a3d}
 .v4-facts{padding-left:18px;display:flex;flex-direction:column;gap:8px}
-.v4-facts span{display:block;color:#9aa0ad;font-size:12px;margin-top:2px}
-.v4-hero{border-left:3px solid #7c5cff;padding:8px 12px;background:#10141d}
+.v4-facts span{display:block;color:#627d7f;font-size:12px;margin-top:2px}
+.v4-hero{border-left:3px solid #6b4ee6;padding:8px 12px;background:#f5f2ff}
 .v4-hero h3{margin:4px 0}
 .v4-refs{display:flex;flex-direction:column;gap:8px;padding-left:18px}
-.v4-refs a{display:block;color:#9d8cff;font-size:12px;margin-top:3px}
-.v4-refs small{display:block;color:#8d94a3;margin-top:3px}
+.agentv2 .v4-refs a{display:block;color:#5b46d6;font-size:12px;margin-top:3px}
+.v4-refs small{display:block;color:#627d7f;margin-top:3px}
 .v4-checks{padding-left:18px}
-.v4-checks .ok{color:#45c486}
-.v4-checks .bad{color:#e07777}
-.v4-review{border-left:3px solid #d6a756;padding-left:8px}
-.v4-review-approved{border-color:#45c486}
-.v4-review-draft{border-color:#8d94a3}
-.v4-review-box{display:flex;flex-direction:column;gap:4px;border:1px solid #3a3f4b;border-radius:10px;background:#10141d;padding:12px;margin-top:10px}
-.v4-review-box span{color:#b8beca;font-size:13px}
-.v4-muted{color:#9aa0ad;font-size:13px}
+.v4-checks .ok{color:#157f52}
+.v4-checks .bad{color:#b23a3a}
+.v4-review{border-left:3px solid #b8862f;padding-left:8px}
+.v4-review-approved{border-color:#1f8a5b}
+.v4-review-draft{border-color:#8a9c9d}
+.v4-review-box{display:flex;flex-direction:column;gap:4px;border:1px solid #d8e2e3;border-radius:10px;background:#f8faf9;padding:12px;margin-top:10px}
+.v4-review-box span{color:#4a6365;font-size:13px}
+.v4-muted{color:#627d7f;font-size:13px}
 @media (max-width:860px){.v4-grid{grid-template-columns:1fr}}
