@@ -4,12 +4,12 @@ import {isPublicResults} from './lib/publicResults';
 import {HotspotWorkbench,GameCoverage,RiskNotice} from './V3Hotspots';
 import {Library,IntelligenceLibrary,materialGroups,growthGroups} from './V3Library';
 import {DeliveryActions,SourceReferences} from './V3Delivery';
-import V4Deliveries from './V4Deliveries';
+import {useV4Deliveries,V4EntryDetail,type V4Entry} from './V4Content';
 import ProviderDialog from './V3ProviderSettings';
 import './v2-app.css';
 import './v3-app.css';
 
-const views=[['discover','热点发现'],['tracking','事件跟踪'],['intelligence','情报档案'],['materials','素材库'],['growth','增长创意'],['deliveries','V4 交付']] as const;
+const views=[['discover','热点发现'],['tracking','事件跟踪'],['intelligence','情报档案'],['materials','素材库'],['growth','增长创意']] as const;
 type View=typeof views[number][0];
 const time=(v?:string)=>v?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(v)):'未确认';
 const kind:Record<string,string>={...materialGroups};
@@ -19,6 +19,7 @@ export default function V3Workspace(){
  const [data,setData]=useState<any>(null),[view,setView]=useState<View>('discover'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [topic,setTopic]=useState<any>(null),[domain,setDomain]=useState(''),[filtered,setFiltered]=useState<any[]>([]);
  const [settings,setSettings]=useState(false),settingsOpener=useRef<HTMLElement|null>(null);
+ const v4=useV4Deliveries();
  async function refresh(){setData(await v3Api.overview());setError('');}
  async function openTopic(id:string,switchView=true){setError('');try{setTopic(await v3Api.topic(id));if(switchView)setView('discover');}catch(e){setError((e as Error).message);}}
  useEffect(()=>{document.title='TapTap 情报与素材 AI · V3';let live=true;if(isPublicResults){setUser({actor:'公开成果'});void refresh().catch(e=>live&&setError(e.message));}else if(auth.get())void v3Api.me().then(async u=>{if(live){setUser(u);await refresh();}}).catch(e=>live&&setError(e.message));return()=>{live=false;};},[]);
@@ -31,18 +32,17 @@ export default function V3Workspace(){
  if(!user)return <main className="agentv2 agentv2-login"><section><p className="v2-eyebrow">TAPTAP / V3 ALPHA 18</p><h1>情报、素材与增长创意，打开即可查看。</h1><p>后台持续发现、研究并归类；你可以查看成果，也可以沿来源核查。</p><form onSubmit={e=>{e.preventDefault();setBusy(true);void v3Api.login(actor,password).then(async u=>{setUser(u);setPassword('');await refresh();}).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}><label>账号<input autoComplete="username" value={actor} onChange={e=>setActor(e.target.value)} required/></label><label>密码<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><button disabled={busy}>进入</button></form>{error&&<p role="alert">{error}</p>}<small>使用本机已配置的账号登录。</small></section></main>;
  const hotspots=domain?filtered:(data?.hotspots||[]);
  const tracked=[...(data?.hotspots||[]),...(data?.game_coverage?.briefs||[])].filter((v,i,a)=>a.findIndex(x=>x.topic_id===v.topic_id)===i);
- const materials=data?.materials||[],creatives=data?.creatives||[];
+ const materials=[...(data?.materials||[]),...v4.material],creatives=[...(data?.creatives||[]),...v4.creative];
  return <div className="agentv2 agentv3"><header className="v2-header"><a className="v2-brand" href="?version=3">TapTap <span>情报与素材 AI / V3 Alpha 18</span></a><div><span>{user.actor}</span>{!isPublicResults&&<>{(user.role==='operator'||user.role==='admin')&&<button onClick={e=>{settingsOpener.current=e.currentTarget;setSettings(true);}}>模型设置</button>}<a href="?version=2">V2</a><a href="?version=1">V1</a><button onClick={()=>{auth.clear();setUser(null);setData(null);}}>退出</button></>}</div></header><main className="v2-shell"><div className="v2-heading"><div><p className="v2-eyebrow">自动发现 · 持续补查 · 独立判断 · 归类交付</p><h1>为 TapTap 发现下一次增长机会</h1><p>先看已经整理好的成果；需要核查时，打开事件解读、来源和版本。</p></div></div>
   {error&&<p className="v2-error" role="alert">{error}</p>}
-  <div className="v2-metrics"><span>已解读热点<b>{data?.counts.hotspots??'—'}</b></span><span>游戏情报<b>{data?.counts.game_signal??'—'}</b></span><span>可用素材<b>{data?.counts.usable_materials??'—'}</b></span><span>增长创意<b>{creatives.length}</b></span></div>
+  <div className="v2-metrics"><span>已解读热点<b>{data?.counts.hotspots??'—'}</b></span><span>游戏情报<b>{(data?.game_signals?.length||0)+v4.intelligence.length}</b></span><span>可用素材<b>{materials.length}</b></span><span>增长创意<b>{creatives.length}</b></span></div>
   {data&&<p className="v3-auto-summary" role="status">{isPublicResults?<>公开成果 · 最近交付 {time(data.latest_delivery_at)} · 同步 {time(data.publication?.generated_at)}。{Date.now()-Date.parse(data.publication?.generated_at)>90*60000?'后台成果已超过90分钟未同步，当前展示最后一次保存的内容。':data.publication?.automation_status?.ai==='waiting_quota'?`${data.publication.automation_status.collection==='running'?'采集继续':'采集暂停'} · AI 整理等待额度恢复，已有成果可查看。`:data.publication?.automation_status?.ai==='waiting_provider'?'AI 服务等待重试，网站自动读取已交付成果。':data.publication?.automatic_enabled?'后台自动处理，网站自动读取更新。':'后台已暂停，当前展示保存的成果。'}</>:<>{data.schedule.enabled?'后台持续采集':'后台采集已暂停'} · {data.active_run?'正在处理新线索，已交付内容可继续查看':`最近交付 ${time(data.latest_delivery_at)}`}。{data.model_gate.status==='deferred'?(data.model_gate.manual_resume?'AI 整理等待额度恢复，已有成果可查看。':'AI 服务暂时等待重试，已有成果保留。'):'情报、素材和创意分别评估；缺少依据的事项会自动安排补查。'}</>}</p>}
   <nav className="v2-nav" aria-label="V3 工作台">{views.map(([id,label])=><button key={id} aria-current={view===id?'page':undefined} onClick={()=>setView(id)}>{label}</button>)}</nav>
   {view==='discover'&&<><div className="v2-section-head"><div><h2>热点发现与解读</h2><p className="v2-muted">标题说明发生了什么，打开后查看背景、时间线和讨论。</p></div><label className="v3-domain-filter">领域<select aria-label="发现领域" value={domain} onChange={e=>{setFiltered([]);setDomain(e.target.value);setTopic(null);}}><option value="">全部</option>{['综合','社会','娱乐','文化','生活方式','游戏'].map(d=><option key={d}>{d}</option>)}</select></label></div><HotspotWorkbench hotspots={hotspots} candidates={[]} topic={topic} openTopic={id=>void openTopic(id)} Source={Source}/>{(!domain||domain==='游戏')&&<GameCoverage value={data?.game_coverage} openTopic={id=>void openTopic(id)}/>}</>}
   {view==='tracking'&&<><h2>事件跟踪</h2><p className="v2-muted">已有解读的事件持续补查，新增证据持续写入；后续进展保留独立事件，再通过有来源的关联连接。</p><HotspotWorkbench hotspots={tracked} candidates={[]} topic={topic} openTopic={id=>void openTopic(id,false)} Source={Source}/></>}
-  {view==='intelligence'&&<section><h2>情报档案</h2><p className="v2-muted">面向 TapTap 内容与运营：游戏变化、玩家需求、社区创作及值得留意的风险。选择分类后打开详情。</p><IntelligenceLibrary items={data?.game_signals||[]} openTopic={id=>void openTopic(id)}/></section>}
-  {view==='materials'&&<section><h2>素材库</h2><p className="v2-muted">按用途整理可编辑的文案、脚本、表达与游戏改编。每项保留适用场景、使用边界和来源。</p><Library items={materials} groups={materialGroups} category={m=>m.kind} id={m=>m.material_id} title={m=>m.title} summary={m=>m.application?.delivery?.body||m.content} empty="暂时没有符合条件的素材。主 Agent 会独立判断可用表达，并持续制作游戏内容。">{m=><Material item={m}/>}</Library></section>}
-  {view==='deliveries'&&<V4Deliveries/>}
-  {view==='growth'&&<section><h2>增长创意</h2><p className="v2-muted">按目标归类的方案，包含人群、创意机制、传播路径、TapTap 承接动作和制作内容。效果尚未验证。</p><Library items={creatives} groups={growthGroups} category={i=>i.payload.category||'unclassified'} id={i=>i.creative_id} title={i=>i.payload.title} summary={i=>i.payload.hook} empty="暂时没有符合条件的增长创意。后台会继续寻找机会；负面、争议和证据不足的事件不会强行制作。">{i=><Creative item={i} openTopic={id=>void openTopic(id)}/>}</Library></section>}
+  {view==='intelligence'&&<section><h2>情报档案</h2><p className="v2-muted">面向 TapTap 内容与运营：游戏变化、玩家需求、社区创作及值得留意的风险。选择分类后打开详情。</p><IntelligenceLibrary items={[...(data?.game_signals||[]),...v4.intelligence]} openTopic={id=>void openTopic(id)}/></section>}
+  {view==='materials'&&<section><h2>素材库</h2><p className="v2-muted">按用途整理可编辑的文案、脚本、表达与游戏改编。每项保留适用场景、使用边界和来源。</p><Library items={materials} groups={materialGroups} category={m=>m.__v4?'v4_delivery':m.kind} id={m=>m.material_id} title={m=>m.title} summary={m=>m.application?.delivery?.body||m.content} empty="暂时没有符合条件的素材。主 Agent 会独立判断可用表达，并持续制作游戏内容。">{m=>m.__v4?<V4EntryDetail entry={m as V4Entry}/>:<Material item={m}/>}</Library></section>}
+  {view==='growth'&&<section><h2>增长创意</h2><p className="v2-muted">按目标归类的方案，包含人群、创意机制、传播路径、TapTap 承接动作和制作内容。效果尚未验证。</p><Library items={creatives} groups={growthGroups} category={i=>i.__v4?'v4_delivery':(i.payload.category||'unclassified')} id={i=>i.creative_id} title={i=>i.payload.title} summary={i=>i.payload.hook} empty="暂时没有符合条件的增长创意。后台会继续寻找机会；负面、争议和证据不足的事件不会强行制作。">{i=>i.__v4?<V4EntryDetail entry={i as V4Entry}/>:<Creative item={i} openTopic={id=>void openTopic(id)}/>}</Library></section>}
   <footer className="v2-footer">V3 Alpha 18 · {isPublicResults?'网站每分钟检查成果更新；完整原文与研究截图在本地核查。':'后台自动处理，页面每15秒更新。'}公开来源有覆盖限制；事实与假设、来源表达与原创内容分别保留。V1 / V2 可独立查看。</footer>
  {settings&&!isPublicResults&&<ProviderDialog refresh={refresh} close={()=>setSettings(false)} returnFocus={settingsOpener.current}/>}
  </main></div>;

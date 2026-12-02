@@ -40,3 +40,4 @@
 .v3-provider-settings .v3-provider-check{flex-direction:row;align-items:center}.v3-provider-check input{width:auto;flex-shrink:0}
 .v3-provider-settings .v3-provider-error{color:#91402f;background:#fff4ef;padding:10px;border-radius:8px}.v3-provider-success{color:#286b56;background:#eff8f2;padding:10px;border-radius:8px}
 @media(max-width:600px){.v3-provider-grid{grid-template-columns:1fr}.v3-provider-settings form{padding:12px}.v3-provider-settings select{font-size:13px}}
+.v3-source-tag{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid #e2c98f;border-radius:999px;background:#fdf7e8;color:#8a5a12;font-size:11px;font-weight:500;white-space:nowrap}
