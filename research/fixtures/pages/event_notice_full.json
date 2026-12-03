@@ -1,0 +1,43 @@
+{
+  "schema": "acquisition-fixture-v0.1",
+  "page_id": "event_notice_full",
+  "label": "完整活动公告页（研究层合成样本，用于端到端 ingest 验证）",
+  "source_note": "合成样本：按 browser_worker 输出结构构造，不是真实站点录制；不引用任何真实游戏文案",
+  "url": "https://www.taptap.cn/example/research-notice-001",
+  "title": "海风灯塔主题活动公告（合成）",
+  "viewport": [1440, 1000],
+  "scroll_height": 4200,
+  "blocked_reason": null,
+  "dom_text": "社区 首页 活动 我的\n海风灯塔主题活动公告（合成）\n本次活动由虚拟工作室「海风社」官方公布，将于2026年12月10日正式开启，持续至2026年12月31日。活动期间，玩家可以前往游戏内活动页参与「点亮灯塔」任务，每日完成一次任务即可获得一枚虚拟徽章，集齐五枚徽章可兑换限定头像框。本次活动为虚构示例，仅用于验证研究流程，不代表任何真实游戏或平台的活动安排。官方提示：活动奖励领取需要绑定账号，未绑定账号的玩家无法领取；活动页面在每日23:00至次日01:00进行维护，维护期间无法参与。\n玩家评论（合成）：\n看起来活动时间够长。\n奖励要是能多一点就好了。\n© 合成样本，仅用于离线机制评测",
+  "regions": [
+    {"region_id": "nav", "role": "navigation", "bbox": [0, 0, 1440, 80],
+     "text": "社区 首页 活动 我的", "visual_text": "", "lazy": false,
+     "requires": null, "blocked": false, "scroll_y": 0},
+    {"region_id": "article", "role": "article_body", "bbox": [160, 100, 1120, 900],
+     "text": "海风灯塔主题活动公告（合成）。本次活动由虚拟工作室「海风社」官方公布，将于2026年12月10日正式开启，持续至2026年12月31日。活动期间，玩家可以前往游戏内活动页参与「点亮灯塔」任务，每日完成一次任务即可获得一枚虚拟徽章，集齐五枚徽章可兑换限定头像框。本次活动为虚构示例，仅用于验证研究流程，不代表任何真实游戏或平台的活动安排。官方提示：活动奖励领取需要绑定账号，未绑定账号的玩家无法领取；活动页面在每日23:00至次日01:00进行维护，维护期间无法参与。",
+     "visual_text": "", "lazy": false, "requires": null, "blocked": false, "scroll_y": 100},
+    {"region_id": "rules", "role": "activity_rules", "bbox": [160, 1100, 1120, 700],
+     "text": "活动规则（合成）：参与方式为每日登录后完成一次「点亮灯塔」任务；奖励为五枚徽章兑换限定头像框；活动时间为2026年12月10日至2026年12月31日。",
+     "visual_text": "", "lazy": false, "requires": null, "blocked": false, "scroll_y": 1100},
+    {"region_id": "comments", "role": "comments", "bbox": [160, 2000, 1120, 600],
+     "text": "玩家评论（合成）：看起来活动时间够长。奖励要是能多一点就好了。",
+     "visual_text": "", "lazy": false, "requires": null, "blocked": false, "scroll_y": 2000},
+    {"region_id": "footer", "role": "footer", "bbox": [0, 3000, 1440, 100],
+     "text": "© 合成样本，仅用于离线机制评测", "visual_text": "", "lazy": false,
+     "requires": null, "blocked": false, "scroll_y": 3000}
+  ],
+  "objectives": [
+    {"objective_id": "confirmed", "question": "该活动是否已正式公布？",
+     "answer_kind": "presence", "region_hints": ["article_body", "activity_rules"],
+     "required": true, "expected_answer": "官方公布", "expected_region_role": "article_body"},
+    {"objective_id": "window", "question": "活动开始与结束时间是什么？",
+     "answer_kind": "date", "region_hints": ["article_body", "activity_rules"],
+     "required": true, "expected_answer": "2026年12月10日", "expected_region_role": "article_body"},
+    {"objective_id": "participation", "question": "参与方式是什么？",
+     "answer_kind": "text", "region_hints": ["activity_rules", "article_body"],
+     "required": true, "expected_answer": "点亮灯塔", "expected_region_role": "activity_rules"},
+    {"objective_id": "rewards", "question": "活动奖励是什么？",
+     "answer_kind": "text", "region_hints": ["activity_rules", "article_body"],
+     "required": true, "expected_answer": "限定头像框", "expected_region_role": "activity_rules"}
+  ]
+}

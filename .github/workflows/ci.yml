@@ -65,7 +65,9 @@ jobs:
           python -m unittest discover -s runtime/tests -p "test_*.py"
           python -m unittest discover -s games/tests -p "test_*.py"
           python -m unittest discover -s acquisition/tests -p "test_*.py"
+          python -m unittest discover -s acquisition/providers/tests -p "test_*.py"
           python -m unittest discover -s context/tests -p "test_*.py"
+          python -m unittest discover -s research/tests -p "test_*.py"
           python -m unittest discover -s scripts/tests -p "test_*.py"
 
       - name: Guard current publication index

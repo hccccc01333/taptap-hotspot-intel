@@ -6,6 +6,7 @@ patterns, validates the package, and renders a self-contained interactive HTML
 preview.
 
 Important boundaries:
+- optional short-post signal cards are local-review-only and never fact packs;
 - reference patterns are project-original structures, not TapTap official rules;
 - "generation" here is deterministic assembly, not a new model call;
 - growth creative is a draft with explicit preconditions, not a promised action;
@@ -20,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 DELIVERY_SCHEMA = 'v4-delivery-v0.1'
+SIGNAL_CARD_SCHEMA = 'v4-signal-card-v0.1'
 DELIVERY_TYPES = ('intelligence', 'material', 'growth_creative')
 
 
@@ -130,6 +132,10 @@ def build_delivery(event: dict[str, Any], evidence: dict[str, Any],
             creative_generation = {'generator': 'model', 'ok': False,
                                    'error': str(generated.get('error') or 'unknown')}
     quote_checks = final.get('quote_checks') if isinstance(final.get('quote_checks'), dict) else {}
+    acquisition = evidence.get('acquisition') if isinstance(evidence.get('acquisition'), dict) else {}
+    acquisition_summary = ({key: acquisition.get(key) for key in
+                            ('schema', 'policy', 'page_version', 'captures', 'cost',
+                             'steps', 'stop_reason')} if acquisition else None)
     package = {
         'schema': DELIVERY_SCHEMA,
         'event': {'event_id': event.get('event_id'), 'title': event.get('title'),
@@ -155,6 +161,7 @@ def build_delivery(event: dict[str, Any], evidence: dict[str, Any],
             'source_url': evidence.get('article', {}).get('url') or event.get('url'),
             'article_title': evidence.get('article', {}).get('title'),
             'fetched_at': evidence.get('article', {}).get('fetched_at'),
+            'acquisition': acquisition_summary,
         },
         'checks': validate_delivery({
             'intelligence': intel, 'material': material,
@@ -215,7 +222,54 @@ def load_delivery_index(root: str | Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+def render_signal_html(package: dict[str, Any]) -> str:
+    """Render a conservative short-post signal card, never a fact pack."""
+    event = package.get('event') or {}
+    card = package.get('signal_card') or {}
+    review = package.get('review') or {}
+    checks = (package.get('checks') or {}).get('checks') or {}
+    source_url = str(card.get('source_url') or event.get('url') or '')
+    safe_url = source_url if source_url.startswith(('https://', 'http://')) else ''
+    unknowns_html = ''.join(
+        f'<li>{html.escape(str(item))}</li>' for item in card.get('unknowns') or [])
+    checks_html = ''.join(
+        f'<li class="{"ok" if ok else "bad"}">{html.escape(str(name))}: '
+        f'{"通过" if ok else "待补"}</li>' for name, ok in checks.items())
+    return f'''<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(str(event.get('title') or '短帖信号卡'))}｜V4 信号卡</title>
+<style>
+:root{{--bg:#0f1115;--card:#171a21;--text:#e8eaed;--muted:#9aa0a6;--accent:#7c5cff;--ok:#45c486;--bad:#e07777}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,"Segoe UI",sans-serif}}
+main{{max-width:900px;margin:0 auto;padding:28px}}header{{margin-bottom:18px}}
+h1{{font-size:22px;margin:0 0 8px}}h2{{font-size:18px;margin-top:0}}.muted{{color:var(--muted);font-size:13px}}
+.card,.checks{{background:var(--card);border:1px solid #262a33;border-radius:14px;padding:20px;margin-top:16px}}
+blockquote{{margin:14px 0;padding:14px 16px;border-left:3px solid var(--accent);background:#101318;white-space:pre-wrap}}
+dl{{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}}dt{{color:var(--muted)}}dd{{margin:0;overflow-wrap:anywhere}}
+a{{color:#9d8cff}}ul{{padding-left:20px}}.ok{{color:var(--ok)}}.bad{{color:var(--bad)}}
+.boundary{{border:1px solid #6b5430;background:#201a12;border-radius:10px;padding:12px}}
+</style></head><body><main>
+<header><h1>{html.escape(str(event.get('title') or '短帖信号卡'))}</h1>
+<p class="muted">短帖信号卡 · 不是事件事实包 · 状态：{html.escape(str(review.get('status') or package.get('status') or 'draft'))}</p>
+<p class="muted">人工审核：{html.escape(str(review.get('reviewer') or '尚未完成'))}</p></header>
+<section class="card" aria-labelledby="signal-title"><h2 id="signal-title">作者原话（逐字摘录）</h2>
+<blockquote>{html.escape(str(card.get('quote') or ''))}</blockquote>
+<dl><dt>来源</dt><dd>{f'<a href="{html.escape(safe_url, quote=True)}" target="_blank" rel="noreferrer">{html.escape(source_url)}</a>' if safe_url else html.escape(source_url)}</dd>
+<dt>发布时间</dt><dd>{html.escape(str(card.get('published_at') or '未知'))}</dd>
+<dt>取证时间</dt><dd>{html.escape(str(card.get('observed_at') or '未知'))}</dd>
+<dt>页面版本</dt><dd>{html.escape(str(card.get('page_version') or '未知'))}</dd>
+<dt>证据定位</dt><dd>{html.escape(str(card.get('capture_id') or '未知'))}</dd></dl>
+<h2>未知与边界</h2><ul>{unknowns_html}</ul>
+<p class="boundary">该卡只保留作者原话与来源，不生成事实、不推断社区多数意见、不形成素材或增长创意；未发布，也不构成发布许可。</p></section>
+<section class="checks" aria-labelledby="checks-title"><h2 id="checks-title">机械检查</h2><ul>{checks_html}</ul>
+<p class="muted">机械检查只证明摘录与取证绑定，不等于事实核验或人工批准。</p></section>
+</main></body></html>'''
+
+
 def render_html(package: dict[str, Any]) -> str:
+    if package.get('delivery_kind') == 'signal_card':
+        return render_signal_html(package)
     event = package.get('event') or {}
     intel = package.get('intelligence') or {}
     material = package.get('material') or {}

@@ -199,7 +199,8 @@ class DailyDeliveryTests(unittest.TestCase):
             package['status'] = 'approved'; package['review'] = {'status': 'approved', 'risks': []}
             (old / 'delivery.json').write_text(json.dumps(package, ensure_ascii=False), encoding='utf-8')
             packs = root / 'packs'; make_pack(packs, 'new', '101')
-            (packs / 'summary.json').write_text(json.dumps({'events': [{'event_id': 'new'}]}), encoding='utf-8')
+            (packs / 'summary.json').write_text(json.dumps(
+                {'events': [{'event_id': 'new', 'delivered': True}]}), encoding='utf-8')
             build_pack(packs, out)
             index = json.loads((out / 'index.json').read_text(encoding='utf-8'))
             self.assertEqual([row['event_id'] for row in index['deliveries']], ['old', 'new'])

@@ -8,27 +8,137 @@ publisher.
 from __future__ import annotations
 
 import argparse
+import copy
 import html
 import json
-import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from context.delivery import DELIVERY_TYPES, build_delivery, render_html  # noqa: E402
+from context.delivery_review import is_safe_event_id  # noqa: E402
+from context.engine import browser_page_version  # noqa: E402
 from context.file_io import atomic_write_json, atomic_write_text, output_lock  # noqa: E402
 from context.reference_library import load_library  # noqa: E402
 
 
 def _read_final(folder: Path) -> dict:
-    for name in ('final.json', 'accepted.json'):
-        path = folder / name
-        if path.is_file():
-            return json.loads(path.read_text(encoding='utf-8'))
-    return {}
+    paths = [folder / name for name in ('final.json', 'accepted.json')
+             if (folder / name).is_file()]
+    if not paths:
+        return {}
+    latest = max(paths, key=lambda path: path.stat().st_mtime_ns)
+    return json.loads(latest.read_text(encoding='utf-8'))
+
+
+def _invalidation_receipt_path(out_dir: Path, event_id: str) -> Path:
+    return out_dir / '.invalidations' / f'{event_id}.json'
+
+
+def _load_invalidation_receipts(out_dir: Path) -> list[dict[str, Any]]:
+    receipts: list[dict[str, Any]] = []
+    for path in sorted((out_dir / '.invalidations').glob('*.json')):
+        try:
+            receipt = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if (isinstance(receipt, dict) and is_safe_event_id(path.stem)
+                and receipt.get('event_id') == path.stem):
+            if not isinstance(receipt.get('review_history', []), list):
+                receipt['review_history'] = []
+            receipts.append(receipt)
+    return receipts
+
+
+def _invalidate_existing(out_dir: Path, event_id: str, reason: str) -> dict[str, Any]:
+    """Persist a receipt before deleting stale files; retries reuse the receipt."""
+    path = out_dir / event_id / 'delivery.json'
+    receipt_path = _invalidation_receipt_path(out_dir, event_id)
+    receipt: dict[str, Any] | None = None
+    if receipt_path.is_file():
+        try:
+            candidate = json.loads(receipt_path.read_text(encoding='utf-8'))
+            if isinstance(candidate, dict) and candidate.get('event_id') == event_id:
+                receipt = candidate
+        except (OSError, ValueError):
+            pass
+    if path.is_file():
+        try:
+            package = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            package = {}
+        if not isinstance(package, dict):
+            package = {}
+        review = package.get('review') or {}
+        if not isinstance(review, dict):
+            review = {}
+        history = package.get('review_history') or []
+        if not isinstance(history, list):
+            history = []
+        receipt = {
+            'event_id': event_id, 'invalidated_at': datetime.now(timezone.utc).isoformat(),
+            'reason': reason, 'previous_status': package.get('status'),
+            'previous_review_status': review.get('status'),
+            'previous_content_hash': review.get('content_hash'),
+            'review_history': history,
+        }
+    if receipt is None:
+        receipt = {'event_id': event_id,
+                   'invalidated_at': datetime.now(timezone.utc).isoformat(), 'reason': reason}
+    # The receipt is the crash-safe source of truth and must land before unlink.
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write_json(receipt_path, receipt)
+    for name in ('delivery.json', 'preview.html'):
+        (out_dir / event_id / name).unlink(missing_ok=True)
+    return receipt
+
+
+def _enrich_research_fields(package: dict, final: dict) -> bool:
+    """把研究层产出（分区/标题候选/增长假设）并入交付包。
+
+    只对 ``research-event-pack`` 生成的 final 生效；旧事件包保持原样。
+    返回是否发生了注入，调用方据此决定是否重算审核哈希。
+    """
+    if final.get('schema') != 'research-event-pack-v0.1':
+        return False
+    parsed = final.get('parsed') if isinstance(final.get('parsed'), dict) else {}
+    if not parsed:
+        return False
+    intel = parsed.get('intelligence') if isinstance(parsed.get('intelligence'), dict) else {}
+    material = parsed.get('material') if isinstance(parsed.get('material'), dict) else {}
+    changed = False
+    sections = intel.get('sections')
+    if isinstance(sections, dict) and sections:
+        package.setdefault('intelligence', {})['sections'] = sections
+        changed = True
+    sidebars = intel.get('sidebar_candidates')
+    if isinstance(sidebars, list) and sidebars:
+        package.setdefault('intelligence', {})['sidebar_candidates'] = sidebars
+        changed = True
+    candidates = material.get('title_candidates')
+    if isinstance(candidates, list) and candidates:
+        package.setdefault('material', {})['title_candidates'] = candidates
+        changed = True
+    scenarios = material.get('usage_scenarios')
+    if isinstance(scenarios, list) and scenarios:
+        package.setdefault('material', {})['usage_scenarios'] = scenarios
+        changed = True
+    for key in ('hook', 'body_outline', 'interaction_question', 'placeholders',
+                'pre_publish_checks'):
+        value = material.get(key)
+        if value:
+            package.setdefault('material', {})[key] = value
+            changed = True
+    hypothesis = parsed.get('growth_hypothesis')
+    if isinstance(hypothesis, dict) and hypothesis:
+        package['growth_hypothesis'] = hypothesis
+        changed = True
+    return changed
 
 
 def build_pack(pack_dir: str | Path, out_dir: str | Path,
@@ -49,45 +159,168 @@ def _build_pack(pack_dir: str | Path, out_dir: str | Path,
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = json.loads((pack_dir / 'summary.json').read_text(encoding='utf-8'))
     prior_index = out_dir / 'index.json'
-    existing = (json.loads(prior_index.read_text(encoding='utf-8')).get('deliveries') or []
-                if prior_index.is_file() else [])
-    rows = list(existing)
-    known = {row.get('event_id') for row in rows}
+    prior_payload = (json.loads(prior_index.read_text(encoding='utf-8'))
+                     if prior_index.is_file() else {})
+    if not isinstance(prior_payload, dict):
+        prior_payload = {}
+    existing = prior_payload.get('deliveries') or []
+    if not isinstance(existing, list):
+        existing = []
+    invalidations = _load_invalidation_receipts(out_dir)
+    known_receipts = {receipt.get('event_id') for receipt in invalidations}
+    prior_invalidations = prior_payload.get('invalidations') or []
+    if not isinstance(prior_invalidations, list):
+        prior_invalidations = []
+    for receipt in prior_invalidations:
+        if isinstance(receipt, dict) and receipt.get('event_id') not in known_receipts:
+            invalidations.append(receipt)
+            known_receipts.add(receipt.get('event_id'))
+    rows = [row for row in existing if isinstance(row, dict)]
+
+    def remember(receipt: dict[str, Any]) -> None:
+        invalidations[:] = [old for old in invalidations
+                            if old.get('event_id') != receipt.get('event_id')]
+        invalidations.append(receipt)
+
+    def skipped(event_id: str, reason: str) -> dict[str, Any]:
+        reason = str(reason)
+        remember(_invalidate_existing(out_dir, event_id, reason))
+        return {'event_id': event_id, 'status': 'skipped', 'error': reason}
+
     for item in summary.get('events') or []:
+        if not isinstance(item, dict):
+            rows.append({'event_id': 'invalid_event', 'status': 'skipped',
+                         'error': 'summary event is not an object'})
+            continue
         event_id = item.get('event_id')
-        if not event_id or not re.fullmatch(r'[A-Za-z0-9_.-]{1,120}', event_id):
+        if not is_safe_event_id(event_id):
             rows.append({'event_id': event_id, 'status': 'skipped',
                          'error': 'invalid event_id'})
+            continue
+        rows = [old for old in rows if old.get('event_id') != event_id]
+        if item.get('delivered') is not True or item.get('error'):
+            reason = item.get('error') or 'source event not delivered'
+            rows.append(skipped(event_id, reason))
             continue
         folder = pack_dir / event_id
         evidence_path = folder / 'evidence.json'
         if not evidence_path.is_file():
-            rows.append({'event_id': event_id, 'status': 'skipped',
-                         'error': 'evidence.json missing'})
+            rows.append(skipped(event_id, 'evidence.json missing'))
             continue
-        evidence = json.loads(evidence_path.read_text(encoding='utf-8'))
-        final = _read_final(folder)
-        event = evidence.get('event') or {'event_id': event_id, 'title': item.get('title')}
-        package = build_delivery(event, evidence, final,
-                                   reference_library=reference_library,
-                                   creative_generator=creative_generator)
-        previous_path = out_dir / event_id / 'delivery.json'
-        if previous_path.is_file():
-            from context.delivery_review import review_package
-            previous = json.loads(previous_path.read_text(encoding='utf-8'))
-            review_package(package, previous)
-        target = out_dir / event_id
-        target.mkdir(parents=True, exist_ok=True)
-        atomic_write_json(target / 'delivery.json', package)
-        atomic_write_text(target / 'preview.html', render_html(package))
+        try:
+            evidence = json.loads(evidence_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as error:
+            rows.append(skipped(
+                event_id, f'evidence.json invalid: {type(error).__name__}: {error}'))
+            continue
+        if not isinstance(evidence, dict):
+            rows.append(skipped(event_id, 'evidence.json 不是对象'))
+            continue
+        event = evidence.get('event') if isinstance(evidence.get('event'), dict) else {}
+        article = evidence.get('article') if isinstance(evidence.get('article'), dict) else {}
+        acquisition = evidence.get('acquisition')
+        try:
+            if event.get('event_id') != event_id or len(str(article.get('body') or '')) < 200:
+                raise ValueError('evidence 与 event_id/正文不绑定')
+            if 'acquisition' in evidence:
+                if not isinstance(acquisition, dict):
+                    raise ValueError('browser acquisition 不是对象')
+                browser_page_version(acquisition, str(article.get('body') or ''))
+        except ValueError as error:
+            rows.append(skipped(event_id, str(error)))
+            continue
+        try:
+            final = _read_final(folder)
+        except (OSError, ValueError) as error:
+            rows.append(skipped(
+                event_id, f'final/accepted invalid: {type(error).__name__}: {error}'))
+            continue
+        event = event or {'event_id': event_id, 'title': item.get('title')}
+        try:
+            package = build_delivery(event, evidence, final,
+                                      reference_library=reference_library,
+                                      creative_generator=creative_generator)
+            enriched = _enrich_research_fields(package, final)
+            previous_path = out_dir / event_id / 'delivery.json'
+            if previous_path.is_file() or enriched:
+                from context.delivery_review import review_package
+                previous = (json.loads(previous_path.read_text(encoding='utf-8'))
+                            if previous_path.is_file() else None)
+                if previous is not None:
+                    review_package(package, previous)
+                else:
+                    # 注入研究层字段后重算内容哈希，避免旧批准被静默沿用。
+                    review_package(package)
+            target = out_dir / event_id
+            target.mkdir(parents=True, exist_ok=True)
+            atomic_write_json(target / 'delivery.json', package)
+            atomic_write_text(target / 'preview.html', render_html(package))
+        except Exception as error:
+            rows.append(skipped(event_id, f'delivery build failed: {type(error).__name__}: {error}'))
+            continue
         row = {'event_id': event_id, 'title': event.get('title'),
+               'kind': package.get('delivery_kind') or 'three_type',
                'status': package['status'], 'checks_passed': package['checks']['passed'],
                'preview': f'{event_id}/preview.html'}
-        if event_id in known:
-            rows = [old if old.get('event_id') != event_id else row for old in rows]
-        else:
-            rows.append(row)
-            known.add(event_id)
+        rows.append(row)
+    # Preserved deliveries may predate the stable review-hash contract. Migrate
+    # only when their stored hash matches the legacy contract; unknown hashes
+    # invalidate approval instead of being silently accepted.
+    from context.delivery_review import review_package
+    for row in list(rows):
+        event_id = row.get('event_id')
+        if not row.get('preview') or not is_safe_event_id(event_id):
+            continue
+        delivery_path = out_dir / event_id / 'delivery.json'
+        if not delivery_path.is_file():
+            rows.remove(row)
+            rows.append(skipped(event_id, 'indexed delivery.json missing'))
+            continue
+        try:
+            package = json.loads(delivery_path.read_text(encoding='utf-8'))
+            if not isinstance(package, dict):
+                raise ValueError('delivery.json 不是对象')
+            previous = copy.deepcopy(package)
+            review_package(package, previous)
+            atomic_write_json(delivery_path, package)
+            atomic_write_text(out_dir / event_id / 'preview.html', render_html(package))
+        except Exception as error:
+            rows.remove(row)
+            rows.append(skipped(
+                event_id, f'indexed delivery invalid: {type(error).__name__}: {error}'))
+            continue
+        row['kind'] = package.get('delivery_kind') or 'three_type'
+        row['status'] = package['status']
+        row['review_status'] = package.get('review', {}).get('status')
+        row['review_risks'] = package.get('review', {}).get('risks') or []
+    manifest_rows = []
+    for row in list(rows):
+        event_id = row.get('event_id')
+        if not row.get('preview') or not is_safe_event_id(event_id):
+            continue
+        package_path = out_dir / event_id / 'delivery.json'
+        try:
+            package = json.loads(package_path.read_text(encoding='utf-8'))
+            if not isinstance(package, dict):
+                raise ValueError('delivery.json 不是对象')
+        except (OSError, ValueError) as error:
+            rows.remove(row)
+            rows.append(skipped(
+                event_id, f'manifest delivery invalid: {type(error).__name__}: {error}'))
+            continue
+        review = package.get('review') or {}
+        manifest_rows.append({
+            'event_id': event_id, 'title': row.get('title'),
+            'kind': package.get('delivery_kind') or 'three_type',
+            'status': package.get('status') or row.get('status'),
+            'checks_passed': row.get('checks_passed'),
+            'delivery': f"{event_id}/delivery.json", 'preview': row.get('preview'),
+            'review_status': review.get('status'), 'review_risks': review.get('risks') or [],
+            'published_at': (package.get('event') or {}).get('published_at'),
+        })
+    active_ids = {row['event_id'] for row in manifest_rows}
+    visible_invalidations = [receipt for receipt in invalidations
+                             if receipt.get('event_id') not in active_ids]
     index = ['<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width,initial-scale=1">',
              '<title>V4 交付包</title><style>body{margin:0;background:#0f1115;color:#e8eaed;',
@@ -98,38 +331,26 @@ def _build_pack(pack_dir: str | Path, out_dir: str | Path,
     for row in rows:
         if row.get('preview'):
             index.append(
-                f'<div class="item"><a href="{html.escape(row["preview"])}">'
-                f'{html.escape(str(row.get("title") or row["event_id"]))}</a>'
-                f'<br><span>三类型：{" / ".join(DELIVERY_TYPES)} · 质量检查：'
+                f'<div class="item"><a href="{html.escape(str(row["preview"]))}">'
+                f'{html.escape(str(row.get("title") or row.get("event_id") or "未命名事件"))}</a>'
+                f'<br><span>{("短帖信号卡（不是事实包）" if row.get("kind") == "signal_card" else "三类型：" + " / ".join(DELIVERY_TYPES))} · 质量检查：'
                 f'{"通过" if row.get("checks_passed") else "待补"}</span></div>')
         else:
-            index.append(f'<div class="item">{html.escape(row["event_id"])}: '
+            index.append(f'<div class="item">{html.escape(str(row.get("event_id") or "invalid_event"))}: '
                          f'{html.escape(str(row.get("error") or row.get("status")))}</div>')
     index.append('</body></html>')
-    (out_dir / 'index.html').write_text('\n'.join(index), encoding='utf-8')
-    manifest_rows = []
-    for row in rows:
-        if not row.get('preview'):
-            continue
-        package_path = out_dir / row['event_id'] / 'delivery.json'
-        package = json.loads(package_path.read_text(encoding='utf-8')) if package_path.is_file() else {}
-        review = package.get('review') or {}
-        manifest_rows.append({
-            'event_id': row['event_id'], 'title': row.get('title'),
-            'status': package.get('status') or row.get('status'),
-            'checks_passed': row.get('checks_passed'),
-            'delivery': f"{row['event_id']}/delivery.json", 'preview': row.get('preview'),
-            'review_status': review.get('status'), 'review_risks': review.get('risks') or [],
-            'published_at': (package.get('event') or {}).get('published_at'),
-        })
+    atomic_write_text(out_dir / 'index.html', '\n'.join(index))
     index_manifest = {
         'schema': 'v4-delivery-index-v0.1',
         'generated_at': __import__('time').strftime('%Y-%m-%dT%H:%M:%S%z'),
         'deliveries': manifest_rows,
         'note': '共享前端契约：/api/v4/deliveries 读取本 index；自动检查不等于人工审核。',
     }
+    if visible_invalidations:
+        index_manifest['invalidations'] = visible_invalidations
     atomic_write_json(out_dir / 'index.json', index_manifest)
-    result = {'pack': str(pack_dir), 'out': str(out_dir), 'events': rows}
+    result = {'pack': str(pack_dir), 'out': str(out_dir), 'events': rows,
+              'invalidations': invalidations}
     atomic_write_json(out_dir / 'summary.json', result)
     return result
 

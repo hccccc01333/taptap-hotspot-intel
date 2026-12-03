@@ -6,15 +6,18 @@
   阻塞 / 无区域 / 无证据 / 预算耗尽）、跳过逻辑、CLI 参数与退出码。离线用例注入
   测试替身驱动验证 runner 逻辑，报告会标 ``synthetic=true``，**不冒充真实试点结果**。
 - **真实 smoke**：node + Playwright + Edge 且出网隔离 API（``allow_network`` /
-  ``egress_allowlist`` / ``egress_records`` / ``EgressProxy``）就绪时，只跑 1 页
-  （固定清单第 1 页）并断言报告结构；资源缺失或 API 未就绪时自动 skip
-  （skip 不是通过）。真实试点本身由 ``python -m acquisition.live_pilot`` 执行。
+  ``egress_allowlist`` / ``egress_records`` / ``EgressProxy``）就绪、且本机系统 DNS
+  能把试点主机解析到**至少一个公网地址**时，只跑 1 页（固定清单第 1 页）并断言报告
+  结构；资源缺失、API 未就绪，或本机 DNS 被代理 fake-IP 接管（只能解析出私网/保留
+  地址，egress 隔离会按设计拒绝）时自动 skip（skip 不是通过）。真实试点本身由
+  ``python -m acquisition.live_pilot`` 执行。
 """
 from __future__ import annotations
 
 import contextlib
 import io
 import json
+import socket
 import tempfile
 import unittest
 from dataclasses import dataclass
@@ -22,6 +25,7 @@ from pathlib import Path
 from unittest import mock
 
 from acquisition import live_driver, live_pilot, model
+from acquisition.egress_proxy import is_public_address
 
 PAGES_FILE = live_pilot.DEFAULT_PAGES
 
@@ -745,14 +749,14 @@ class CliTests(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 真实外部试点 smoke（资源 + 出网隔离 API 就绪才跑，只跑 1 页）
+# 真实外部试点 smoke（资源 + 出网隔离 API + 本机 DNS 公网解析就绪才跑，只跑 1 页）
 # ---------------------------------------------------------------------------
 _REAL_BROWSER_OK, _REAL_BROWSER_REASON = live_driver.available()
 _EGRESS_API_OK, _EGRESS_API_REASON = live_pilot.egress_api_status()
 
 
 class RealPilotSmokeTests(unittest.TestCase):
-    """真实浏览器 + 出网隔离 API 就绪时跑 1 页；否则 skip（skip 不是通过）。"""
+    """试点主机可解析到公网地址、浏览器与出网隔离 API 就绪时跑 1 页；否则 skip。"""
 
     @classmethod
     def setUpClass(cls):
@@ -760,6 +764,47 @@ class RealPilotSmokeTests(unittest.TestCase):
             raise unittest.SkipTest(f'真实浏览器资源不可用：{_REAL_BROWSER_REASON}')
         if not _EGRESS_API_OK:
             raise unittest.SkipTest(f'出网隔离 API 未就绪：{_EGRESS_API_REASON}')
+
+    @staticmethod
+    def _system_resolved_addresses(host: str, port: int = 443) -> tuple[str, ...]:
+        """本机系统 DNS 对 ``host`` 的解析结果（只解析，不建连）。
+
+        走 ``socket.getaddrinfo``：与 ``EgressProxy`` 的默认 resolver 同一入口，所以守卫
+        看到的就是代理真正会校验的那组地址。公网判定**不在这里重复实现**，直接复用生产
+        代码的 ``egress_proxy.is_public_address``（代理拒绝 ``non_public_address`` 时用的
+        同一个函数），测试侧不新增任何放宽、开关或旁路。
+        """
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        addresses: list[str] = []
+        for info in infos:
+            address = info[4][0]
+            if isinstance(address, str) and address not in addresses:
+                addresses.append(address)
+        return tuple(addresses)
+
+    def setUp(self) -> None:
+        """环境守卫：系统 DNS 必须把试点主机解析到至少一个公网地址，否则 skip。
+
+        本机若被代理软件的 fake-IP / TUN 模式接管（例如 ``example.com`` 被解析到
+        ``198.18.0.95``，属 RFC 2544 保留段 198.18.0.0/15），``EgressProxy`` 会按设计以
+        ``non_public_address`` 拒绝出网，真实页面必然 ``open_failed`` —— 这是本机网络环境
+        限制，**不是功能回归**，所以 skip 而不是让 ``page_version`` 断言失败。守卫只作用于
+        本类（真实外部试点 smoke），离线用例完全不经过它。
+        """
+        host = live_pilot.load_pages(PAGES_FILE)[0].host
+        try:
+            addresses = self._system_resolved_addresses(host)
+        except OSError as exc:
+            self.skipTest(f'本机系统 DNS 无法解析试点主机 {host}（{exc}），'
+                          '无法确认能直连公网，跳过真实试点 smoke')
+        if not any(is_public_address(item) for item in addresses):
+            resolved = '、'.join(addresses) or '空结果'
+            self.skipTest(
+                f'本机系统 DNS 把试点主机 {host} 解析为 {resolved}，全部不是公网地址'
+                '（疑似代理软件 fake-IP/TUN 接管，如 198.18.0.0/15 保留段）；'
+                'acquisition.egress_proxy.is_public_address 按设计拒绝了该地址，'
+                '真实页面加载必然 open_failed。属本机代理环境限制、egress 安全策略按设计生效，'
+                '不是功能回归。')
 
     def test_single_page_real_run_report_structure(self):
         pages = live_pilot.load_pages(PAGES_FILE)

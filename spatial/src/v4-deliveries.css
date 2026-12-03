@@ -15,9 +15,11 @@
 .v4-detail{min-width:0;border:1px solid #d8e2e3;border-radius:14px;background:#fff;padding:18px}
 .v4-detail-head h3{margin:6px 0}
 .v4-detail-head small{color:#627d7f;word-break:break-all}
-.v4-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;border-bottom:1px solid #cadada;padding-bottom:10px}
-.agentv2 .v4-tabs button{border:1px solid #bfcfd0;border-radius:999px;background:#fff;color:#173a3d;padding:6px 12px;cursor:pointer}
+.v4-tabs{display:flex;gap:8px;flex-wrap:nowrap;margin:14px 0;border-bottom:1px solid #cadada;padding-bottom:10px;overflow-x:auto}
+.agentv2 .v4-tabs button{position:relative;flex:none;min-block-size:32px;border:1px solid #bfcfd0;border-radius:999px;background:#fff;color:#173a3d;padding:6px 12px;cursor:pointer}
 .agentv2 .v4-tabs button.active{background:#6b4ee6;border-color:#6b4ee6;color:#fff}
+.agentv2 .v4-tabs button.active::after{content:"";position:absolute;inset-inline:24%;inset-block-end:-12px;block-size:3px;border-radius:3px;background:#6b4ee6}
+.agentv2 .v4-tabs button:focus-visible,.agentv2 .v4-item:focus-visible{outline:3px solid #6b4ee6;outline-offset:3px}
 .v4-stack{display:flex;flex-direction:column;gap:10px}
 .v4-lede{font-size:16px;line-height:1.55;color:#173a3d}
 .agentv2 .v4-copy{white-space:pre-wrap;background:#f7faf9;border:1px solid #d8e2e3;border-radius:10px;padding:14px;line-height:1.65;color:#173a3d}
@@ -36,5 +38,29 @@
 .v4-review-draft{border-color:#8a9c9d}
 .v4-review-box{display:flex;flex-direction:column;gap:4px;border:1px solid #d8e2e3;border-radius:10px;background:#f8faf9;padding:12px;margin-top:10px}
 .v4-review-box span{color:#4a6365;font-size:13px}
+.v4-review-actions{display:flex;align-items:center;gap:10px;margin-top:10px}
+.agentv2 .v4-review-actions button,.agentv2 .v4-dialog-actions button{min-inline-size:24px;min-block-size:24px}
+.agentv2 .v4-primary{border:1px solid #6b4ee6;border-radius:8px;background:#6b4ee6;color:#fff;padding:8px 14px;cursor:pointer}
+.agentv2 .v4-primary:hover{background:#5a3ed1}
+.v4-success{border:1px solid #9ed3b8;border-radius:10px;background:#eef9f2;color:#157a4e;padding:10px 12px}
+.v4-review-dialog{width:min(560px,calc(100vw - 32px));max-block-size:calc(100dvh - 32px);overflow:auto;border:1px solid #d8e2e3;border-radius:14px;background:#fff;color:#173a3d;padding:22px}
+.v4-review-dialog::backdrop{background:rgb(23 58 61 / 32%);overflow:hidden;overscroll-behavior:contain}
+.v4-review-dialog:modal{overscroll-behavior:contain}
+.agentv2 .v4-review-dialog h1{margin:0 0 8px;font-size:22px}
+.v4-review-dialog form{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.agentv2 .v4-review-dialog label{font-weight:600;margin-top:6px}
+.agentv2 .v4-review-dialog select,.agentv2 .v4-review-dialog textarea{box-sizing:border-box;inline-size:100%;border:1px solid #bfcfd0;border-radius:8px;background:#fff;color:#173a3d;padding:10px;font:inherit}
+.v4-review-dialog textarea{min-block-size:120px;resize:vertical;line-height:1.5}
+.v4-review-dialog :where(button,select,textarea):focus-visible{outline:3px solid #6b4ee6;outline-offset:2px}
+.v4-review-dialog button:disabled{opacity:.55;cursor:not-allowed}
+.v4-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.agentv2 .v4-dialog-actions button{border:1px solid #bfcfd0;border-radius:8px;background:#fff;color:#173a3d;padding:8px 14px;cursor:pointer}
+.agentv2 .v4-dialog-actions button.v4-primary{background:#6b4ee6;border-color:#6b4ee6}
 .v4-muted{color:#627d7f;font-size:13px}
+.v4-kind{display:inline-flex;align-self:flex-start;border:1px solid #cbbcf7;border-radius:999px;padding:2px 7px;color:#5b46d6;font-size:11px}
+.v4-signal blockquote{margin:12px 0 0;padding:14px 16px;border-left:3px solid #6b4ee6;background:#f7faf9;white-space:pre-wrap}
+.v4-signal-meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+.v4-signal-meta dt{color:#627d7f}.v4-signal-meta dd{margin:0;overflow-wrap:anywhere}
+.v4-signal-boundary{border:1px solid #e2c98f;background:#fdf7e8;border-radius:10px;padding:12px}
+@media (pointer:coarse){.agentv2 .v4-review-actions button,.agentv2 .v4-dialog-actions button{min-block-size:44px}}
 @media (max-width:860px){.v4-grid{grid-template-columns:1fr}}

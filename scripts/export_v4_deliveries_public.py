@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import copy
 import json
-import re
 import shutil
 import sys
 from pathlib import Path
@@ -18,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from context.delivery_review import is_safe_event_id  # noqa: E402
 from context.file_io import atomic_write_json, output_lock  # noqa: E402
 
 SOURCE = ROOT / 'data' / 'v4' / 'deliveries'
@@ -37,16 +37,21 @@ def _export() -> int:
     delivered = []
     for item in index.get('deliveries') or []:
         event_id = item.get('event_id')
-        if not event_id or not re.fullmatch(r'[A-Za-z0-9_.-]{1,120}', event_id):
+        if not is_safe_event_id(event_id):
             continue
         folder = SOURCE / event_id
         delivery = folder / 'delivery.json'
         if not delivery.is_file():
             continue
-        target = TARGET / event_id
-        target.mkdir(parents=True, exist_ok=True)
         payload = json.loads(delivery.read_text(encoding='utf-8'))
         package = copy.deepcopy(payload)
+        # Fail closed: any signal-card marker keeps the package local-only.
+        if (item.get('kind') == 'signal_card'
+                or package.get('delivery_kind') == 'signal_card'
+                or 'signal_card' in package):
+            continue
+        target = TARGET / event_id
+        target.mkdir(parents=True, exist_ok=True)
         package.pop('usage', None)
         creative = package.get('growth_creative')
         if isinstance(creative, dict):
@@ -56,8 +61,10 @@ def _export() -> int:
         if preview.is_file():
             shutil.copy2(preview, target / 'preview.html')
         delivered.append({**item, 'delivery': f'{event_id}/delivery.json'})
-    public_index = {**index, 'deliveries': delivered,
-                    'note': '公开静态交付索引；草稿，未发布。'}
+    public_index = {key: value for key, value in index.items()
+                    if key != 'invalidations'}
+    public_index.update(deliveries=delivered,
+                        note='公开静态交付索引；草稿，未发布。')
     atomic_write_json(TARGET / 'index.json', public_index)
     print(json.dumps({'deliveries': len(delivered), 'target': str(TARGET)},
                      ensure_ascii=False))

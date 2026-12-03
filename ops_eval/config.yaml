@@ -1,0 +1,76 @@
+project: taptap-hotspot-intel
+
+evaluation:
+  mode: autonomous
+  human_review_required: false
+  automatic_arbitration: true
+  automatic_publication: false
+
+knowledge:
+  official_documents: true
+  historical_operations: true
+  community_observations: true
+  evidence_required: true
+  versioning: true
+
+benchmark:
+  judge_cases_target: 3000
+  agent_tasks_target: 5500
+  event_grouped_split: true
+  temporal_holdout: true
+  live_benchmark: true
+
+providers:
+  free_only: true
+  paid_fallback: false
+  dynamic_discovery: true
+  pin_model_version: true
+
+judges:
+  active_panel_size: 5
+  min_independent_families: 3
+  exclude_generator_family: true
+  certification_required: true
+  independent_sessions: true
+
+debias:
+  anonymous_review: true
+  position_swap: true
+  length_control: true
+  style_control: true
+  identity_control: true
+  self_preference_control: true
+  score_calibration: true
+  prompt_robustness: true
+
+arbitration:
+  enabled: true
+  max_rounds: 2
+  evidence_research: true
+  independent_adjudicator: true
+  force_decision: false
+
+acceptance:
+  accept_score: 85
+  revise_score: 70
+  require_critical_dimensions: true
+  critical_issue_veto: true
+
+statistics:
+  bootstrap_iterations: 10000
+  confidence_level: 0.95
+  clustered_by_event: true
+  sensitivity_analysis: true
+  multiple_testing_correction: true
+
+monitoring:
+  judge_drift_detection: true
+  automatic_recertification: true
+  retain_failed_cases: true
+  automatic_reports: true
+
+boundary:
+  human_operators_involved: false
+  equivalence_to_official_ops_unproven: true
+  external_validity_source: observable_public_behavior_and_verified_facts
+  llm_judgment_is_proxy: true

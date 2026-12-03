@@ -208,14 +208,18 @@ def _run_daily(discover_csv: str | Path, pack_root: str | Path, out_dir: str | P
             event_staging = staging / moment_id
             try:
                 shutil.copytree(folder, event_staging / folder.name)
-                _write_json(event_staging / 'summary.json', {'events': [item]})
+                _write_json(event_staging / 'summary.json',
+                            {'events': [{**item, 'delivered': True}]})
                 if library_error:
                     raise ValueError(library_error)
-                build_pack(event_staging, out_dir, reference_library=library,
-                           creative_generator=creative_generator, lock_output=False)
+                build_result = build_pack(
+                    event_staging, out_dir, reference_library=library,
+                    creative_generator=creative_generator, lock_output=False)
                 package = _read_json(out_dir / folder.name / 'delivery.json', {})
                 if not package.get('checks', {}).get('passed'):
-                    raise ValueError('delivery checks failed')
+                    event_result = next((row for row in build_result.get('events') or []
+                                         if row.get('event_id') == folder.name), {})
+                    raise ValueError(event_result.get('error') or 'delivery checks failed')
             except Exception as error:
                 record_failure(item, f'{type(error).__name__}: {error}')
                 continue

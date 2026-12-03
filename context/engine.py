@@ -9,6 +9,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from .delivery_review import is_safe_event_id
+
 SCHEMA_VERSION = 'v4-context-mvp-v0.1'
 TZ = timezone(timedelta(hours=8))
 
@@ -30,6 +32,26 @@ def normalize(value: str) -> str:
 def stable_id(prefix: str, value: Any) -> str:
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
     return prefix + hashlib.sha256(raw.encode('utf-8')).hexdigest()[:24]
+
+
+def browser_page_version(acquisition: dict[str, Any], body: str) -> str:
+    """Validate browser evidence binding instead of accepting a bare prefix."""
+    observed = acquisition.get('page_version')
+    if not isinstance(observed, str) or not re.fullmatch(r'sha256:[0-9a-f]{64}', observed):
+        raise ValueError('browser acquisition page_version 无效')
+    declared_hash = acquisition.get('body_sha256')
+    actual_hash = hashlib.sha256(body.encode('utf-8')).hexdigest()
+    if not isinstance(declared_hash, str) or not re.fullmatch(r'[0-9a-f]{64}', declared_hash):
+        raise ValueError('browser acquisition body_sha256 缺失或无效')
+    if declared_hash != actual_hash:
+        raise ValueError('browser acquisition body_sha256 不匹配')
+    captures = acquisition.get('captures')
+    if not isinstance(captures, list) or not captures:
+        raise ValueError('browser acquisition 缺少正文 captures')
+    if any(not isinstance(item, dict) or item.get('page_version') != observed
+           for item in captures):
+        raise ValueError('browser captures 与 page_version 不绑定')
+    return observed
 
 
 def game_key_from_title(title: str) -> str:
@@ -199,14 +221,18 @@ def _event_from_pack(pack_dir: Path) -> list[dict[str, Any]]:
     events = summary.get('events') if isinstance(summary, dict) else None
     if not isinstance(events, list):
         raise ValueError('summary.json 缺少 events 列表')
-    return [item for item in events if isinstance(item, dict) and item.get('event_id')]
+    return [item for item in events if isinstance(item, dict)
+            and is_safe_event_id(item.get('event_id'))
+            and item.get('delivered') is True and not item.get('error')]
 
 
 def _read_event_files(pack_dir: Path, event_id: str) -> tuple[dict, dict, dict]:
     folder = pack_dir / event_id
     evidence = json.loads((folder / 'evidence.json').read_text(encoding='utf-8'))
-    final_path = folder / 'final.json'
-    final = json.loads(final_path.read_text(encoding='utf-8')) if final_path.is_file() else {}
+    paths = [folder / name for name in ('final.json', 'accepted.json')
+             if (folder / name).is_file()]
+    final_path = max(paths, key=lambda path: path.stat().st_mtime_ns) if paths else None
+    final = json.loads(final_path.read_text(encoding='utf-8')) if final_path else {}
     return evidence, final, folder
 
 
@@ -343,7 +369,11 @@ def ingest_pack(pack_dir: str | Path, db_path: str | Path) -> dict[str, Any]:
             url = str(event.get('url') or article.get('url') or '')
             subject = re.sub(r'^[《【\[]|[》】\]]$', '', title).split('：')[0].strip()[:80]
             stamp = article.get('fetched_at') or now_iso()
-            page_version = 'sha256:' + hashlib.sha256(normalize(body).encode('utf-8')).hexdigest()
+            acquisition = evidence.get('acquisition')
+            if 'acquisition' in evidence and not isinstance(acquisition, dict):
+                raise ValueError('browser acquisition 不是对象')
+            page_version = (browser_page_version(acquisition, body) if isinstance(acquisition, dict) else
+                            'sha256:' + hashlib.sha256(normalize(body).encode('utf-8')).hexdigest())
             version_id = stable_id('ver_', {'event_id': event_id, 'page_version': page_version})
             existing = conn.execute('SELECT 1 FROM event WHERE event_id=?', (event_id,)).fetchone()
             game_key = str(event.get('game') or game_key_from_title(title))
@@ -385,6 +415,7 @@ def ingest_pack(pack_dir: str | Path, db_path: str | Path) -> dict[str, Any]:
                               f'旧版本引文在新版本中消失: {fact_id}', url)
             parsed = final.get('parsed') if isinstance(final.get('parsed'), dict) else {}
             facts = parsed.get('facts') if isinstance(parsed.get('facts'), list) else []
+            current_fact_ids: set[str] = set()
             for fact in facts:
                 if not isinstance(fact, dict):
                     continue
@@ -400,20 +431,56 @@ def ingest_pack(pack_dir: str | Path, db_path: str | Path) -> dict[str, Any]:
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?)''',
                     (fact_id, event_id, version_id, text, quote, url,
                      1 if supported else 0, 'active', stamp, stamp, None, None))
+                current_fact_ids.add(fact_id)
                 if cursor.rowcount:
                     created['facts'] += 1
                     _timeline(conn, event_id, stamp, 'fact_recorded',
                               f"{'引文支持' if supported else '引文未逐字支持'}: {text[:80]}",
                               url)
+                else:
+                    conn.execute('''UPDATE fact SET last_seen=?,status='active',stale_at=NULL,
+                                    superseded_by=NULL,quote_supported=? WHERE fact_id=?''',
+                                 (stamp, 1 if supported else 0, fact_id))
+            same_version_active = conn.execute(
+                '''SELECT fact_id FROM fact WHERE event_id=? AND version_id=? AND status='active' ''',
+                (event_id, version_id)).fetchall()
+            for row in same_version_active:
+                if row['fact_id'] in current_fact_ids:
+                    continue
+                conn.execute('''UPDATE fact SET status='stale',stale_at=?,superseded_by=?
+                                WHERE fact_id=?''', (stamp, version_id, row['fact_id']))
+                created['stale'] += 1
+                _timeline(conn, event_id, stamp, 'fact_stale',
+                          f'同一页面版本的最新提取不再包含该事实: {row["fact_id"]}', url)
             card = _extract_context(event, article, final, version_id)
-            cursor = conn.execute('''INSERT OR IGNORE INTO context_card
-                VALUES(?,?,?,?,?)''',
-                (stable_id('card_', {'event_id': event_id, 'version': version_id}),
-                 event_id, version_id, now_iso(), json.dumps(card, ensure_ascii=False)))
-            if cursor.rowcount:
+            if acquisition:
+                card['source_category'] = 'public_browser_observation'
+                card['acquisition'] = {
+                    'policy': acquisition.get('policy'),
+                    'page_version': page_version,
+                    'capture_ids': [item.get('capture_id') for item in
+                                    (acquisition.get('captures') or []) if isinstance(item, dict)],
+                    'cost': acquisition.get('cost'),
+                    'stop_reason': acquisition.get('stop_reason'),
+                }
+                card['note'] = ('Context card 来自动态浏览器 article_body 证据；'
+                                '平台/日期/价格是文本抽取，未做事实核验；相关性是判断，不是事实。')
+            card_id = stable_id('card_', {'event_id': event_id, 'version': version_id})
+            card_payload = json.dumps(card, ensure_ascii=False)
+            previous_card = conn.execute(
+                'SELECT payload FROM context_card WHERE event_id=? AND version_id=?',
+                (event_id, version_id)).fetchone()
+            conn.execute('''INSERT INTO context_card VALUES(?,?,?,?,?)
+                ON CONFLICT(event_id,version_id) DO UPDATE SET payload=excluded.payload''',
+                (card_id, event_id, version_id, now_iso(), card_payload))
+            if previous_card is None:
                 created['cards'] += 1
                 _timeline(conn, event_id, now_iso(), 'context_card_built',
                           card['relevance_hypothesis']['text'][:120], url,
+                          {'version_id': version_id})
+            elif previous_card['payload'] != card_payload:
+                _timeline(conn, event_id, now_iso(), 'context_card_updated',
+                          '同一页面版本的 Context Card 随事实输出更新', url,
                           {'version_id': version_id})
         conn.commit()
     finally:

@@ -1,5 +1,7 @@
 """context 事件/时间线/上下文卡片的离线测试（不联网、不调模型）。"""
+import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -147,6 +149,116 @@ class ContextEngineTests(unittest.TestCase):
         self.assertEqual(len(detail['events']), 1)
         self.assertEqual(len(detail['facts']), 2)
 
+
+    def test_accepted_orchestrated_draft_is_ingested(self):
+        pack = build_pack(self.root / 'accepted-pack')
+        (pack / 'miku_test' / 'final.json').rename(pack / 'miku_test' / 'accepted.json')
+        result = engine.ingest_pack(pack, self.db)
+        self.assertEqual(result['facts'], 2)
+        detail = engine.event_detail('miku_test', self.db)
+        self.assertEqual(len(detail['facts']), 2)
+
+    def test_latest_accepted_output_wins_over_stale_final(self):
+        pack = build_pack(self.root / 'latest-pack')
+        folder = pack / 'miku_test'
+        final_path = folder / 'final.json'
+        accepted_path = folder / 'accepted.json'
+        final_path.rename(accepted_path)
+        final_path.write_text(json.dumps({'parsed': {'facts': []}}), encoding='utf-8')
+        now = accepted_path.stat().st_mtime_ns
+        os.utime(final_path, ns=(now - 10_000_000_000, now - 10_000_000_000))
+        result = engine.ingest_pack(pack, self.db)
+        self.assertEqual(result['facts'], 2)
+
+    def test_same_page_version_refreshes_card_and_reconciles_facts(self):
+        pack = build_pack(self.root / 'refresh-pack')
+        engine.ingest_pack(pack, self.db)
+        final_path = pack / 'miku_test' / 'final.json'
+        final = json.loads(final_path.read_text(encoding='utf-8'))
+        final['parsed']['facts'].append({'text': '新增事实', 'quote': '支持简体中文'})
+        final_path.write_text(json.dumps(final, ensure_ascii=False), encoding='utf-8')
+        result = engine.ingest_pack(pack, self.db)
+        self.assertEqual(result['facts'], 1)
+        self.assertEqual(result['versions'], 0)
+        detail = engine.event_detail('miku_test', self.db)
+        self.assertEqual(detail['context_card']['facts_available'], 3)
+        self.assertIn('context_card_updated', [item['kind'] for item in detail['timeline']])
+
+        final['parsed']['facts'] = final['parsed']['facts'][1:]
+        final_path.write_text(json.dumps(final, ensure_ascii=False), encoding='utf-8')
+        result = engine.ingest_pack(pack, self.db)
+        self.assertEqual(result['stale'], 1)
+        detail = engine.event_detail('miku_test', self.db)
+        self.assertEqual(detail['context_card']['facts_available'], 2)
+        self.assertEqual(sum(fact['status'] == 'active' for fact in detail['facts']), 2)
+
+    def test_invalid_browser_page_version_is_rejected(self):
+        pack = build_pack(self.root / 'invalid-browser-pack')
+        evidence_path = pack / 'miku_test' / 'evidence.json'
+        evidence = json.loads(evidence_path.read_text(encoding='utf-8'))
+        evidence['acquisition'] = {'page_version': 'sha256:short',
+                                   'captures': [{'page_version': 'sha256:short'}]}
+        evidence_path.write_text(json.dumps(evidence, ensure_ascii=False), encoding='utf-8')
+        with self.assertRaises(ValueError):
+            engine.ingest_pack(pack, self.db)
+
+    def test_malformed_browser_acquisition_is_rejected(self):
+        pack = build_pack(self.root / 'malformed-acquisition-pack')
+        evidence_path = pack / 'miku_test' / 'evidence.json'
+        evidence = json.loads(evidence_path.read_text(encoding='utf-8'))
+        evidence['acquisition'] = None
+        evidence_path.write_text(json.dumps(evidence, ensure_ascii=False), encoding='utf-8')
+        with self.assertRaises(ValueError):
+            engine.ingest_pack(pack, self.db)
+
+    def test_missing_browser_body_hash_is_rejected(self):
+        pack = build_pack(self.root / 'missing-hash-pack')
+        evidence_path = pack / 'miku_test' / 'evidence.json'
+        evidence = json.loads(evidence_path.read_text(encoding='utf-8'))
+        evidence['acquisition'] = {
+            'page_version': 'sha256:' + 'b' * 64,
+            'captures': [{'page_version': 'sha256:' + 'b' * 64}],
+        }
+        evidence_path.write_text(json.dumps(evidence, ensure_ascii=False), encoding='utf-8')
+        with self.assertRaises(ValueError):
+            engine.ingest_pack(pack, self.db)
+
+    def test_browser_acquisition_page_version_is_preserved(self):
+        pack = build_pack(self.root / 'browser-pack')
+        evidence_path = pack / 'miku_test' / 'evidence.json'
+        evidence = json.loads(evidence_path.read_text(encoding='utf-8'))
+        evidence['acquisition'] = {
+            'schema': 'v4-business-acquisition-v0.1', 'policy': 'adaptive',
+            'page_version': 'sha256:' + 'b' * 64,
+            'body_sha256': hashlib.sha256(evidence['article']['body'].encode('utf-8')).hexdigest(),
+            'captures': [{'capture_id': 'capture_browser', 'verified': False,
+                          'page_version': 'sha256:' + 'b' * 64}],
+            'cost': {'units': 2}, 'stop_reason': 'objectives_covered',
+        }
+        evidence_path.write_text(json.dumps(evidence, ensure_ascii=False), encoding='utf-8')
+        engine.ingest_pack(pack, self.db)
+        detail = engine.event_detail('miku_test', self.db)
+        self.assertEqual(detail['versions'][0]['page_version'], 'sha256:' + 'b' * 64)
+        self.assertEqual(detail['context_card']['source_category'], 'public_browser_observation')
+        self.assertEqual(detail['context_card']['acquisition']['capture_ids'], ['capture_browser'])
+
+    def test_failed_summary_event_is_not_ingested(self):
+        pack = build_pack(self.root / 'failed-summary-pack')
+        summary_path = pack / 'summary.json'
+        summary = json.loads(summary_path.read_text(encoding='utf-8'))
+        summary['events'][0].update(delivered=False, error='synthetic rerun failure')
+        summary_path.write_text(json.dumps(summary, ensure_ascii=False), encoding='utf-8')
+        result = engine.ingest_pack(pack, self.db)
+        self.assertEqual(result['events'], 0)
+        self.assertEqual(engine.event_detail('miku_test', self.db), {})
+
+    def test_summary_rejects_unsafe_event_ids(self):
+        pack = self.root / 'unsafe-pack'
+        pack.mkdir()
+        (pack / 'summary.json').write_text(json.dumps(
+            {'events': [{'event_id': '..'}]}), encoding='utf-8')
+        result = engine.ingest_pack(pack, self.db)
+        self.assertEqual(result['events'], 0)
 
     def test_metadata_only_stub_registers_source_and_timeline(self):
         stub = engine.add_event_stub(

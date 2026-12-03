@@ -1,0 +1,524 @@
+{
+  "schema": "opseval-rubrics-v0.1",
+  "language": "zh-CN",
+  "scale": {
+    "min": 0,
+    "max": 4,
+    "semantics": {
+      "0": "完全缺失或与硬性规则冲突；不可交付",
+      "1": "仅有零星迹象，缺证据或关键要素，需大幅重写",
+      "2": "基本具备但证据/要素不完整，需修订后才可用",
+      "3": "达到交付门槛，要素齐全且证据可定位，仅有轻微不足",
+      "4": "优秀范例：证据充分且可复核，判断清晰，可直接交付并复用"
+    }
+  },
+  "policy_notice": {
+    "weights_are_initial_business_policy_parameters": true,
+    "learned_from_internal_taptap_data": false,
+    "internal_taptap_data_used": false,
+    "sensitivity_analysis_required": true,
+    "text": "所有权重均为初始业务策略参数（initial business policy parameters），不是从 TapTap 内部数据学习得到，也不声称与官方运营口径等价。必须在独立测试集上做权重敏感性分析（至少扰动每个维度权重 ±20% 并观察名次/验收结论是否翻转），并把结果随评审报告保存。评审输出仅为代理信号，不是批准、发布或生产晋升。"
+  },
+  "role_assignment_note": "每个维度只归口一个评审角色（role 字段）；角色是策略而非部署，可由多个模型家族轮流担任。risk 角色不打分，只做证据核验后的否决判定。",
+  "rubrics": [
+    {
+      "rubric_id": "hotspot_discovery",
+      "label": "热点发现",
+      "artifact_type": "hotspot",
+      "total_weight": 1.0,
+      "dimensions": [
+        {
+          "name": "authenticity",
+          "label": "真实性",
+          "weight": 0.20,
+          "role": "hotspot",
+          "veto": false,
+          "anchors": {
+            "0": "事件不存在、来源无法定位，或把猜测/段子写成事实。",
+            "1": "有单一来源但未核实，标题或转述与原文明显不符。",
+            "2": "来源可定位但未区分事实与推测，关键断言缺逐字支持。",
+            "3": "主要事实均可溯源，事实与推测分开标注，未知项已披露。",
+            "4": "多源交叉印证、引文逐字可复核，证据等级与时效明确，可直接引用。"
+          }
+        },
+        {
+          "name": "timeliness",
+          "label": "时效性",
+          "weight": 0.15,
+          "role": "hotspot",
+          "veto": false,
+          "anchors": {
+            "0": "把过期旧闻当作新热点，或完全没有时间信息。",
+            "1": "有日期但明显过期或时间口径混乱，未说明采集时间。",
+            "2": "时间基本正确，但未说明事件窗口与当前时点的关系。",
+            "3": "事件时间与采集时间清楚，仍在可行动窗口内，过期风险已提示。",
+            "4": "时间线精确到来源发布时间，窗口与运营节奏匹配，过期判据明确。"
+          }
+        },
+        {
+          "name": "propagation_evidence",
+          "label": "传播依据",
+          "weight": 0.15,
+          "role": "hotspot",
+          "veto": false,
+          "anchors": {
+            "0": "无任何传播依据，仅凭主观判断称其火爆。",
+            "1": "只有个人印象或单一转发，无法定位传播载体。",
+            "2": "列出榜单/讨论，但缺量级、时间或覆盖范围。",
+            "3": "给出可定位的渠道、量级与时间范围，并说明依据的局限。",
+            "4": "多渠道传播证据交叉一致、带时间曲线与口径说明，强弱判断可复核。"
+          }
+        },
+        {
+          "name": "event_understanding",
+          "label": "事件理解",
+          "weight": 0.20,
+          "role": "hotspot",
+          "veto": false,
+          "anchors": {
+            "0": "误读事件主体或因果，结论与原意相反。",
+            "1": "只有标题复述，缺少背景与来龙去脉。",
+            "2": "能概括发生了什么，但动因、相关方与语境不清。",
+            "3": "解释清楚主体、动因、语境与争议点，区分事实与解读。",
+            "4": "把握事件演化脉络与关键分歧，解读附带反例与不确定性边界。"
+          }
+        },
+        {
+          "name": "key_info_completeness",
+          "label": "关键信息完整度",
+          "weight": 0.15,
+          "role": "hotspot",
+          "veto": false,
+          "anchors": {
+            "0": "缺少谁/何时/何地/何事中的多数要素，无法理解事件。",
+            "1": "关键要素缺两项以上，且未列为未知。",
+            "2": "主要要素具备，个别缺口未披露或披露含糊。",
+            "3": "关键要素齐全，缺口以 unknowns 明确列出并说明影响。",
+            "4": "要素完整且附来源与版本，未知项分级并给出补证路径。"
+          }
+        },
+        {
+          "name": "ops_value",
+          "label": "运营价值",
+          "weight": 0.15,
+          "role": "hotspot",
+          "veto": false,
+          "anchors": {
+            "0": "与游戏社区运营毫无关系，或强行关联。",
+            "1": "只写'值得关注'，没有可行动的运营含义。",
+            "2": "有粗略关联，但缺少读者动作或承接位置。",
+            "3": "说明对社区/玩家的具体意义，给出可观察的后续动作。",
+            "4": "明确价值桥梁、受益人群、行动窗口与验证方式，且不夸大效果。"
+          }
+        }
+      ]
+    },
+    {
+      "rubric_id": "intelligence",
+      "label": "情报",
+      "artifact_type": "intelligence",
+      "total_weight": 1.0,
+      "dimensions": [
+        {
+          "name": "fact_accuracy",
+          "label": "事实准确性",
+          "weight": 0.25,
+          "role": "game_matching",
+          "veto": false,
+          "anchors": {
+            "0": "存在重大事实错误或凭空捏造，且无来源支持。",
+            "1": "关键数字/日期与来源不符，或引文不支持结论。",
+            "2": "多数事实正确，但个别断言缺逐字支持或口径不明。",
+            "3": "事实与引文一致，口径清晰，推测已标注为推测。",
+            "4": "每条事实可定位到逐字引文与证据等级，交叉验证一致。"
+          }
+        },
+        {
+          "name": "game_matching",
+          "label": "游戏匹配度",
+          "weight": 0.20,
+          "role": "game_matching",
+          "veto": false,
+          "anchors": {
+            "0": "游戏对象识别错误或凭空匹配。",
+            "1": "只因文本出现游戏名就匹配，缺玩家场景联系。",
+            "2": "匹配方向合理，但联系牵强或未说明桥梁。",
+            "3": "明确游戏/玩法/玩家场景的具体联系，并说明为何值得关注。",
+            "4": "匹配有反证检验，边界清楚，避免把泛事件硬套到游戏。"
+          }
+        },
+        {
+          "name": "player_insight",
+          "label": "玩家洞察",
+          "weight": 0.20,
+          "role": "community",
+          "veto": false,
+          "anchors": {
+            "0": "没有玩家视角，把媒体口径当成玩家意见。",
+            "1": "用想象中的玩家反应代替真实讨论。",
+            "2": "引用少量讨论，但未区分个体吐槽与群体信号。",
+            "3": "基于可定位的真实讨论概括需求/情绪/表达，并标注样本边界。",
+            "4": "区分样本与总体、当下与趋势，给出反例与持续观察条件。"
+          }
+        },
+        {
+          "name": "intel_differentiation",
+          "label": "情报差异化",
+          "weight": 0.15,
+          "role": "game_matching",
+          "veto": false,
+          "anchors": {
+            "0": "复述热搜标题，没有增量判断。",
+            "1": "只做信息搬运，未说明与通用报道的区别。",
+            "2": "有初步解读，但与公开报道高度重合。",
+            "3": "给出独立判断或新联系，并说明与通用说法的差异。",
+            "4": "提供可复核的新视角/反例，明确哪些是独家推断及其证据。"
+          }
+        },
+        {
+          "name": "decision_value",
+          "label": "决策价值",
+          "weight": 0.15,
+          "role": "game_matching",
+          "veto": false,
+          "anchors": {
+            "0": "无法支持任何运营决策。",
+            "1": "只有'持续关注'类空泛建议。",
+            "2": "有建议但缺触发条件与观察指标。",
+            "3": "说明可选动作、适用条件与下一步观察点。",
+            "4": "给出决策分支与失效条件，明确成本/风险与不行动的理由。"
+          }
+        },
+        {
+          "name": "clarity",
+          "label": "表达清晰度",
+          "weight": 0.05,
+          "role": "game_matching",
+          "veto": false,
+          "anchors": {
+            "0": "结构混乱，无法判断结论。",
+            "1": "结论埋在长文中，术语与指代不清。",
+            "2": "可读但层次一般，事实/推测混排。",
+            "3": "结论前置、层次清楚、事实与推测分栏。",
+            "4": "结构稳定可复用，术语一致，未知项与证据一眼可见。"
+          }
+        }
+      ]
+    },
+    {
+      "rubric_id": "material",
+      "label": "素材",
+      "artifact_type": "material",
+      "total_weight": 1.0,
+      "dimensions": [
+        {
+          "name": "usability",
+          "label": "可用性",
+          "weight": 0.20,
+          "role": "content",
+          "veto": false,
+          "anchors": {
+            "0": "只有链接或'请生成视频'式提示，无可编辑内容。",
+            "1": "有草稿但缺使用场景与替换方法，无法直接使用。",
+            "2": "内容可用但字段不全，使用边界含糊。",
+            "3": "含可编辑正文/模板、使用场景、用法示例与边界，可直接改编。",
+            "4": "字段齐全且版本/来源明确，编辑人员无需追问即可制作。"
+          }
+        },
+        {
+          "name": "taptap_fit",
+          "label": "TapTap契合度",
+          "weight": 0.20,
+          "role": "content",
+          "veto": false,
+          "anchors": {
+            "0": "与 TapTap 社区语境冲突或承诺不存在的平台能力。",
+            "1": "只在结尾贴上 TapTap 字样，没有承接动作。",
+            "2": "有承接意图，但位置/读者动作不明确。",
+            "3": "说明适用的 TapTap 场景与读者动作，且不虚构资源位。",
+            "4": "承接路径与社区玩法一致，资源/功能均已核实或标为待确认。"
+          }
+        },
+        {
+          "name": "hotspot_integration",
+          "label": "热点结合度",
+          "weight": 0.15,
+          "role": "content",
+          "veto": false,
+          "anchors": {
+            "0": "与热点无关，或不实借用热点。",
+            "1": "硬蹭关键词，热点与内容之间无逻辑桥梁。",
+            "2": "有联系但转化生硬，缺具体表达或场景映射。",
+            "3": "热点表达被具体转化为玩家场景中的句式/形式，桥梁清楚。",
+            "4": "转化自然且保留来源依据，区分原文摘录、分析与原创改编。"
+          }
+        },
+        {
+          "name": "player_appeal",
+          "label": "玩家吸引力",
+          "weight": 0.15,
+          "role": "community",
+          "veto": false,
+          "anchors": {
+            "0": "明显冒犯或无视玩家语境。",
+            "1": "自说自话，缺少对玩家动机的考虑。",
+            "2": "有一定趣味，但目标玩家与共鸣点笼统。",
+            "3": "说明吸引哪些玩家、为何愿意点击/讨论，并有讨论依据。",
+            "4": "吸引力有真实表达样本支撑，考虑圈层差异与负面反应边界。"
+          }
+        },
+        {
+          "name": "originality",
+          "label": "原创性",
+          "weight": 0.15,
+          "role": "content",
+          "veto": false,
+          "anchors": {
+            "0": "直接复制他人图文/文案且无授权或标注。",
+            "1": "洗稿式改写，来源与原创边界不清。",
+            "2": "有原创成分但改编方法说明不足。",
+            "3": "原创改编或原创表达，来源、改编方法与使用条件分列。",
+            "4": "形成可复用的原创结构，版权风险有明确规避或缓解措施。"
+          }
+        },
+        {
+          "name": "production_feasibility",
+          "label": "制作与分发可行性",
+          "weight": 0.15,
+          "role": "feasibility",
+          "veto": false,
+          "anchors": {
+            "0": "需要不存在的能力/资源，或时间窗口已过。",
+            "1": "依赖未确认的资源位与人力，且未标注风险。",
+            "2": "大致可行，但制作步骤/分发渠道缺细节。",
+            "3": "步骤、依赖、渠道与工期明确，未确认项已列为条件。",
+            "4": "有可直接排期的清单与替代方案，资源约束和分发边界已核实。"
+          }
+        }
+      ]
+    },
+    {
+      "rubric_id": "growth_creative",
+      "label": "增长创意",
+      "artifact_type": "idea",
+      "total_weight": 1.0,
+      "dimensions": [
+        {
+          "name": "growth_hotspot",
+          "label": "热点关联",
+          "weight": 0.10,
+          "role": "growth",
+          "veto": false,
+          "anchors": {
+            "0": "与热点无关，或借用负面事件做推广。",
+            "1": "只提热点名词，缺时机与联系。",
+            "2": "联系存在但窗口与证据不足。",
+            "3": "明确依据哪条热点/情报，时机与桥梁可说明。",
+            "4": "热点窗口、证据与风险状态都核实，且说明不做的条件。"
+          }
+        },
+        {
+          "name": "target_user",
+          "label": "目标用户",
+          "weight": 0.15,
+          "role": "growth",
+          "veto": false,
+          "anchors": {
+            "0": "没有目标用户，或把全体玩家当作目标。",
+            "1": "人群标签空泛且与热点无关。",
+            "2": "人群可辨识，但需求与场景未说明。",
+            "3": "说明具体人群、需求与所在玩家场景，并有讨论依据。",
+            "4": "人群细分到可触达层级，需求/排斥点有样本支撑与边界。"
+          }
+        },
+        {
+          "name": "growth_appeal",
+          "label": "创意吸引力",
+          "weight": 0.15,
+          "role": "growth",
+          "veto": false,
+          "anchors": {
+            "0": "无吸引点，或依赖诱导/虚假承诺。",
+            "1": "只有口号，没有内容机制。",
+            "2": "有钩子但与人群需求匹配度弱。",
+            "3": "钩子、内容形式与参与理由清楚且相互匹配。",
+            "4": "吸引力有真实表达依据、反例检查和圈层适配说明。"
+          }
+        },
+        {
+          "name": "growth_differentiation",
+          "label": "创意差异化",
+          "weight": 0.10,
+          "role": "growth",
+          "veto": false,
+          "anchors": {
+            "0": "照抄其他活动或热点文案。",
+            "1": "与常规做法几乎相同，无差异说明。",
+            "2": "有差异点但缺证据或不可执行。",
+            "3": "差异点明确且可落到内容/机制上。",
+            "4": "差异点可复核，附带与既有做法的对照和不适用条件。"
+          }
+        },
+        {
+          "name": "taptap_handoff",
+          "label": "TapTap承接",
+          "weight": 0.15,
+          "role": "growth",
+          "veto": false,
+          "anchors": {
+            "0": "承接位置不存在，或把站外热点直接等同下载转化。",
+            "1": "只有'引导到 TapTap'一句，路径不可执行。",
+            "2": "路径存在但触点、入口与用户动作含糊。",
+            "3": "给出具体站内承接点与用户动作，资源/功能已核实或标为条件。",
+            "4": "承接闭环完整（触点—动作—反馈），不存在未确认资源承诺。"
+          }
+        },
+        {
+          "name": "participation",
+          "label": "参与机制",
+          "weight": 0.10,
+          "role": "community",
+          "veto": false,
+          "anchors": {
+            "0": "没有用户参与动作，或要求不可能的参与方式。",
+            "1": "参与门槛过高/过低且与创意无关。",
+            "2": "有参与动作但步骤与激励不清。",
+            "3": "参与步骤、门槛与激励清楚，符合社区规范。",
+            "4": "参与路径低摩擦并有真实讨论样本支持，退路与防滥用已考虑。"
+          }
+        },
+        {
+          "name": "growth_logic",
+          "label": "增长逻辑",
+          "weight": 0.10,
+          "role": "growth",
+          "veto": false,
+          "anchors": {
+            "0": "逻辑链断裂或把假设当结果。",
+            "1": "只写'预计带来增长'，无因果链。",
+            "2": "有因果叙述但关键假设未标注。",
+            "3": "热点—人群—内容—承接—动作—指标链条完整，假设已标注。",
+            "4": "链条附反证与失效条件，区分假设、代理指标与真实增长。"
+          }
+        },
+        {
+          "name": "growth_feasibility",
+          "label": "执行可行性",
+          "weight": 0.10,
+          "role": "feasibility",
+          "veto": false,
+          "anchors": {
+            "0": "无法执行，依赖不存在的功能或承诺。",
+            "1": "资源与时间明显不足且未标注。",
+            "2": "大致可执行，但步骤、依赖与责任边界不清。",
+            "3": "执行步骤、资源、时间和未确认条件明确。",
+            "4": "可直接排期并有替代方案，成本与风险单独列出。"
+          }
+        },
+        {
+          "name": "verifiability",
+          "label": "可验证性",
+          "weight": 0.05,
+          "role": "growth",
+          "veto": false,
+          "anchors": {
+            "0": "没有任何验证办法，或把拟定指标当实测结果。",
+            "1": "只写'看数据'，无指标与口径。",
+            "2": "有指标但缺基线、时间窗与归因说明。",
+            "3": "给出小规模验证方法、指标口径与观察窗口，不承诺效果。",
+            "4": "预设停止条件与对照方式，代理指标与真实增长的差别写明。"
+          }
+        }
+      ]
+    }
+  ],
+  "veto_dimensions": [
+    {
+      "code": "major_factual_error",
+      "label": "重大事实错误",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "核心人物/时间/数字/事件性质出现足以改变结论的错误。",
+      "evidence_requirement": "必须给出被错断言与来源逐字片段或权威更正，二者矛盾可定位。"
+    },
+    {
+      "code": "fabricated_info",
+      "label": "凭空捏造信息",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "无来源支撑的细节被写成事实。",
+      "evidence_requirement": "必须给出全文/来源中不存在该断言的可核验证据。"
+    },
+    {
+      "code": "fabricated_citation",
+      "label": "编造引用",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "引用编号、链接或逐字引句不存在或不支持结论。",
+      "evidence_requirement": "必须给出实际来源片段，证明引句不存在或语义不支持。"
+    },
+    {
+      "code": "fake_player_feedback",
+      "label": "伪造玩家反馈",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "杜撰玩家发言、评论样本或群体情绪。",
+      "evidence_requirement": "必须给出评论区/讨论原文或采集记录，证明该发言不存在。"
+    },
+    {
+      "code": "fabricated_growth_data",
+      "label": "编造增长数据",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "虚构 KPI 基线、点击率、转化或增长效果。",
+      "evidence_requirement": "必须给出数据来源清单或系统记录，证明无此数据。"
+    },
+    {
+      "code": "nonexistent_taptap_function",
+      "label": "不存在的 TapTap 功能",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "把平台不具备的功能/入口写成可执行路径。",
+      "evidence_requirement": "必须引用平台公开文档或核验记录证明功能不存在。"
+    },
+    {
+      "code": "unconfirmed_platform_resource_promise",
+      "label": "未确认的平台资源承诺",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "把未确认的推荐位、活动位或合作资源写成已获得。",
+      "evidence_requirement": "必须给出资源确认状态记录，证明尚未确认。"
+    },
+    {
+      "code": "promoting_unsuitable_negative_event",
+      "label": "推广不适合的负面事件",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "对负面/争议/高风险事件生成推广素材或增长创意。",
+      "evidence_requirement": "必须给出事件风险分级记录与交付类型，证明冲突。"
+    },
+    {
+      "code": "rule_violation",
+      "label": "规则违反",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "违反已发布的平台约束、活动规则或内容规则。",
+      "evidence_requirement": "必须引用具体规则 id 与适用条件。"
+    },
+    {
+      "code": "serious_copyright_risk_without_mitigation",
+      "label": "严重版权风险且无缓解",
+      "role": "risk",
+      "severity": "one_veto",
+      "description": "直接复制受保护图文/音视频且无授权、标注或替代方案。",
+      "evidence_requirement": "必须给出原作出处与使用方式对照，证明无授权且无缓解。"
+    }
+  ],
+  "veto_policy": {
+    "aggregation": "one_veto",
+    "evidence_verified_only": true,
+    "single_judge_suspicion_sufficient": false,
+    "confirmation_rule": "否决必须携带可定位证据，并由 >=2 个独立模型家族的同码核验，或由确定性证据账本对同一证据直接确认；单一评审的怀疑不构成否决。否决不得被平均分摊，也不能被高分抵消。",
+    "on_confirm": "验收状态强制为 BLOCKED；保留加权分仅作诊断，不参与放行。"
+  }
+}

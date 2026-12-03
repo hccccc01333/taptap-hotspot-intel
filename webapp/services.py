@@ -27,6 +27,11 @@ for _p in (_ROOT, _HERE, os.path.join(_ROOT, "execution"),
            os.path.join(_ROOT, "memory"), os.path.join(_ROOT, "intelligence")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+# The V4 ``context`` package must win over the legacy ``memory/context.py``
+# compatibility path when FastAPI imports its delivery routes lazily.
+if _ROOT in sys.path:
+    sys.path.remove(_ROOT)
+    sys.path.insert(0, _ROOT)
 
 WEBAPP_VERSION = "0.1.0"
 

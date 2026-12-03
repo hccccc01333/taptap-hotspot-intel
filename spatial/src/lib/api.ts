@@ -1,6 +1,7 @@
 /** API 与公开演示模式；静态部署默认使用明确标注的全合成数据。 */
 import { demoTopic, demoUniverse } from "./demo";
 import {isPublicResults,loadPublicResults,publicItem} from './publicResults';
+export { isPublicResults };
 
 const KEY = "spatial_token";
 
@@ -180,31 +181,40 @@ export const api = {
 /** V2 always reads the real backend; V1 synthetic mode remains a separate entry. */
 
 export type V4DeliverySummary = {
-  event_id: string; title: string; status: string; checks_passed: boolean;
+  event_id: string; title: string; kind?: 'signal_card' | 'three_type'; status: string; checks_passed: boolean;
   delivery: string; preview?: string; review_status?: string; review_risks?: string[];
   published_at?: string;
 };
 export type V4DeliveryIndex = { schema: string; deliveries: V4DeliverySummary[]; note?: string };
 
 const publicV4Base = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}v4-deliveries/`;
-async function publicV4<T>(path: string): Promise<T> {
-  const response = await fetch(publicV4Base + path, { cache: 'no-store' });
+async function publicV4<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(publicV4Base + path, { cache: 'no-store', signal });
   if (!response.ok) throw new Error(`V4 交付静态数据不可用（HTTP ${response.status}）。`);
   return await response.json() as T;
 }
 
+export type V4ReviewInput = { status: 'needs_review' | 'approved'; note: string; expected_hash: string };
 export const v4Api = {
+  review: (id: string, body: V4ReviewInput): Promise<{ review: any; delivery: any }> => {
+    if (isPublicResults) return Promise.reject(new Error('公开静态页为只读，人工审核请连接登录后端。'));
+    if (isDemoMode) return Promise.reject(new Error('演示模式为只读，不支持人工审核。'));
+    return request<any>('/api/v4/deliveries/' + encodeURIComponent(id) + '/review', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  },
   deliveries: (): Promise<V4DeliveryIndex> => isPublicResults
     ? publicV4<V4DeliveryIndex>('index.json')
     : isDemoMode
     ? Promise.resolve({ schema: 'v4-delivery-index-v0.1', deliveries: [],
         note: '演示模式没有接入 V4 交付 API。' })
     : request<V4DeliveryIndex>('/api/v4/deliveries'),
-  delivery: (id: string): Promise<any> => isPublicResults
-    ? publicV4<any>(encodeURIComponent(id) + '/delivery.json')
+  delivery: (id: string, signal?: AbortSignal): Promise<any> => isPublicResults
+    ? publicV4<any>(encodeURIComponent(id) + '/delivery.json', signal)
     : isDemoMode
     ? Promise.reject(new Error('演示模式没有接入 V4 交付 API。'))
-    : request<any>('/api/v4/deliveries/' + encodeURIComponent(id)),
+    : request<any>('/api/v4/deliveries/' + encodeURIComponent(id), { signal }),
 };
 
 export const v2Api = {

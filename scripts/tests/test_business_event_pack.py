@@ -2,6 +2,7 @@
 """business_event_pack 的离线测试：不联网、不调用模型。"""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -15,8 +16,9 @@ if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
 from scripts.business_event_pack import (  # noqa: E402
-    Event, Ledger, ModelBudgetExceeded, OpenCodeGoClient, parse_json, product_chars,
-    run_pack, verify_quotes, write_group_summary,
+    BusinessPackError, Event, Ledger, ModelBudgetExceeded, OpenCodeGoClient,
+    load_replay_evidence, parse_json, product_chars, run_pack, verify_quotes,
+    write_group_summary,
 )
 
 BODY = (
@@ -379,10 +381,23 @@ class ReplayModeTests(unittest.TestCase):
         (replay / 'evidence.json').write_text(json.dumps(
             {'event': event.__dict__,
              'article': {'title': '缓存页', 'body': BODY, 'url': event.url,
-                         'fetched_at': '2026-11-21T10:00:00+0800'}},
+                         'fetched_at': '2026-11-21T10:00:00+0800'},
+             'acquisition': {'schema': 'v4-business-acquisition-v0.1',
+                             'policy': 'adaptive', 'page_version': 'sha256:' + 'a' * 64,
+                             'body_sha256': hashlib.sha256(BODY.encode('utf-8')).hexdigest(),
+                             'captures': [{'capture_id': 'capture_test', 'verified': False,
+                                           'page_version': 'sha256:' + 'a' * 64}]},
+             'verification': {'public_page_fetched': True,
+                              'independent_fact_check': False, 'note': '动态浏览器证据'}},
             ensure_ascii=False), encoding='utf-8')
         self.replay = self.root / 'replay'
         self.event = event
+
+    def test_direct_event_construction_rejects_unsafe_id(self):
+        with self.assertRaises(ValueError):
+            Event(event_id='..', url=self.event.url, title=self.event.title,
+                  source=self.event.source, published_at=self.event.published_at,
+                  objective=self.event.objective)
 
     def test_replay_skips_fetcher_and_delivers(self):
         def boom(*args, **kwargs):
@@ -393,7 +408,49 @@ class ReplayModeTests(unittest.TestCase):
                            min_facts=2, replay_dir=self.replay)
         self.assertTrue(summary['events'][0]['delivered'])
         self.assertTrue(summary['events'][0]['replayed'])
-        self.assertTrue((self.root / 'pack' / 'event_one' / 'evidence.json').is_file())
+        evidence_path = self.root / 'pack' / 'event_one' / 'evidence.json'
+        self.assertTrue(evidence_path.is_file())
+        preserved = json.loads(evidence_path.read_text(encoding='utf-8'))
+        self.assertEqual(preserved['acquisition']['policy'], 'adaptive')
+        self.assertEqual(preserved['acquisition']['page_version'], 'sha256:' + 'a' * 64)
+        self.assertFalse(preserved['verification']['independent_fact_check'])
+
+    def test_failed_rerun_removes_stale_final_and_accepted(self):
+        client = ScriptedClient([payload_for()])
+        summary = run_pack([self.event], self.root / 'pack', client=client,
+                           fetcher=lambda *a, **k: None, final_model=None,
+                           orchestrate=True, min_facts=2, replay_dir=self.replay)
+        self.assertTrue(summary['events'][0]['delivered'])
+        accepted = self.root / 'pack' / self.event.event_id / 'accepted.json'
+        self.assertTrue(accepted.is_file())
+        failed = run_pack([self.event], self.root / 'pack', client=ScriptedClient([]),
+                          fetcher=lambda *a, **k: None, final_model=None,
+                          orchestrate=True, min_facts=2, replay_dir=self.replay)
+        self.assertFalse(failed['events'][0]['delivered'])
+        self.assertFalse(accepted.exists())
+        self.assertFalse((self.root / 'pack' / self.event.event_id / 'final.json').exists())
+
+    def test_replay_rejects_url_or_body_hash_mismatch(self):
+        path = self.replay / self.event.event_id / 'evidence.json'
+        original = json.loads(path.read_text(encoding='utf-8'))
+        for field in ('event_id', 'url', 'body_sha256', 'missing_body_sha256'):
+            changed = json.loads(json.dumps(original))
+            if field == 'event_id':
+                changed['event']['event_id'] = 'other_event'
+            elif field == 'url':
+                changed['article']['url'] = 'https://example.com/other'
+            elif field == 'missing_body_sha256':
+                changed['acquisition'].pop('body_sha256')
+            else:
+                changed['acquisition']['body_sha256'] = '0' * 64
+            path.write_text(json.dumps(changed, ensure_ascii=False), encoding='utf-8')
+            with self.assertRaises(BusinessPackError):
+                load_replay_evidence(self.replay, self.event.event_id,
+                                     expected_event=self.event)
+
+    def test_replay_rejects_traversal_event_id(self):
+        with self.assertRaises(BusinessPackError):
+            load_replay_evidence(self.replay, '..')
 
     def test_missing_replay_evidence_is_preserved_as_error(self):
         client = ScriptedClient([])

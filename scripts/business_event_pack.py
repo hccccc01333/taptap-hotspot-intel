@@ -23,6 +23,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -37,6 +38,8 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from context.delivery_review import is_safe_event_id  # noqa: E402
 
 DEFAULT_DRAFT_MODEL = 'beam-free'
 DEFAULT_FINAL_MODEL = 'longcat-2.5-free'
@@ -68,6 +71,13 @@ class Event:
     source: str
     published_at: str
     objective: str
+
+    def __post_init__(self) -> None:
+        if not is_safe_event_id(self.event_id):
+            raise ValueError('event.event_id 不是安全的单层目录名')
+        parsed = urlparse(self.url)
+        if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError('event.url 必须是公开 HTTPS 页面')
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> 'Event':
@@ -276,18 +286,58 @@ def _default_get(url: str, **kwargs: Any) -> Any:
     return requests.get(url, **kwargs)
 
 
-def load_replay_article(replay_dir: str | Path, event_id: str) -> dict[str, Any]:
-    """Load a saved article from a previous pack instead of re-fetching the URL."""
+def load_replay_evidence(replay_dir: str | Path, event_id: str, *,
+                         expected_event: Event | None = None) -> dict[str, Any]:
+    """Load and bind saved evidence to the frozen event instead of re-fetching."""
+    if not is_safe_event_id(event_id):
+        raise BusinessPackError('回放 event_id 不是安全的单层目录名')
     base = Path(replay_dir)
     candidates = [base / event_id / 'evidence.json', base / f'{event_id}-evidence.json']
     for path in candidates:
-        if path.is_file():
-            payload = json.loads(path.read_text(encoding='utf-8'))
-            article = payload.get('article') if isinstance(payload, dict) else None
-            if not isinstance(article, dict) or len(str(article.get('body') or '')) < 200:
-                raise BusinessPackError(f'回放证据无效: {path}')
-            return article
+        if not path.is_file():
+            continue
+        payload = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(payload, dict):
+            raise BusinessPackError(f'回放证据无效: {path}')
+        saved_event = payload.get('event')
+        article = payload.get('article')
+        if (not isinstance(saved_event, dict) or saved_event.get('event_id') != event_id
+                or not isinstance(article, dict)):
+            raise BusinessPackError(f'回放证据与 event_id 不绑定: {path}')
+        body = str(article.get('body') or '')
+        if len(body) < 200:
+            raise BusinessPackError(f'回放证据正文过短: {path}')
+        if expected_event is not None:
+            if (saved_event.get('url') != expected_event.url
+                    or article.get('url') != expected_event.url):
+                raise BusinessPackError(f'回放证据 URL 与冻结事件不一致: {path}')
+        acquisition = payload.get('acquisition')
+        if 'acquisition' in payload:
+            if not isinstance(acquisition, dict):
+                raise BusinessPackError(f'回放 acquisition 不是对象: {path}')
+            declared_hash = acquisition.get('body_sha256')
+            actual_hash = hashlib.sha256(body.encode('utf-8')).hexdigest()
+            if not isinstance(declared_hash, str) or not re.fullmatch(r'[0-9a-f]{64}', declared_hash):
+                raise BusinessPackError(f'回放正文 sha256 缺失或无效: {path}')
+            if declared_hash != actual_hash:
+                raise BusinessPackError(f'回放正文 sha256 不匹配: {path}')
+            page_version = acquisition.get('page_version')
+            if not isinstance(page_version, str) or not re.fullmatch(
+                    r'sha256:[0-9a-f]{64}', page_version):
+                raise BusinessPackError(f'回放 page_version 无效: {path}')
+            captures = acquisition.get('captures')
+            if not isinstance(captures, list) or not captures:
+                raise BusinessPackError(f'回放缺少正文 captures: {path}')
+            if any(not isinstance(item, dict) or item.get('page_version') != page_version
+                   for item in captures):
+                raise BusinessPackError(f'回放 captures 与 page_version 不绑定: {path}')
+        return payload
     raise BusinessPackError(f'回放证据不存在: {event_id}（查过 {[str(p) for p in candidates]}）')
+
+
+def load_replay_article(replay_dir: str | Path, event_id: str) -> dict[str, Any]:
+    """Load only the article, retaining the legacy helper contract."""
+    return load_replay_evidence(replay_dir, event_id)['article']
 
 
 def build_prompt(event: Event, body: str) -> str:
@@ -439,19 +489,36 @@ def run_pack(events: list[Event], out_dir: Path, *, client: ModelClient,
     session_id = session or ('pack-' + uuid.uuid4().hex[:20])
     records: list[dict[str, Any]] = []
     for event in events:
+        event = Event.from_dict(event.__dict__)
         folder = out_dir / event.event_id
         folder.mkdir(parents=True, exist_ok=True)
+        # A failed rerun must not leave an older final/accepted output looking
+        # like the result of this attempt. Evidence remains as an observation,
+        # but downstream consumers also gate on summary.delivered/error.
+        for stale_name in ('final.json', 'accepted.json', 'intel-material.md',
+                           'needs-review.json', 'error.json', 'orchestration-trace.json',
+                           'context-card.json', 'draft.json', 'draft.md',
+                           'draft-raw.txt', 'final-raw.txt'):
+            (folder / stale_name).unlink(missing_ok=True)
         record: dict[str, Any] = {'event_id': event.event_id, 'title': event.title,
                                   'url': event.url, 'delivered': False}
         try:
+            evidence_payload = {'event': event.__dict__}
             if replay_dir is not None:
-                article = load_replay_article(replay_dir, event.event_id)
+                replay = load_replay_evidence(replay_dir, event.event_id,
+                                              expected_event=event)
+                article = replay['article']
+                # Preserve browser acquisition receipts/page versions and the
+                # original verification boundary; only refresh event metadata.
+                evidence_payload.update({key: value for key, value in replay.items()
+                                         if key not in ('event', 'article')})
                 record['replayed'] = True
             else:
                 article = fetch_article(event.url, fetch=fetcher)
+            evidence_payload['event'] = event.__dict__
+            evidence_payload['article'] = article
             (folder / 'evidence.json').write_text(
-                json.dumps({'event': event.__dict__, 'article': article},
-                           ensure_ascii=False, indent=2), encoding='utf-8')
+                json.dumps(evidence_payload, ensure_ascii=False, indent=2), encoding='utf-8')
             record['article_chars'] = len(article['body'])
             prompt = build_prompt(event, article['body'])
             if orchestrate:

@@ -1,0 +1,41 @@
+{
+  "event": {
+    "event_id": "replay_notice_demo",
+    "url": "https://www.taptap.cn/example/research-notice-001",
+    "title": "海风灯塔主题活动公告（合成回放样本）",
+    "source": "合成样本：结构对齐真实 evidence.json",
+    "published_at": "2026-12-02T10:00:00+08:00",
+    "objective": "验证回放驱动与研究循环"
+  },
+  "article": {
+    "title": "海风灯塔主题活动公告（合成回放样本）",
+    "body": "海风灯塔主题活动公告（合成）\n本次活动由虚拟工作室「海风社」官方公布，将于2026年12月10日正式开启，持续至2026年12月31日。\n活动期间，玩家可以前往游戏内活动页参与「点亮灯塔」任务，每日完成一次任务即可获得一枚虚拟徽章，集齐五枚徽章可兑换限定头像框。\n本次活动为虚构示例，仅用于验证研究流程，不代表任何真实游戏或平台的活动安排。\n官方提示：活动奖励领取需要绑定账号，未绑定账号的玩家无法领取。\n玩家评论（合成）：看起来活动时间够长。\n© 合成样本，仅用于离线机制评测",
+    "url": "https://www.taptap.cn/example/research-notice-001",
+    "fetched_at": "2026-12-02T10:00:05+08:00",
+    "page_version": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "acquisition": {
+    "schema": "v4-live-business-acquisition-v0.1",
+    "policy": "adaptive",
+    "page_version": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "captures": [
+      {
+        "capture_id": "capture_replay_notice",
+        "page_version": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "region": "article",
+        "extraction": "dom",
+        "bbox": [0, 0, 1440, 1600],
+        "source_url": "https://www.taptap.cn/example/research-notice-001",
+        "verified": false,
+        "at": "2026-12-02T10:00:05+08:00"
+      }
+    ],
+    "cost": {"units": 2, "captures": 0, "ocr_calls": 0, "vlm_calls": 0},
+    "steps": 3,
+    "stop_reason": "objectives_covered"
+  },
+  "verification": {
+    "independent_fact_check": false,
+    "note": "合成回放样本，仅用于机制测试"
+  }
+}

@@ -65,6 +65,7 @@ from typing import Any, Callable, Protocol, Sequence
 from urllib.parse import urlsplit
 
 from . import model
+from .dns_resolver import resolver_from_env
 from .egress_proxy import ConnectionRecord, EgressProxy
 from .model import (
     DOM_BODY_REGION,
@@ -766,7 +767,7 @@ class PlaywrightDriver:
                 raise BrowserUnavailable(
                     'egress_proxy_not_started: 注入的 EgressProxy 必须由调用方先 start()')
             return self._proxy.url
-        proxy = EgressProxy(self._egress_allowlist)
+        proxy = EgressProxy(self._egress_allowlist, resolver=resolver_from_env())
         url = proxy.start()
         self._proxy = proxy
         self._owns_proxy = True

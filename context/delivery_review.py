@@ -1,6 +1,7 @@
 """Review state for V4 deliveries; automatic checks never imply approval."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -10,20 +11,63 @@ from typing import Any
 
 from .file_io import atomic_write_json, atomic_write_text, output_lock
 
+
+class ReviewContentChanged(ValueError):
+    """The reviewer approved a different content hash than the one on disk."""
+
+
 REVIEW_STATUSES = ('draft', 'needs_review', 'approved')
 DEFAULT_RISKS = ['independent_fact_check_pending', 'human_approval_pending']
+
+
+def is_safe_event_id(value: Any) -> bool:
+    """Return a single safe path component on both POSIX and Windows."""
+    if not isinstance(value, str) or not re.fullmatch(
+            r'[A-Za-z0-9][A-Za-z0-9_.-]{0,119}', value):
+        return False
+    if value.endswith('.'):
+        return False
+    stem = value.split('.', 1)[0].upper()
+    return stem not in {'CON', 'PRN', 'AUX', 'NUL',
+                        *(f'COM{i}' for i in range(1, 10)),
+                        *(f'LPT{i}' for i in range(1, 10))}
 
 
 def _content_hash(package: dict[str, Any]) -> str:
     content = {key: package.get(key) for key in
                ('event', 'intelligence', 'material', 'growth_creative', 'checks')}
-    evidence = dict(package.get('evidence') or {})
+    evidence = copy.deepcopy(package.get('evidence') or {})
     evidence.pop('fetched_at', None)
+    acquisition = evidence.get('acquisition')
+    if isinstance(acquisition, dict):
+        for capture in acquisition.get('captures') or []:
+            if isinstance(capture, dict):
+                capture.pop('at', None)
+                capture.pop('fetched_at', None)
+        for item in acquisition.get('evidence') or []:
+            if isinstance(item, dict):
+                item.pop('at', None)
+                item.pop('fetched_at', None)
     content['evidence'] = evidence
+    if 'delivery_kind' in package:
+        content['delivery_kind'] = package.get('delivery_kind')
+    if 'signal_card' in package:
+        signal_card = copy.deepcopy(package.get('signal_card') or {})
+        signal_card.pop('observed_at', None)
+        content['signal_card'] = signal_card
     creative = dict(content['growth_creative'] or {})
     creative.pop('quality', None)
     creative.pop('usage', None)
     content['growth_creative'] = creative
+    raw = json.dumps(content, ensure_ascii=False, sort_keys=True).encode('utf-8')
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _legacy_content_hash(package: dict[str, Any]) -> str:
+    """Hash contract used before timestamp/quality fields were excluded."""
+    content = {key: package.get(key) for key in
+               ('event', 'intelligence', 'material', 'growth_creative', 'checks')}
+    content['evidence'] = dict(package.get('evidence') or {})
     raw = json.dumps(content, ensure_ascii=False, sort_keys=True).encode('utf-8')
     return hashlib.sha256(raw).hexdigest()
 
@@ -35,7 +79,8 @@ def review_package(package: dict[str, Any], previous: dict[str, Any] | None = No
     approved = previous.get('review', {}).get('status') == 'approved'
     current_hash = _content_hash(package)
     previous_hash = previous.get('review', {}).get('content_hash')
-    stale = not previous_hash or previous_hash != current_hash
+    stale = not previous_hash or previous_hash not in (
+        current_hash, _legacy_content_hash(package))
     next_status = 'needs_review' if package.get('checks', {}).get('passed') else 'draft'
     if approved and (not package.get('checks', {}).get('passed') or stale):
         history.append({'previous_status': 'approved', 'status': next_status,
@@ -63,11 +108,11 @@ def review_package(package: dict[str, Any], previous: dict[str, Any] | None = No
 
 
 def record_review(root: str | Path, event_id: str, status: str, reviewer: str,
-                  note: str) -> dict[str, Any]:
+                  note: str, *, expected_hash: str | None = None) -> dict[str, Any]:
     """Append a human review decision under the shared output lock."""
     if status not in REVIEW_STATUSES:
         raise ValueError(f'unsupported review status: {status}')
-    if not re.fullmatch(r'[A-Za-z0-9_.-]{1,120}', event_id):
+    if not is_safe_event_id(event_id):
         raise ValueError('invalid event_id')
     if not reviewer.strip() or not note.strip():
         raise ValueError('reviewer and note are required')
@@ -75,13 +120,16 @@ def record_review(root: str | Path, event_id: str, status: str, reviewer: str,
     path = root / event_id / 'delivery.json'
     with output_lock(root):
         package = json.loads(path.read_text(encoding='utf-8'))
+        current_hash = _content_hash(package)
+        if expected_hash is not None and expected_hash != current_hash:
+            raise ReviewContentChanged('delivery content changed; refresh before review')
         if status == 'approved' and not package.get('checks', {}).get('passed'):
             raise ValueError('cannot approve a delivery with failed automatic checks')
         now = datetime.now(timezone.utc).isoformat()
         previous = package.get('review') or {}
         risks = [risk for risk in (previous.get('risks') or []) if risk not in DEFAULT_RISKS]
         review = {'status': status, 'reviewer': reviewer.strip(), 'note': note.strip(),
-                  'reviewed_at': now, 'risks': risks, 'content_hash': _content_hash(package)}
+                  'reviewed_at': now, 'risks': risks, 'content_hash': current_hash}
         history = list(package.get('review_history') or [])
         history.append({'previous_status': previous.get('status'), **review})
         package['status'] = status

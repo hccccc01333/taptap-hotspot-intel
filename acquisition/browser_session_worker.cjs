@@ -173,6 +173,63 @@ function isPublicAddress(address) {
   return false;
 }
 
+function configuredDnsServers() {
+  const raw = String(process.env.V4_DNS_SERVERS || '').trim();
+  if (!raw) return [];
+  const servers = [];
+  for (const item of raw.split(/[\s,]+/).filter(Boolean)) {
+    let host = item;
+    let port = 53;
+    if (item.startsWith('[')) {
+      const end = item.indexOf(']');
+      if (end < 0) throw new Error('invalid_dns_server');
+      host = item.slice(1, end);
+      const rest = item.slice(end + 1);
+      if (rest) {
+        if (!rest.startsWith(':')) throw new Error('invalid_dns_server');
+        port = Number(rest.slice(1));
+      }
+    } else if (!net.isIP(item)) {
+      const match = item.match(/^([^:]+):(\d+)$/);
+      if (!match) throw new Error('invalid_dns_server');
+      host = match[1];
+      port = Number(match[2]);
+    }
+    if (!net.isIP(host) || !Number.isInteger(port) || port !== 53) {
+      throw new Error('invalid_dns_server');
+    }
+    servers.push([host, port]);
+  }
+  return servers;
+}
+
+async function lookupAddresses(hostname) {
+  if (net.isIP(hostname)) return [{ address: hostname, family: net.isIP(hostname) }];
+  const servers = configuredDnsServers();
+  if (!servers.length) return dns.lookup(hostname, { all: true });
+  const resolver = new dns.Resolver();
+  resolver.setServers(servers.map(([host]) => host));
+  const results = await Promise.allSettled([
+    resolver.resolve4(hostname),
+    resolver.resolve6(hostname),
+  ]);
+  const addresses = [];
+  let rejected = 0;
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      rejected += 1;
+      continue;
+    }
+    for (const address of result.value) {
+      if (!addresses.some((entry) => entry.address === address)) {
+        addresses.push({ address, family: net.isIP(address) });
+      }
+    }
+  }
+  if (!addresses.length || rejected === results.length) throw new Error('dns_lookup_failed');
+  return addresses;
+}
+
 async function assertPublicHttps(rawUrl) {
   let parsed;
   try {
@@ -186,7 +243,7 @@ async function assertPublicHttps(rawUrl) {
   if (!parsed.hostname) throw new Error('invalid_url');
   let addresses;
   try {
-    addresses = await dns.lookup(parsed.hostname, { all: true });
+    addresses = await lookupAddresses(parsed.hostname);
   } catch (error) {
     throw new Error('dns_lookup_failed');
   }
@@ -198,7 +255,7 @@ async function assertPublicHttps(rawUrl) {
 
 async function isPublicHostname(hostname) {
   try {
-    const addresses = await dns.lookup(hostname, { all: true });
+    const addresses = await lookupAddresses(hostname);
     return addresses.length > 0 && addresses.every((item) => isPublicAddress(item.address));
   } catch (error) {
     return false;
@@ -359,8 +416,11 @@ function collectSnapshot() {
     'HEAD', 'META', 'LINK', 'TITLE']);
   const IGNORED_PAGE_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'IFRAME',
     'NAV', 'FOOTER', 'HEADER', 'FORM', 'ASIDE']);
+  const TAPTAP_BODY_SELECTOR = '.tap-rich-content__wrapper,.moment-detail__main-inner';
+  const TAPTAP_SIDEBAR_HINT = /(?:^|[\s_-])(?:aside|side[-_]?bar|recommend(?:s|ed|ation|ations)?|related)(?:$|[\s_-])|推荐|侧栏|相关推荐/i;
+  const TAPTAP_COMMENT_HINT = /comment|comments|评论|回复|repl(?:y|ies)/i;
   const CANDIDATE_SELECTOR = '[data-region-role],[data-acq-role],nav,header,footer,main,article,' +
-    'form,figure,video,details,section,aside,[role="region"]';
+    'form,figure,video,details,section,aside,[role="region"],' + TAPTAP_BODY_SELECTOR;
   const VISUAL_SELECTOR = 'img,canvas,svg,video,picture';
   const TRIGGER_SELECTOR = 'button,summary,[role="button"],[role="tab"],a[href^="#"],' +
     'a[role="button"],input[type="button"],input[type="submit"],label[for]';
@@ -490,14 +550,53 @@ function collectSnapshot() {
     return normalize(joined).slice(0, 12000);
   }
 
-  function elementText(node) {
-    let text = '';
-    try {
-      text = node.innerText || '';
-    } catch (error) {
-      text = node.textContent || '';
+  function elementText(node, excludeNestedNoise) {
+    if (!excludeNestedNoise) {
+      let text = '';
+      try {
+        text = node.innerText || '';
+      } catch (error) {
+        text = node.textContent || '';
+      }
+      return normalize(text).slice(0, 8000);
     }
-    return normalize(text).slice(0, 8000);
+    const excluded = new Set();
+    const descendants = node.querySelectorAll('*');
+    for (let index = 0; index < descendants.length; index += 1) {
+      const item = descendants[index];
+      const hint = [item.id, typeof item.className === 'string' ? item.className : '',
+        item.getAttribute('aria-label') || '',
+        item.getAttribute('data-region-role') || item.getAttribute('data-acq-role') || ''].join(' ');
+      if (item.matches('aside,nav,[role="complementary"],[role="navigation"],[role="comment"]') ||
+          TAPTAP_SIDEBAR_HINT.test(hint) || TAPTAP_COMMENT_HINT.test(hint) ||
+          hasTapTapSidebarContext(item) || hasTapTapCommentContext(item)) {
+        excluded.add(item);
+      }
+    }
+    const parts = [];
+    function walk(current) {
+      if (current.nodeType === 3) {
+        parts.push(String(current.textContent || '').replace(/\s+/g, ' '));
+        return;
+      }
+      if (current.nodeType !== 1 || excluded.has(current)) return;
+      const tag = current.tagName;
+      if (IGNORED_TEXT_TAGS.has(tag) || current.hidden ||
+          current.getAttribute('aria-hidden') === 'true') return;
+      const style = styleOf(current);
+      if (!style || style.display === 'none' || style.visibility === 'hidden' ||
+          style.visibility === 'collapse') return;
+      if (tag === 'BR') {
+        parts.push('\n');
+        return;
+      }
+      const isBlock = /^(block|flex|grid|table|list-item|flow-root)/.test(style.display);
+      if (isBlock) parts.push('\n');
+      for (let index = 0; index < current.childNodes.length; index += 1) walk(current.childNodes[index]);
+      if (isBlock) parts.push('\n');
+    }
+    walk(node);
+    return normalize(parts.join('')).slice(0, 8000);
   }
 
   function pageDomText() {
@@ -542,6 +641,37 @@ function collectSnapshot() {
     ].join(' ');
   }
 
+  function hasTapTapSidebarContext(node) {
+    for (let current = node; current && current !== document.body;
+         current = current.parentElement) {
+      if (current.matches('aside,nav,[role="complementary"],[role="navigation"]')) {
+        return true;
+      }
+      const className = typeof current.className === 'string' ? current.className : '';
+      if (TAPTAP_SIDEBAR_HINT.test(current.id + ' ' + className + ' ' +
+          (current.getAttribute('aria-label') || ''))) return true;
+    }
+    return false;
+  }
+
+  function hasTapTapCommentContext(node) {
+    for (let current = node; current && current !== document.body;
+         current = current.parentElement) {
+      if (current.matches('[role="comment"]') || explicitRole(current) === 'comments') return true;
+      const className = typeof current.className === 'string' ? current.className : '';
+      const hint = current.id + ' ' + className + ' ' +
+        (current.getAttribute('aria-label') || '') + ' ' +
+        (current.getAttribute('data-region-role') || current.getAttribute('data-acq-role') || '');
+      if (TAPTAP_COMMENT_HINT.test(hint)) return true;
+    }
+    return false;
+  }
+
+  function isTapTapBody(node) {
+    return node.matches(TAPTAP_BODY_SELECTOR) && !hasTapTapSidebarContext(node) &&
+      !hasTapTapCommentContext(node);
+  }
+
   function explicitRole(node) {
     const value = String(node.getAttribute('data-region-role') ||
       node.getAttribute('data-acq-role') || '').trim();
@@ -552,8 +682,18 @@ function collectSnapshot() {
     const explicit = explicitRole(node);
     if (explicit) return explicit;
     const hint = hintSource(node);
+    // TapTap 在正文、评论和推荐卡片中复用 rich-content class；先排除噪声语义。
+    if (node.matches(TAPTAP_BODY_SELECTOR)) {
+      if (TAPTAP_COMMENT_HINT.test(hint) || hasTapTapCommentContext(node)) return 'comments';
+      if (TAPTAP_SIDEBAR_HINT.test(hint)) return 'section';
+    }
+    // 仅精确匹配 TapTap 正文 class；通用语义标签与显式角色仍优先，推荐侧栏不进入正文。
+    if (isTapTapBody(node)) return 'article_body';
     for (const pair of ROLE_HINTS) {
-      if (pair[1].test(hint)) return pair[0];
+      if (pair[1].test(hint)) {
+        return pair[0] === 'article_body' && hasTapTapSidebarContext(node)
+          ? 'section' : pair[0];
+      }
     }
     const tag = node.tagName.toLowerCase();
     if (tag === 'nav' || tag === 'header') return 'navigation';
@@ -561,7 +701,10 @@ function collectSnapshot() {
     if (tag === 'form') return 'form';
     if (tag === 'video') return 'video';
     if (tag === 'img' || tag === 'canvas' || tag === 'svg' || tag === 'figure') return 'poster';
-    if (tag === 'article' || tag === 'main') return 'article_body';
+    if (tag === 'article' || tag === 'main') {
+      if (hasTapTapCommentContext(node)) return 'comments';
+      return hasTapTapSidebarContext(node) ? 'section' : 'article_body';
+    }
     return 'section';
   }
 
@@ -701,6 +844,7 @@ function collectSnapshot() {
   const ordered = Array.from(candidates)
     .filter((node) => {
       if (!node || node === document.body || node === document.documentElement) return false;
+      if (node.matches(TAPTAP_BODY_SELECTOR) && !isTapTapBody(node)) return false;
       if (!isVisible(node)) return false;
       const rect = node.getBoundingClientRect();
       return rect.width >= 40 && rect.height >= 20;
@@ -731,7 +875,7 @@ function collectSnapshot() {
       Math.max(1, Math.round(rect.width)),
       Math.max(1, Math.round(rect.height)),
     ];
-    const rawText = elementText(node);
+    const rawText = elementText(node, role === 'article_body');
     const lazy = lazyInfo(node, rawText.length);
     const text = lazy.lazy ? '' : rawText;
     let finalRole = role;
@@ -962,6 +1106,8 @@ async function commandLaunch(request) {
   return { protocol: PROTOCOL, fixture_mode: fixtureMode,
            allow_url_mode: allowUrlMode && !fixtureMode,
            proxy_server: fixtureMode ? null : proxyServer,
+           dns_servers: configuredDnsServers().map(([host, port]) =>
+             `${host.includes(':') ? `[${host}]` : host}:${port}`),
            webrtc_policy: fixtureMode ? null : 'disable_non_proxied_udp',
            browser: browser.version(),
            executable: executablePath || 'bundled',
@@ -1059,14 +1205,9 @@ async function commandExtractDom(request) {
   }
   const entry = scan.regions.find((item) => item.region_id === regionId);
   if (!entry) throw new Error('unknown_region:' + regionId);
-  let text = '';
-  if (!entry.lazy) {
-    try {
-      text = await activeSession.page.locator(entry.path).first().innerText({ timeout: 5000 });
-    } catch (error) {
-      text = '';
-    }
-  }
+  // collectPage 已对 article_body 排除嵌套评论/推荐；直接复用同一语义文本，
+  // 避免 locator.innerText 把噪声重新吞回正文。
+  const text = entry.lazy ? '' : String(entry.text || '');
   return {
     region_id: entry.region_id,
     role: entry.role,

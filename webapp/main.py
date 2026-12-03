@@ -152,13 +152,48 @@ def v4_deliveries(user: Dict[str, Any] = Depends(current_user)):
 def v4_delivery(event_id: str, user: Dict[str, Any] = Depends(current_user)):
     """One V4 delivery package (draft) for the shared frontend."""
     import json
-    import re
-    if not re.fullmatch(r'[A-Za-z0-9_.-]{1,120}', event_id):
+    from context.delivery_review import is_safe_event_id
+    if not is_safe_event_id(event_id):
         raise HTTPException(400, "invalid event_id")
     path = _v4_delivery_root() / event_id / "delivery.json"
     if not path.is_file():
         raise HTTPException(404, "delivery not found")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+class V4ReviewBody(BaseModel):
+    status: str
+    note: str
+    expected_hash: str
+
+
+@app.post("/api/v4/deliveries/{event_id}/review")
+def v4_review(event_id: str, body: V4ReviewBody,
+              user: Dict[str, Any] = Depends(current_user)):
+    """Append a human review decision; automatic checks never imply approval."""
+    import json
+    from context.delivery_review import ReviewContentChanged, is_safe_event_id
+    from execution.audit import role_can
+    if not role_can(user.get("role", ""), "decide"):
+        raise HTTPException(403, "人工审核需要 reviewer 或 admin 角色")
+    if not is_safe_event_id(event_id):
+        raise HTTPException(400, "invalid event_id")
+    if len(body.note.strip()) > 2000:
+        raise HTTPException(400, "审核说明不能超过 2000 字")
+    root = _v4_delivery_root()
+    path = root / event_id / "delivery.json"
+    if not path.is_file():
+        raise HTTPException(404, "delivery not found")
+    from context.delivery_review import record_review
+    try:
+        review = record_review(root, event_id, body.status.strip(), user["actor"],
+                               body.note.strip(), expected_hash=body.expected_hash.strip())
+    except ReviewContentChanged as error:
+        raise HTTPException(409, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    return {"review": review,
+            "delivery": json.loads(path.read_text(encoding="utf-8"))}
 
 
 

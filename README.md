@@ -144,16 +144,24 @@ GitHub Pages 只托管静态页面，不执行采集或模型任务。目前生�
 - 业务阶段事实清单扩展与覆盖率针对性优化。
 - 跨平台语义跟踪、讨论样本与真实完整创意验收。
 - V4 Acquisition Harness：切片 3 已完成出网隔离与首轮外部试点报告；下一步先完成逐页人工核查（目标语义区域/证据定位/阻塞判定），修正区域推断与交互后再评估外部试点扩面，最后才讨论把动态驱动接入 V3 生产默认截图路径。当前结论不代表真实网页收益。
+- V4 研究循环：已完成 V4.01×V4.02 联合纵向切片的机制验证（合成样本：线索 → 问题规划 → 多源取证 → 确定性引文核验 → 事件包 → 三类交付）；新增离线回放评测与「自动研究 → 自动交付」流水线（真实取证快照上 6 事件、47 条交付事实、全部待审核）。真实站点取证、来源发现、多来源事件合并与策略学习仍未完成，生产默认仍是 V3。
 
 ## 代码与文档入口
 
+- [仓库状态说明](REPOSITORY_STATUS.md)：当前哪些是生产、哪些是 V4 实验、研发定位与未提交状态的含义。
+- [V4 运营验收代理评审](docs/V4_OPS_JUDGE.md)：LLM 扮演运营做盲评，含位置交换、等长截断、多模型一致性控制；只产出代理信号，不批准发布。
+- [TapTap Autonomous OpsEval](docs/OPS_EVAL.md)：全自动化运营验收基础设施（7 知识库 / G1–G5 评测集 / 7 裁判 / 偏差校正 / 自动仲裁 / 实验报告）；不依赖人工运营，不等于官方运营判断，不改生产默认 V3。
 - [`agent_v3/`](agent_v3/)：当前主／子 Agent、研究工具、图谱、契约、业务库与调度。
 - [`acquisition/`](acquisition/)：V4 Acquisition Harness——结构化收据、动态观察策略、证据与任务恢复、可选 Skill 适配、离线对照评测、真实 Chromium/Edge 持久会话与本地合成页面 live 验收，以及出网隔离代理与外部试点 runner；V3 生产链路不依赖它。
+- [`research/`](research/)：V4 研究循环——线索到研究问题、缺口驱动的多来源取证、确定性引文核验、业务事件包与三类交付组装；复用 `acquisition` 执行契约与 `context` 交付契约，不发布、不改生产默认。设计与边界见 [V4 研究循环](docs/V4-研究循环.md)。
 - [`context/`](context/)：V4 事件/时间线/Context 与交付层 MVP——事件版本、事实与引文、过期检测、时间线、Context Card、同游戏分组与冲突候选、条件修复编排、模型预检/路由与回退，以及三类型交付包（情报/素材/增长创意）与共享前端契约；不替代事实核验。
 - [`spatial/`](spatial/)：当前 React 工作台，保留 V1／V2 入口。
 - [`webapp/`](webapp/)：FastAPI 与本地认证。
 - [`data_source/`](data_source/)、[`signals/`](signals/)、[`trend/`](trend/)、[`intelligence/`](intelligence/)、[`memory/`](memory/)、[`execution/`](execution/)、[`runtime/`](runtime/)：分层实现——采集、事件加工、事件趋势、AI 情报、记忆回填、告警与工作台，由 `runtime/harness.py` 按层编排。
 - [V4 架构冻结稿：TapTap Context-Aware Intelligence & Adaptive Harness](docs/V4_ARCHITECTURE.md)：设计冻结、实现分期，含 V3 兼容边界、Acquisition Harness 契约与切片评测口径。
+- [V4 研究循环](docs/V4-研究循环.md) 与 [V4 里程碑复核](docs/V4-里程碑复核.md)：从线索到交付的研究循环、回放评测、冻结基准、预注册策略实验与逐阶段证据/缺口。
+- [V4 交付样本评审](docs/V4-交付样本评审.md)：对 3 个真实交付包的逐项人工检查、已修与未修问题。
+- [V4 Provider 接入清单](docs/V4-Provider接入清单.md)：通用能力（搜索/抓取/OCR）接入供应商的前置条件、端点核对项、录制样本与验证步骤。
 - [V4 业务事件包流程](docs/V4-业务事件包流程.md) 与 `scripts/business_event_pack.py`：公开 HTTP 证据 → 草稿自检 → 最终稿 → 引文核对与人工核查清单；只产出草稿，不自动发布。
 - [V4 交付层与共享前端契约](docs/V4-交付层与共享前端契约.md)：三类型交付包（情报/素材/增长创意）、`GET /api/v4/deliveries` 与共享前端约定；前端不归 V3 独占。
 - [技术栈、数据如何变成成果、GraphRAG 与 LangGraph 详解](docs/V3-技术栈与历史编排.md)
