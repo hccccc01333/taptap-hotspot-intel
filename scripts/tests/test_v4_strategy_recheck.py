@@ -22,6 +22,10 @@ DEV_IDS = ['blue_archive_beauty_reaction', 'infinite_warm_outfit_water_bottle',
 HOLDOUT_IDS = ['gujie_immortality_free_fangame', 'hunger_wild_launch_event',
                'phigros_free_rhythm_game', 'tapaim_fps_aim_practice']
 
+_ROOT = Path(__file__).resolve().parents[2]
+_FROZEN_EVIDENCE = _ROOT / 'docs_local/evaluations/v4-system-evaluation-20261126'
+_FROZEN_EVIDENCE_MISSING = '冻结评测证据属于本地证据目录（docs_local 不入库），此处跳过'
+
 
 def _write_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -282,8 +286,13 @@ class StrategyLearningTests(unittest.TestCase):
         self.assertEqual(version, report['version_record'])
         self.assertEqual(out_names, ['strategy-recheck.json', 'strategy-version.json'])
 
+    @unittest.skipUnless(
+        (_FROZEN_EVIDENCE / 'system-evaluation.json').is_file()
+        and (_FROZEN_EVIDENCE / 'human-review-handoff.json').is_file(),
+        _FROZEN_EVIDENCE_MISSING,
+    )
     def test_real_frozen_record_rechecks_the_unseen_holdout(self):
-        root = Path(__file__).resolve().parents[2]
+        root = _ROOT
         record_path = ('docs_local/evaluations/v4-system-evaluation-20261126/'
                        'system-evaluation.json')
         anchor_path = ('docs_local/evaluations/v4-system-evaluation-20261126/'

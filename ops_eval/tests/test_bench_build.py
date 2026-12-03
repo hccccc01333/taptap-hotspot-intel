@@ -12,6 +12,10 @@ DB = WORKSPACE / 'data' / 'ops_eval' / 'opseval.sqlite'
 MANIFEST = WORKSPACE / 'docs_local' / 'ops-eval-spec-20261127' / 'benchmark' / 'manifest.json'
 
 
+@unittest.skipUnless(
+    DB.is_file() and MANIFEST.is_file(),
+    '本地评测库与基准清单不随仓库分发（data/ops_eval、docs_local），缺少时跳过',
+)
 class BenchBuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

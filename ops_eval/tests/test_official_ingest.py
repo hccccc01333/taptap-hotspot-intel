@@ -3,7 +3,9 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-from scripts.opseval_ingest_official import _load_captures, _visible_text
+from scripts.opseval_ingest_official import (
+    CAPTURE_DIR, _load_captures, _visible_text,
+)
 from ops_eval.knowledge.evidence_verifier import EvidenceVerifier
 from ops_eval.knowledge.official_crawler import (
     OFFICIAL_HANDBOOK_PATHS, OfficialCrawler, resolve_official_url,
@@ -15,6 +17,10 @@ WORKSPACE = Path(__file__).resolve().parents[2]
 DB = WORKSPACE / 'data' / 'ops_eval' / 'opseval.sqlite'
 
 
+@unittest.skipUnless(
+    CAPTURE_DIR.is_dir(),
+    '官方页面私有抓取文件位于 docs_local，不随仓库分发，缺少时跳过',
+)
 class OfficialIngestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -67,6 +67,8 @@ data/processed/figures/preprocess_*_2026*.png
 _*.py
 _*.json
 docs/_*.md
+# 包内共享模块是正式代码，不是临时脚本
+!_common.py
 *.log
 **/tmp/
 
