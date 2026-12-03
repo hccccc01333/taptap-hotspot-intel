@@ -87,10 +87,10 @@ class CaseContractTests(unittest.TestCase):
 
 
 class CaseSeedTests(unittest.TestCase):
-    def test_seed_loads_three_observed_cases(self) -> None:
+    def test_seed_loads_observed_cases(self) -> None:
         cases = load_cases(SEED)
-        self.assertEqual(len(cases), 3)
-        self.assertEqual(describe_cases(cases)['total'], 3)
+        self.assertGreaterEqual(len(cases), 4)
+        self.assertEqual(describe_cases(cases)['total'], len(cases))
         for case in cases:
             self.assertEqual(case.evidence_status, 'case_observed')
             self.assertIn(case.effect_data, ('none_public', 'official_claim_only'))
@@ -98,7 +98,7 @@ class CaseSeedTests(unittest.TestCase):
 
     def test_seed_covers_expected_activity_types(self) -> None:
         types = {case.activity_type for case in load_cases(SEED)}
-        self.assertEqual(types, {'官方发布会', '试玩节', '玩聚节'})
+        self.assertTrue({'官方发布会', '试玩节', '玩聚节', '创作者激励'} <= types)
 
     def test_save_roundtrip(self) -> None:
         cases = load_cases(SEED)
