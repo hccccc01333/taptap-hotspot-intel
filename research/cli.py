@@ -13,7 +13,13 @@
     python -X utf8 -m research.cli --lead-file lead.json --live \
         --event-id real_event --out data/v4/research/real_event
 
-本命令不发布、不改生产默认、不调用模型；所有失败与未解决问题原样保留。
+    # 真实工具 provider 模式（DeepSeek Search/Fetch/OCR；线索没有 URL 时用搜索发现来源）
+    python -X utf8 -m research.cli --title "《明日方舟》制作组通讯#70期" \
+        --urls https://ak.hypergryph.com/news/0799 --provider deepseek \
+        --event-id evt_demo --out data/v4/research/evt_demo
+
+本命令不发布、不改生产默认；规划器默认 auto（有模型可用时用模型出题，失败回退模板），
+取证来源可以是回放样本、真实浏览器或真实工具 provider；所有失败与未解决问题原样保留。
 """
 from __future__ import annotations
 
@@ -28,9 +34,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from acquisition.driver import FixtureDriver  # noqa: E402
-from acquisition.model import Budget  # noqa: E402
+from acquisition.model import Budget, now_iso  # noqa: E402
 from acquisition.policy import AdaptiveObservationPolicy  # noqa: E402
 from acquisition.store import AcquisitionStore  # noqa: E402
+from context.file_io import atomic_write_json  # noqa: E402
 
 from .loop import ResearchRunner  # noqa: E402
 from .model import (  # noqa: E402
@@ -53,6 +60,7 @@ from .planner import (  # noqa: E402
     plan_research,
     plan_with_template,
 )
+from .provider_source import provider_driver_factory  # noqa: E402
 
 
 def _event_id_from(title: str, explicit: str | None) -> str:
@@ -112,6 +120,33 @@ def _live_factory(timeout: float):
     return factory
 
 
+def _provider_router(args: argparse.Namespace):
+    """构造只挂 DeepSeek 官方工具的 ToolRouter；凭证不可用直接退出。"""
+    from acquisition.providers import ProviderRegistry, ToolRouter  # noqa: PLC0415
+    from acquisition.providers.deepseek import DeepSeekProvider  # noqa: PLC0415
+
+    provider = DeepSeekProvider(timeout=args.provider_timeout,
+                                fetch_timeout=args.fetch_timeout)
+    available, reason = provider.available()
+    if not available:
+        raise SystemExit(f'provider 不可用：{reason}')
+    registry = ProviderRegistry()
+    registry.register(provider)
+    return ToolRouter(registry, limits={'search': 2,
+                                        'fetch': max(2, args.budget_units),
+                                        'ocr': 4})
+
+
+def _write_provider_log(router, out_root: Path) -> Path:
+    """把本次 provider 调用（含搜索候选、抓取尝试、成本）写进研究目录。"""
+    path = out_root / 'provider-calls.json'
+    atomic_write_json(path, {
+        'schema': 'research-provider-calls-v0.1', 'at': now_iso(),
+        'provider': 'deepseek', 'limits': dict(router.limits),
+        'calls': [call.as_dict() for call in router.history]})
+    return path
+
+
 def _build_delivery_pack(pack_root: Path, delivery_dir: Path) -> dict[str, Any]:
     """复用现有 ``scripts/v4_delivery_pack.build_pack`` 生成完整交付目录与索引。"""
     scripts_dir = str(ROOT / 'scripts')
@@ -135,10 +170,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--fixtures', default='acquisition/fixtures/pages',
                         help='回放模式的冻结样本目录')
     parser.add_argument('--live', action='store_true', help='真实浏览器模式（需可直连公网）')
+    parser.add_argument('--provider', choices=('deepseek',),
+                        help='真实工具 provider 模式（DeepSeek Search/Fetch/OCR）；'
+                             '无 URL 线索会用 search 发现来源')
     parser.add_argument('--out', default='data/v4/research', help='研究输出根目录')
     parser.add_argument('--delivery-dir', default='data/v4/deliveries', help='交付包输出目录')
     parser.add_argument('--budget-units', type=int, default=24, help='跨来源总预算单位')
     parser.add_argument('--max-steps', type=int, default=30, help='单来源最大步数')
+    parser.add_argument('--provider-timeout', type=float, default=30.0,
+                        help='provider 搜索/超时（秒）')
+    parser.add_argument('--fetch-timeout', type=float, default=90.0,
+                        help='provider 抓取超时（秒）')
     parser.add_argument('--resume', action='store_true', help='从既有研究状态恢复')
     parser.add_argument('--plan-only', action='store_true', help='只输出计划，不执行取证')
     parser.add_argument('--planner', choices=('auto', 'model', 'template'),
@@ -166,6 +208,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.live and args.replay:
         print('--live 与 --replay 不能同时使用', file=sys.stderr)
+        return 2
+    if args.provider and (args.live or args.replay):
+        print('--provider 不能与 --live / --replay 同时使用', file=sys.stderr)
         return 2
     replay_event = None
     if args.replay:
@@ -199,10 +244,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     state_path = out_root / 'research-state.json'
 
     index = _load_index(args.knowledge_index)
+    router = _provider_router(args) if args.provider else None
     planner_info: dict[str, Any] = {'planner': 'template'}
     try:
         if args.planner == 'template':
-            plan = plan_with_template(lead, index=index)
+            plan = plan_with_template(lead, index=index, router=router)
         else:
             client = None
             if args.planner in ('auto', 'model'):
@@ -215,17 +261,22 @@ def main(argv: Sequence[str] | None = None) -> int:
                     return 3
                 if available:
                     client = candidate
-            plan, planner_info = plan_research(lead, client=client, index=index)
+            plan, planner_info = plan_research(lead, client=client, index=index,
+                                               router=router)
     except PlannerError as exc:
         print(f'规划失败: {exc}', file=sys.stderr)
         return 3
     if args.plan_only:
         payload = {'ok': True, 'plan': plan.as_dict(), 'event_id': event_id,
                    'planner': planner_info}
+        if router is not None:
+            payload['provider_log'] = str(_write_provider_log(router, out_root))
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
 
-    if args.live:
+    if router is not None:
+        driver_factory = provider_driver_factory(router)
+    elif args.live:
         driver_factory = _live_factory(timeout=45.0)
     elif replay_event is not None:
         driver_factory = lambda source: ReplayDriver(replay_event)  # noqa: E731
@@ -240,6 +291,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             budgets=Budget(max_units=args.budget_units, max_captures=8,
                            max_ocr_calls=8, max_vlm_calls=0, max_steps=args.max_steps))
         outcome = runner.run(plan, state_path=state_path, resume=args.resume)
+        if router is not None:
+            _write_provider_log(router, out_root)
 
         primary = select_primary_evidence(outcome, store.evidence_by_capture)
         pack: dict[str, Any] | None = None
@@ -325,6 +378,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                            and len(primary.text) >= MIN_INGEST_BODY_CHARS),
         'state_path': str(state_path),
         'planner': planner_info,
+        'provider': args.provider or '',
+        'provider_calls': len(router.history) if router is not None else 0,
+        'provider_log': (str(out_root / 'provider-calls.json')
+                         if router is not None else ''),
         'note': '确定性研究闭环：覆盖判定为召回级，引文核验为确定性代理，未发布',
     }
     if args.json:

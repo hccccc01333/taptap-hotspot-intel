@@ -53,6 +53,17 @@ class RegistryTests(unittest.TestCase):
 
 
 class RouterTests(unittest.TestCase):
+    def test_history_records_every_call_including_failures(self) -> None:
+        provider = FakeProvider(name='fake', fail_with='boom')
+        registry = ProviderRegistry()
+        registry.register(provider)
+        router = ToolRouter(registry, limits={'fetch': 1})
+        router.fetch('https://a.com/1')
+        router.fetch('https://a.com/2')
+        self.assertEqual([call.status for call in router.history],
+                         ['failed', 'budget_exhausted'])
+        self.assertEqual(router.history[0].reason, 'boom')
+        self.assertEqual(router.calls['fetch'], 1)
     def test_search_returns_candidates_not_evidence(self) -> None:
         provider = FakeProvider(name='fake', search_results=(
             {'title': 'A', 'url': 'https://a.com/1', 'snippet': 's1'},

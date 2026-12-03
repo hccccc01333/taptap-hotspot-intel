@@ -65,6 +65,8 @@ class ToolRouter:
         self.limits = {key: int(value) for key, value in (limits or {}).items()
                        if key in CAPABILITIES}
         self.calls: dict[str, int] = {capability: 0 for capability in CAPABILITIES}
+        #: 本次运行的完整调用记录（含失败与预算耗尽），供运行日志与审计使用。
+        self.history: list[ToolCall] = []
 
     # ------------------------------------------------------------------ 入口
     def search(self, query: str, *, limit: int = 5) -> ToolCall:
@@ -85,6 +87,11 @@ class ToolRouter:
 
     # ------------------------------------------------------------------ 内部
     def _call(self, capability: str, payload: dict[str, Any]) -> ToolCall:
+        call = self._call_once(capability, payload)
+        self.history.append(call)
+        return call
+
+    def _call_once(self, capability: str, payload: dict[str, Any]) -> ToolCall:
         if capability not in CAPABILITIES:
             raise ValueError(f'未知能力: {capability}')
         remaining = self.remaining(capability)
