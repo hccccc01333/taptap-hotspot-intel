@@ -1,8 +1,20 @@
 """TapTap 业务知识引擎（V4.05）：结构化业务知识单元 + 可追溯来源。
 
-当前只实现第一批：官方运营手册与官方 CLI Skills 派生出的知识单元（``seeds/``）。
-案例库、社区观察与知识增强评测尚未实现，不得把本包当作完整知识库。
+当前包含第一批知识单元（官方运营手册与官方 CLI Skills 派生）与
+第一批公开运营案例（发布会 / 试玩节 / 玩聚节）。案例库、社区观察与知识增强评测
+尚未完整实现，不得把本包当作完整知识库。
 """
+from .cases import (
+    CASE_SCHEMA_VERSION,
+    EFFECT_STATUSES,
+    CaseError,
+    CaseStudy,
+    describe_cases,
+    load_cases,
+    parse_cases,
+    save_cases,
+    validate_cases,
+)
 from .schema import (
     EVIDENCE_STATUSES,
     KB_IDS,
@@ -25,8 +37,12 @@ from .store import (
 )
 
 __all__ = [
+    'CASE_SCHEMA_VERSION',
+    'EFFECT_STATUSES',
     'EVIDENCE_STATUSES',
     'KB_IDS',
+    'CaseError',
+    'CaseStudy',
     'KnowledgeError',
     'KnowledgeUnit',
     'OFFICIAL_SOURCE_TYPES',
@@ -34,11 +50,16 @@ __all__ = [
     'SOURCE_TYPES',
     'STAGES',
     'describe',
+    'describe_cases',
     'digest_text',
+    'load_cases',
     'load_units',
+    'parse_cases',
     'parse_units',
     'render_context',
+    'save_cases',
     'save_units',
     'select_units',
+    'validate_cases',
     'validate_units',
 ]

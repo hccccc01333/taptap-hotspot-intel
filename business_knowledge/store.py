@@ -94,6 +94,8 @@ def render_context(units: Iterable[KnowledgeUnit], *, stage: str | None = None,
         if len(candidate) > max_chars:
             break
         lines.append(line)
+    if len(lines) == 1:
+        return ''
     return '\n'.join(lines)
 
 
