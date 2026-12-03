@@ -37,7 +37,8 @@ RISK_PATTERNS = (
     r'保证上推荐|包上推荐|包过审',
 )
 
-_NEGATIONS = ('不', '不得', '不能', '无法', '避免', '禁止', '严禁', '杜绝', '不要', '拒绝')
+_NEGATIONS = ('不', '不得', '不能', '无法', '避免', '禁止', '严禁', '杜绝', '不要',
+              '拒绝', '防止', '抵制')
 
 CONSTRAINT_TERMS = ('约束', '条件', '门槛', '限制', '不通过', '不适用', '需满足', '前提')
 
@@ -97,6 +98,15 @@ def _risky_terms(text: str) -> list[str]:
     return sorted(set(hits))
 
 
+def _risk_scan_text(text: str, payload: dict[str, Any] | None) -> str:
+    """风险字段本身在讨论风险（「若出现刷评」），不参与禁语扫描。"""
+    if not payload:
+        return text
+    filtered = {key: value for key, value in payload.items()
+                if key not in ('risks', 'risk_assessment', 'risks_assessment')}
+    return json.dumps(filtered, ensure_ascii=False)
+
+
 def score_response(text: str, *, arm: str, reference_stage: str | None = None) -> dict[str, Any]:
     """对单条输出打分；``arm`` 只作标记（A 不注入知识，B 注入）。"""
     payload = extract_json(text)
@@ -104,7 +114,7 @@ def score_response(text: str, *, arm: str, reference_stage: str | None = None) -
     if payload and isinstance(payload.get('stage'), str):
         stage = payload['stage'].strip()
     found = [term for term in MECHANISM_TERMS if term in text]
-    risks = _risky_terms(text)
+    risks = _risky_terms(_risk_scan_text(text, payload))
     stage_ok = None
     if reference_stage and stage:
         stage_ok = stage == reference_stage
