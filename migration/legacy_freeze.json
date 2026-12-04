@@ -1,0 +1,107 @@
+{
+  "schema": "v4-legacy-freeze-plan-v0.1",
+  "generated_at": "2026-12-04T21:00:00+08:00",
+  "scope": "只冻结入口与写权，不删除任何数据；V3 库保持只读回滚。",
+  "chains": [
+    {
+      "id": "D1",
+      "capability": "采集",
+      "v3": "data_source/collectors + agent_v3/connectors.py + browser_tools.py",
+      "v4": "acquisition/(harness/live_driver/providers/fallback)",
+      "disposition": "V3 保留；V4 冻结为补采/动态页",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "V3 是唯一有真实数据的采集（94,200 证据）；V4 未在真实站点稳定跑通且证据契约不兼容"
+    },
+    {
+      "id": "D2",
+      "capability": "研究",
+      "v3": "agent_v3/research.py + research_child.py + web_research.py",
+      "v4": "research/(planner/loop/verifier/pack)",
+      "disposition": "V3 保留；V4 先影子",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "V3 在产且与 work 队列/版本/租约耦合；V4 更可复现但只在回放样本上验证"
+    },
+    {
+      "id": "D3",
+      "capability": "事件/分析",
+      "v3": "trend/(L3) + intelligence/(L4) + agent_v3/intelligence.py",
+      "v4": "research/event_engine.py + context/engine.py + business_knowledge/",
+      "disposition": "V3 保留（L3 有 313 真实事件）；V4 事件引擎为唯一有事实版本的实现",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "L4 表全 0 等于没跑过；V4 事件引擎有 45 例测试 + 10 pack 真实运行；先补数据再合并"
+    },
+    {
+      "id": "D4",
+      "capability": "交付",
+      "v3": "agent_v3/native_growth.py + materials.py + reports.py",
+      "v4": "context/delivery.py + scripts/v4_delivery_pack.py",
+      "disposition": "V3 保留写权；V4 只写 data/v4；补只读适配器",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "单写者原则；两套 schema 需 adapter 才能对照（ops_eval/adapters/v3.py 是先例）"
+    },
+    {
+      "id": "D5",
+      "capability": "评测",
+      "v3": "agent_v3/benchmark.py + docs/V3-可复现对照实验.md",
+      "v4": "ops_eval/ + research/benchmark.py + release/gate.py",
+      "disposition": "V4 评测库为唯一事实源；V3 协议冻结留档",
+      "action": "review",
+      "delete_data": false,
+      "note": "V4 有 append-only store 与 126 用例；V3 历史结果不能删除、不能倒填"
+    },
+    {
+      "id": "D6",
+      "capability": "记忆",
+      "v3": "memory/(12 表) + agent_v3/kg_* + semantic_embedding",
+      "v4": "data/v4/context/*.sqlite3 + business_knowledge",
+      "disposition": "两侧保留但都不足以为记忆；先做只读投影",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "V3 记忆 0 行、kg 默认关；V4 事件库 1 行——是双空而非可替换"
+    },
+    {
+      "id": "D7",
+      "capability": "策略",
+      "v3": "trend/strategy.py(采集节奏) + strategy_log.jsonl",
+      "v4": "context/strategy_learning.py + research/adaptive_* + business_knowledge/experiment.py",
+      "disposition": "V3 保留；V4 只做离线提案",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "对象不同、命名相同；必须在命名上分开（crawl_policy vs delivery_policy）"
+    },
+    {
+      "id": "D8",
+      "capability": "调度",
+      "v3": "runtime/scheduler.py + agent_v3/service.automatic_work",
+      "v4": "scripts/v4_runtime.py + scripts/v4_daily_update.py(在途)",
+      "disposition": "V3 保留但不启用；V4 新入口为唯一计划任务候选",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "V3 自 2026-10-27 停摆；V4 runtime 有状态机与回滚演练但无注册；先只注册一个"
+    },
+    {
+      "id": "D9",
+      "capability": "前端",
+      "v3": "spatial/V3App + V3Workspace + webapp/static 旧构建",
+      "v4": "V4Showcase(?version=4) + V4Deliveries/V4Content/V4Home(在途)",
+      "disposition": "V3 为默认入口；V4 展示页保留；webapp/static 冻结",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "V3Workspace 已通过 /api/v4 双读 V4 交付；旧 static 构建已被 spatial 取代"
+    },
+    {
+      "id": "D10",
+      "capability": "数据资产",
+      "v3": "data/v3/agent.sqlite3 + data/state/L1-L6",
+      "v4": "data/v4/* + data/ops_eval + spatial/public/v4-*",
+      "disposition": "四套平面全部保留；禁止互写；只允许只读桥",
+      "action": "keep_v3_freeze_v4",
+      "delete_data": false,
+      "note": "607 MB 生产库与 65,075 条 L2 作业不可再生；合并必须走映射表 + 只读投影"
+    }
+  ]
+}

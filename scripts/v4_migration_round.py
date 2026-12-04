@@ -63,6 +63,21 @@ def build_steps(args: argparse.Namespace) -> list[dict[str, Any]]:
                     '--store', args.ops_store],
             'required': True,
         })
+    if not args.skip_memory:
+        steps.append({
+            'name': 'write_memory',
+            'cmd': [sys.executable, '-X', 'utf8', 'migration/v4_memory.py',
+                    '--context-db', args.context_db, '--ops-store', args.ops_store,
+                    '--memory', args.memory_db],
+            'required': True,
+        })
+    if not args.skip_strategy:
+        steps.append({
+            'name': 'strategy_proposals',
+            'cmd': [sys.executable, '-X', 'utf8', 'migration/v4_strategy.py',
+                    '--store', args.ops_store],
+            'required': True,
+        })
     return steps
 
 
@@ -109,6 +124,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument('--skip-ingest', action='store_true')
     parser.add_argument('--skip-judges', action='store_true')
     parser.add_argument('--skip-eval', action='store_true')
+    parser.add_argument('--skip-memory', action='store_true')
+    parser.add_argument('--skip-strategy', action='store_true')
+    parser.add_argument('--memory-db', default='data/v4/memory/v4_memory.sqlite3')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--out', default='docs_local/evaluations/v4.34-migration-round')
     args = parser.parse_args(argv)
