@@ -673,8 +673,10 @@ def _build_shadow(root: Path, release_evidence: dict[str, Any] | None,
         'benchmark_pairs': declared.get('benchmark_pairs'),
         'v3_same_input_rerun': declared.get('v3_same_input_rerun'),
         'groups': groups,
-        'note': '只做字段级描述统计；不是质量结论，也不是规模化影子运行。'
-                'V3 无同输入重跑入口，现有对照不能当作影子运行。',
+        'note': ('只做字段级描述统计；不是质量结论，也不是规模化影子运行。'
+                 + ('V3 同输入重跑已用官方公告取得真实交付（G3），但仅 1 个事件；'
+                    '仍不是规模化影子运行。' if declared.get('v3_same_input_rerun')
+                    else 'V3 无同输入重跑入口，现有对照不能当作影子运行。')),
     }
 
 

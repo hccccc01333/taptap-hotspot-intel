@@ -1,6 +1,6 @@
 {
   "schema": "v4-showcase-v1.0",
-  "generated_at": "2026-12-04T18:43:35+08:00",
+  "generated_at": "2026-12-04T18:45:39+08:00",
   "title": "V4.0 证据展示页",
   "source": {
     "kind": "repository_evidence",
@@ -1133,7 +1133,7 @@
           "note": "只做字段级描述统计；不是质量结论，也不是规模化影子运行。"
         }
       ],
-      "note": "只做字段级描述统计；不是质量结论，也不是规模化影子运行。V3 无同输入重跑入口，现有对照不能当作影子运行。"
+      "note": "只做字段级描述统计；不是质量结论，也不是规模化影子运行。V3 同输入重跑已用官方公告取得真实交付（G3），但仅 1 个事件；仍不是规模化影子运行。"
     },
     "adaptive": {
       "path": "docs_local/evaluations/v4.12-adaptive-20261204/proposals.json",
