@@ -73,14 +73,19 @@ def _read_head(sock: socket.socket, timeout: float = 5.0) -> bytes:
     return data
 
 
-def _read_until_eof(sock: socket.socket, timeout: float = 5.0) -> bytes:
-    sock.settimeout(timeout)
+def _read_until_eof(sock: socket.socket, timeout: float = 15.0) -> bytes:
+    # CI 上代理转发线程偶尔晚于客户端读取；固定短超时会把“还没开始转发”
+    # 误判成 EOF（b''）。这里在总时限内轮询，收到数据后再等 EOF，避免抖动。
+    deadline = time.monotonic() + timeout
+    sock.settimeout(0.5)
     data = b''
-    while True:
+    while time.monotonic() < deadline:
         try:
             chunk = sock.recv(4096)
         except socket.timeout:
-            break
+            if data:
+                break
+            continue
         if not chunk:
             break
         data += chunk
