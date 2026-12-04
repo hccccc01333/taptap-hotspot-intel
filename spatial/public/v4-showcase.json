@@ -1,6 +1,6 @@
 {
   "schema": "v4-showcase-v1.0",
-  "generated_at": "2026-12-04T16:56:04+08:00",
+  "generated_at": "2026-12-04T17:11:34+08:00",
   "title": "V4.0 证据展示页",
   "source": {
     "kind": "repository_evidence",
@@ -32,10 +32,9 @@
     },
     "release_gate": {
       "total": 8,
-      "passed": 6,
-      "failed": 2,
+      "passed": 7,
+      "failed": 1,
       "blocking_gates": [
-        "G3",
         "G4"
       ],
       "ready_for_release": false
@@ -1104,7 +1103,7 @@
       "matched_total": 25,
       "production_history_pairs": 6,
       "benchmark_pairs": 19,
-      "v3_same_input_rerun": false,
+      "v3_same_input_rerun": true,
       "groups": [
         {
           "id": "production_history",
@@ -1275,16 +1274,15 @@
   "release_gate": {
     "source": "release.gate.evaluate",
     "evidence_path": "release/evidence.json",
-    "evidence_generated_at": "2026-12-04T17:00:00+08:00",
+    "evidence_generated_at": "2026-12-04T17:20:00+08:00",
     "schema": "v4-release-gate-v0.1",
     "ready_for_release": false,
     "blocking_gates": [
-      "G3",
       "G4"
     ],
     "total": 8,
-    "passed": 6,
-    "failed": 2,
+    "passed": 7,
+    "failed": 1,
     "gates": [
       {
         "gate_id": "G1",
@@ -1306,8 +1304,8 @@
         "gate_id": "G3",
         "title": "V3 同输入重跑",
         "required": true,
-        "status": "fail",
-        "reason": "V3 没有可重跑的交付入口（当前 blocker）",
+        "status": "pass",
+        "reason": "V3 可在同一冻结输入上重跑",
         "rule": "shadow.v3_same_input_rerun=true"
       },
       {
@@ -1360,14 +1358,13 @@
     "human_reviewed_deliveries": 0,
     "raw_content_in_repo": false,
     "internal_data": false,
-    "v3_same_input_rerun": false,
+    "v3_same_input_rerun": true,
     "source": "release/evidence.json",
     "statements": [
       "本页展示的是仓库证据快照，不是线上实时运行状态。",
       "生产默认仍为 V3；自动发布：关闭。",
       "人工评审 0 条；自动检查通过不等于人工审核通过。",
       "公开仓库不含原文与内部数据；原文只留在本地忽略目录。",
-      "影子对照不是同一冻结输入重跑，不能作为质量结论。",
       "缺失文件与数据在 gaps 中列出，不补造字段。"
     ]
   },

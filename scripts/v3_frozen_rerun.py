@@ -601,9 +601,10 @@ def collect_usage(
         stage = payload.get("stage") or "unknown"
         stages[stage] = stages.get(stage, 0) + 1
         _merge_usage(usage, payload.get("usage"))
-    for key, value in (run.get("usage") or {}).items():
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            usage.setdefault(key, value)
+    if min_sequence == 0:
+        for key, value in (run.get("usage") or {}).items():
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                usage.setdefault(key, value)
     return usage, stages, calls
 
 
@@ -635,11 +636,14 @@ class UsageMeter:
                 f"预算 ¥{self.budget_yuan:.2f} 已用尽（已估算 ¥{self.cost_cny:.4f}），停止下一次 {stage} 调用"
             )
         # Conservative upper bound: Chinese text is roughly 1 token / 1.5 chars;
-        # use 2 chars/token and a 12k output cap for the pre-call check.
+        # use 2 chars/token.  Creative tasks have bounded plan/production
+        # schemas and normally stay far below the generic 12k output estimate;
+        # using 12k for them would block a legitimate near-budget continuation.
         approximate_input = (len(system) + len(json.dumps(packet, ensure_ascii=False))) / 2
+        output_estimate = 4_096 if stage.startswith("creative") else 12_000
         worst_case = (
             approximate_input * INPUT_PRICE_YUAN_PER_M / 1_000_000
-            + 12_000 * OUTPUT_PRICE_YUAN_PER_M / 1_000_000
+            + output_estimate * OUTPUT_PRICE_YUAN_PER_M / 1_000_000
         )
         if self.cost_cny + worst_case > self.budget_yuan:
             raise BudgetExceeded(
@@ -1284,13 +1288,14 @@ def continue_delivery(
     model_name: str = DEFAULT_MODEL,
     budget_yuan: float = DEFAULT_BUDGET_YUAN,
     force: bool = False,
+    reasoning_effort: str | None = None,
 ) -> ContinueResult:
     """Advance an existing run from intelligence to creative delivery.
 
-    This does **not** re-run ``main_agent.plan``, ``research_child.interpret`` or
-    the intelligence call.  It only consumes an existing creative ``work_item``
-    (for example a deferred one) through ``pipeline.process``.  If V3's business
-    main decided ``watch``/``archive``, no creative work exists by design and the
+    This never re-runs ``main_agent.plan`` or ``research_child.interpret``.  It
+    resumes an existing deferred/pending intelligence or creative ``work_item``
+    through ``pipeline.process`` (for example after an output-length failure).
+    If V3's business main decided ``watch``/``archive`` and no work exists, the
     result is ``blocked_by_business_decision`` — no model call is made and no
     delivery is fabricated.
     """
@@ -1321,6 +1326,12 @@ def continue_delivery(
     baseline = 0
     started = time.monotonic()
     try:
+        if reasoning_effort:
+            store.conn.execute(
+                "INSERT OR REPLACE INTO settings VALUES('deepseek_reasoning_effort',?)",
+                (json.dumps(reasoning_effort),),
+            )
+            store.conn.commit()
         run_row = store.conn.execute(
             "SELECT * FROM run ORDER BY created_at DESC LIMIT 1"
         ).fetchone()
@@ -1340,12 +1351,19 @@ def continue_delivery(
         # Idempotent: this only creates a creative item if V3's saved
         # intelligence decision is opportunity and the risk policy allows it.
         work.enqueue(store, topic_id=prepared.topic_id)
+        intelligence_job = store.conn.execute(
+            "SELECT * FROM work_item WHERE stage='intelligence' AND topic_id=? "
+            "AND status IN ('pending','deferred','running') "
+            "ORDER BY created_at DESC LIMIT 1",
+            (prepared.topic_id,),
+        ).fetchone()
         creative_job = store.conn.execute(
             "SELECT * FROM work_item WHERE stage='creative' AND topic_id=? "
             "ORDER BY created_at DESC LIMIT 1",
             (prepared.topic_id,),
         ).fetchone()
-        if creative_job is None:
+        job = intelligence_job or creative_job
+        if job is None:
             record = store.intelligence(
                 prepared.topic_id, topic_row["fingerprint"]
             ) or {}
@@ -1355,7 +1373,7 @@ def continue_delivery(
                 f"V3 机会判断为 {decision}，没有 creative work_item；"
                 "重调 pipeline.process 也只会返回 no_pending_work。"
                 if decision != "opportunity"
-                else "机会判断为 opportunity，但 work.enqueue 未生成可领取的 creative 任务。"
+                else "机会判断为 opportunity，但 work.enqueue 未生成可领取的任务。"
             )
             status = (
                 "blocked_by_business_decision"
@@ -1386,8 +1404,8 @@ def continue_delivery(
                 reason=reason,
                 blocked=True,
             )
-        if creative_job["status"] == "held_risk":
-            reason = "creative 任务被风险策略挂起：" + (creative_job["error"] or "")
+        if job["status"] == "held_risk":
+            reason = f"{job['stage']} 任务被风险策略挂起：" + (job["error"] or "")
             _write_continue_record(
                 event_dir,
                 {
@@ -1411,7 +1429,7 @@ def continue_delivery(
                 reason=reason,
                 blocked=True,
             )
-        if creative_job["status"] == "succeeded" and not (
+        if job["stage"] == "creative" and job["status"] == "succeeded" and not (
             old_v3.get("creative") and old_v3.get("event")
         ):
             reason = "creative 任务已标记成功但临时库没有对应 event/creative，状态不一致。"
@@ -1425,12 +1443,12 @@ def continue_delivery(
                 blocked=True,
             )
 
-        # A deferred creative job is a maintenance resume, matching
-        # engine.run_agent's explicit assigned-topic behavior.
+        # A deferred intelligence/creative job is a maintenance resume; this is
+        # the same explicit retry path V3 uses for assigned work.
         with store.conn:
             store.conn.execute(
                 "UPDATE work_item SET retry_at=NULL WHERE job_id=?",
-                (creative_job["job_id"],),
+                (job["job_id"],),
             )
             store.conn.execute(
                 "UPDATE run SET status='running',finished_at=NULL,error=NULL WHERE run_id=?",
@@ -1477,13 +1495,19 @@ def continue_delivery(
         meter = UsageMeter(budget_yuan, model_name=model_name)
         model = BudgetedModel(model, meter)
         try:
-            result = pipeline.process(
-                store,
-                run_id,
-                topic_id=prepared.topic_id,
-                model=model,
-                selected_topics=[prepared.topic_id],
-            )
+            frozen_at = datetime.fromisoformat(event["as_of"])
+            with (
+                replay_freshness(frozen_at),
+                freeze_module_clock("agent_v3.task_packets", frozen_at),
+                freeze_module_clock("agent_v3.native_growth", frozen_at),
+            ):
+                result = pipeline.process(
+                    store,
+                    run_id,
+                    topic_id=prepared.topic_id,
+                    model=model,
+                    selected_topics=[prepared.topic_id],
+                )
             status = result.get("status") or "failed"
             delta_usage, delta_stages, delta_calls = collect_usage(
                 store, run_id, min_sequence=baseline
@@ -2021,6 +2045,12 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prepare-only", action="store_true", help="只校验清单并建临时库，不调用模型")
     parser.add_argument("--production-db", default=str(PRODUCTION_DB), help="生产库路径（仅用于只读边界检查）")
     parser.add_argument("--temp-dir", default=None, help="临时库目录（默认 <out>/<event>/tmp）")
+    parser.add_argument(
+        "--reasoning-effort",
+        default=None,
+        choices=("none", "low", "high", "max", "default"),
+        help="继续交付时临时设置 DeepSeek 推理强度（默认沿用临时库设置）",
+    )
     return parser.parse_args(argv)
 
 
@@ -2041,6 +2071,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 model_name=args.model,
                 budget_yuan=args.budget_yuan,
                 force=args.force,
+                reasoning_effort=args.reasoning_effort,
             )
             try:
                 update_run_json_continuation(args.out, result, model_name=args.model)

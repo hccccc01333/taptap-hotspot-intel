@@ -255,6 +255,13 @@ class FailCreativeModel(FakeModel):
         super().__init__(fail_stage="creative_plan")
 
 
+class FailIntelligenceModel(FakeModel):
+    """Fake model that leaves a deferred intelligence work item."""
+
+    def __init__(self):
+        super().__init__(fail_stage="intelligence")
+
+
 def fake_factory(**_kwargs):
     model = FakeModel()
     return lambda store: model
@@ -617,6 +624,33 @@ class RunTests(unittest.TestCase):
             self.assertEqual(continue_json["status"], "completed")
             self.assertEqual(continue_json["model_calls"], 2)
             self.assertEqual(continue_json["usage"]["total_tokens"], 300)
+
+    def test_continue_completes_deferred_intelligence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = self._run(
+                root, model_factory=lambda store: FailIntelligenceModel()
+            )
+            self.assertEqual(first["summary"]["failed"], 1)
+            prepared = mod.prepared_from_output(root / "out", valid_event())
+            result = mod.continue_delivery(
+                prepared,
+                root / "out",
+                model_factory=lambda store: FakeModel(),
+                model_name="fake-v3",
+                reasoning_effort="none",
+            )
+            self.assertEqual(result.status, "completed")
+            self.assertEqual(result.calls, 3)
+            record = json.loads(
+                (root / "out" / "event_frozen_01" / "v3.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(record["delivery_status"], "completed")
+            self.assertIsNotNone(record["event"])
+            self.assertIsNotNone(record["creative"])
+            self.assertGreaterEqual(len(record["material"]), 2)
 
     def test_repeated_run_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:

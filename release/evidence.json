@@ -1,12 +1,12 @@
 {
   "schema": "v4-release-evidence-v0.1",
-  "generated_at": "2026-12-04T17:00:00+08:00",
+  "generated_at": "2026-12-04T17:20:00+08:00",
   "tests": {
     "green": true,
-    "ci_ref": "v4.0-rc.3-20261204",
+    "ci_ref": "v4.0-rc.4-20261204",
     "suites": {
       "knowledge": 92,
-      "scripts": 334,
+      "scripts": 335,
       "research": 561
     }
   },
@@ -15,11 +15,31 @@
     "matched_total": 25,
     "production_history_pairs": 6,
     "benchmark_pairs": 19,
-    "v3_same_input_rerun": false,
+    "v3_same_input_rerun": true,
     "evidence": [
       "docs_local/evaluations/v4.13-shadow6-20261204/summary.json",
       "docs_local/evaluations/v4.13-bench-20261204/summary.json"
-    ]
+    ],
+    "v3_rerun": {
+      "event_id": "event_official_ark70_20261203",
+      "input_url": "https://ak.hypergryph.com/news/0799",
+      "delivery_status": "completed",
+      "outputs": {
+        "event": true,
+        "creative": true,
+        "material": 3
+      },
+      "calls": 11,
+      "estimated_cost_cny": 0.48951,
+      "evidence": "docs_local/evaluations/v4.26-v3-rerun-20261204/event_official_ark70_20261203/v3.json",
+      "compare": "docs_local/evaluations/v4.26-v3-rerun-20261204/official-compare/compare.json",
+      "caveats": [
+        "published_at 由官方正文日期推得（2026-10-17），不是原始抓取时间",
+        "continue 恢复时 reasoning effort 从 none/default 到 low 有变化",
+        "V3 交付 evidence_review=needs_review，质量尚未人工确认",
+        "其余 3 个冻结输入被 V3 判 watch/blocked，未产出 creative"
+      ]
+    }
   },
   "review": {
     "human_reviewed_deliveries": 0,

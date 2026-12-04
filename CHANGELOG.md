@@ -4,6 +4,20 @@
 
 每条只保留使用者可感知的变化。逐批次的实验档案、manifest 哈希与逐项判词属于内部实验台账，不随仓库发布；本文只收录蒸馏后的结论。
 
+## [4.0.0-rc.4] - 2026-12-04
+
+### Added
+
+- V3 官方公告冻结重跑成功：`event_official_ark70_20261203` 产出真实 event/creative/material（`completed`，11 次调用 / ¥0.48951）；G3 门禁转为 pass。
+- `release/human_review.py` + `scripts/v4_record_human_review.py`：G4 人工评审模板与真人签名登记（9 例）。
+- `ops_eval/judge_runner.py` + `scripts/opseval_real_judge.py`：DeepSeek 真实裁判 12 次调用、10 条出分、2 条解析失败保留；12 份空白抽检包。
+- KB07–KB10 补 19 条官方来源（知识库 51 条 / 12 包全覆盖）；官方参考库自采 10 来源 / 4 模式。
+- `scripts/v4_runtime.py`（42 例）与回滚演练 9/9；`scripts/v3_frozen_rerun.py`（25 例）。
+
+### Blocked
+
+- 发布门禁 7/8，仅 G4（≥10 条真人签名评审）未过；人工抽检包与 `review.json` 模板已生成，等待真人填写。
+
 ## [4.0.0-rc.3] - 2026-12-04
 
 第三轮收尾：接线、真实裁判评测、知识补全、官方参考库、V4 运行调度与 V3 冻结重跑入口。
