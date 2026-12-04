@@ -1,0 +1,27 @@
+{
+  "schema": "v4-release-manifest-v0.1",
+  "version": "v4.0.0",
+  "commit": "5eedb448a25715f37f70044231b90130cb82dea5",
+  "generated_at": "2026-12-04T18:43:59+08:00",
+  "gate": {
+    "ready_for_release": true,
+    "blocking_gates": [],
+    "total": 8
+  },
+  "tests": {
+    "green": true,
+    "suites": {
+      "knowledge": 92,
+      "scripts": 340,
+      "research": 561
+    }
+  },
+  "review": {
+    "human_reviewed_deliveries": 0,
+    "reviewer": null,
+    "assessed": false,
+    "note": "独立开发者个人项目：未进行真人运营评审；按 personal 口径 G4 豁免，保留未评估记录。企业生产发布仍需 G4。",
+    "packets": "docs_local/evaluations/v4.24-real-judge-20261204/human-review/"
+  },
+  "note": "清单只记录发布事实；打标签、部署与切换默认入口仍由人执行。"
+}
