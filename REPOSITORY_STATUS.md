@@ -11,8 +11,8 @@
 V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V4.0-发布说明.md)；
 站点入口的迁移范围、验证清单与回滚方式见 [V4.28 个人站点迁移与回滚](docs/V4.28-个人站点迁移与回滚.md)。
 
-> **V4 Unified Integration & Migration 进行中**；10 项迁移清单当前 **5 通过 / 5 部分 / 0 未完成**，
-> 逐项见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md)，审计底稿见 [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md)。
+> **V4 Unified Integration & Migration 进行中**；10 项迁移清单当前 **6 通过 / 4 部分 / 0 未完成**（只接管文本资产；TapTap 真人审批未进行），
+> 逐项见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md) · [V4.41 第一阶段收尾](docs/V4.41-迁移第一阶段收尾.md)，审计底稿见 [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md)。
 > 「部分」不等于完成，本文件不宣称迁移已全部完成。
 
 ## 生产：V3
@@ -38,7 +38,7 @@ V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V
   **发布口径**：personal **8/8**（G4 waived，保留未评估记录）；production 仍 7/8，
   企业生产验收不在个人项目范围；G3 已用官方公告冻结重跑取得 V3 event/creative/material。
   见 [V4.0 发布说明](docs/V4.0-发布说明.md)。
-- **V4 全量迁移（V4 Unified Integration & Migration，进行中，2026-12-04）**：网站默认入口已切 `V4Home`（`?version=3` 回滚、`?view=evidence` 证据页）；V3 资产接管入口（`scripts/v4_takeover.py`，只读 V3 库）累计接管 **21 个文本 topic**；`ArkIntelV4Daily` 已注册（每日 09:00），V3 调度任务 `ArkIntelScheduler` 已停用、可回滚；事件库 **43 events / 276 facts**，公开交付 **34 条**。按用户 10 项迁移清单为 **5 通过 / 5 部分 / 0 未完成**（「部分」不等于完成），逐项证据见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md)，审计底稿见 [V4.30 审计](docs/V4.30-统一迁移审计.md)。
+- **V4 全量迁移（V4 Unified Integration & Migration，进行中，2026-12-04）**：网站默认入口已切 `V4Home`（`?version=3` 回滚、`?view=evidence` 证据页）；V3 资产接管入口（`scripts/v4_takeover.py`，只读 V3 库）累计接管 **21 个文本 topic**；`ArkIntelV4Daily` 已注册（每日 09:00），V3 调度任务 `ArkIntelScheduler` 已停用、可回滚；事件库 **43 events / 276 facts**，公开交付 **34 条**。按用户 10 项迁移清单为 **5 通过 / 5 部分 / 0 未完成**（「部分」不等于完成），逐项证据见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md) · [V4.41 第一阶段收尾](docs/V4.41-迁移第一阶段收尾.md)，审计底稿见 [V4.30 审计](docs/V4.30-统一迁移审计.md)。
 
 V4 按切片实现的证据底座与 Agent 能力，分布在：
 
