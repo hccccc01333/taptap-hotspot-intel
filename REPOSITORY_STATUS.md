@@ -11,6 +11,10 @@
 V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V4.0-发布说明.md)；
 站点入口的迁移范围、验证清单与回滚方式见 [V4.28 个人站点迁移与回滚](docs/V4.28-个人站点迁移与回滚.md)。
 
+> **V4 Unified Integration & Migration 进行中**；10 项迁移清单当前 **5 通过 / 5 部分 / 0 未完成**，
+> 逐项见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md)，审计底稿见 [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md)。
+> 「部分」不等于完成，本文件不宣称迁移已全部完成。
+
 ## 生产：V3
 
 - 生产入口是 `webapp/main.py`（FastAPI）+ `spatial/`（React 工作台），运行方式见 [README.md](README.md#快速开始)。
@@ -30,11 +34,11 @@ V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V
   第三轮完成 fallback/模型规划接线、真实 DeepSeek 裁判评测（12 次调用 / 10 条出分）、
   KB07–10 补 19 条（合计 51 条 / 12 包全覆盖）、官方参考库自采 10 来源 / 4 模式、
   `scripts/v4_runtime.py`（42 例）与回滚演练 9/9。测试：knowledge 92 / scripts 420 /
-  research 561 / release 24 / acquisition 519 / agent_v3 477 / ops_eval 299。
+  research 583 / release 24 / acquisition 519 / agent_v3 481 / ops_eval 299 / migration 123。
   **发布口径**：personal **8/8**（G4 waived，保留未评估记录）；production 仍 7/8，
   企业生产验收不在个人项目范围；G3 已用官方公告冻结重跑取得 V3 event/creative/material。
   见 [V4.0 发布说明](docs/V4.0-发布说明.md)。
-- **V4 全量迁移（进行中，2026-12-04）**：网站默认入口已切 `V4Home`（`?version=3` 回滚、`?view=evidence` 证据页）；新增 V3 资产接管入口（`scripts/v4_takeover.py`，只读 V3 库）、每日更新链路（`scripts/v4_daily_update.py`）与公开交付筛选。按用户 10 项迁移清单为 **4 通过 / 4 部分 / 2 未完成**，新增研究包→事件库（event 22/fact 159）与真实裁判入库（12 条）；缺口见 [V4.30 审计](docs/V4.30-统一迁移审计.md)。
+- **V4 全量迁移（V4 Unified Integration & Migration，进行中，2026-12-04）**：网站默认入口已切 `V4Home`（`?version=3` 回滚、`?view=evidence` 证据页）；V3 资产接管入口（`scripts/v4_takeover.py`，只读 V3 库）累计接管 **21 个文本 topic**；`ArkIntelV4Daily` 已注册（每日 09:00），V3 调度任务 `ArkIntelScheduler` 已停用、可回滚；事件库 **43 events / 276 facts**，公开交付 **34 条**。按用户 10 项迁移清单为 **5 通过 / 5 部分 / 0 未完成**（「部分」不等于完成），逐项证据见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md)，审计底稿见 [V4.30 审计](docs/V4.30-统一迁移审计.md)。
 
 V4 按切片实现的证据底座与 Agent 能力，分布在：
 

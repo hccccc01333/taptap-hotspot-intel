@@ -24,6 +24,9 @@
 > 本地生产后台与 V3 数据库**未迁移**，生产默认仍是 V3。
 > `personal` 发布门禁 **8/8**（G4 真人评审 **waived**，保留未评估记录）；
 > `production` 口径仍 **7/8**，**企业生产验收不适用**，企业生产发布仍需 G4。
+>
+> **统一迁移（V4 Unified Integration & Migration）进行中**：10 项迁移清单当前 **5 通过 / 5 部分 / 0 未完成**，
+> 逐项证据见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md)，审计底稿见 [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md)。
 
 <details>
 <summary><b>目录</b>（点击展开）</summary>
@@ -135,8 +138,8 @@ flowchart LR
 | **真实裁判** | 12 条交付、DeepSeek 12 次调用、**10 条出分**、2 条解析失败原样保留；约 **¥0.085** |
 | **运行底座** | 调度状态机、重试/退避、崩溃恢复、`metrics.json` / `health.md`；回滚演练 **9/9** |
 | **网站默认入口** | **V4 交付首页（V4Home）**（2026-12-04 切换）；证据页 `?view=evidence`；V3 通过 `?version=3` 回滚 |
-| **每日运行** | `ArkIntelV4Daily` 已注册（每日 09:00）；V3 调度任务已停用，可回滚 |
-| **测试** | knowledge **92** · scripts **420** · research **561** · release **24**；另有 acquisition **519** / agent_v3 **477** / ops_eval **299** / migration **43** |
+| **每日运行** | `ArkIntelV4Daily` 已注册（每日 09:00，首次自动触发 2026-12-05）；V3 调度任务已停用，可回滚 |
+| **测试** | knowledge **92** · scripts **420** · research **583** · release **24**；另有 acquisition **519** / agent_v3 **481** / ops_eval **299** / migration **123** |
 | **生产后台** | **仍是 V3**（本地生产入口与 V3 数据库未迁移）；V4 交付全部 `draft / needs_review`，不自动发布、不迁移 |
 
 <p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
@@ -158,7 +161,7 @@ flowchart LR
 </p>
 
 <p align="center">
-  <sub>V4.0 证据展示页（网站默认入口，2026-12-04 部署快照）：模块状态、知识库、交付、评测与发布门禁。</sub>
+  <sub>V4.0 证据页（<code>?version=4&amp;view=evidence</code>，2026-12-04 部署快照）：模块状态、知识库、交付、评测与发布门禁；网站默认入口是 V4 交付首页（V4Home），不是这张证据页。</sub>
 </p>
 
 <p align="center">
@@ -226,8 +229,8 @@ python -X utf8 scripts/export_v4_showcase.py
 
 **工程验证**
 
-- 全量测试：`knowledge 92 / scripts 414 / research 561 / release 24`
-- 分层测试：`acquisition 519 / agent_v3 477 / ops_eval 299`
+- 全量测试：`knowledge 92 / scripts 420 / research 583 / release 24`
+- 分层测试：`acquisition 519 / agent_v3 481 / ops_eval 299 / migration 123`
 - CI 与 Pages 全绿；干净 worktree 复跑通过
 - 发布清单：`release/v4.0.0-manifest.json`
 
@@ -301,7 +304,7 @@ docs/                架构、实验、门禁、边界与逐版本记录
 - **公开页面 ≠ 转载许可**：知识单元与参考库只做结构提炼，原文留在本地忽略目录，不随仓库分发。
 - **Graph 默认关闭**：两组对照未证明图谱的边际价值，`V3_GRAPH_MODE=on` 才启用。
 - **模型与来源波动**：免费模型窗口、动态页、登录墙与 OCR 都会造成失败；失败原样保留，不补造。
-- **展示页是静态快照**：默认入口 V4 展示生成时刻的仓库证据，不是线上实时状态；V3 通过 `?version=3` 访问。
+- **展示页是静态快照**：默认入口 `V4Home` 只展示生成时刻的仓库证据，不是线上实时状态；V3 通过 `?version=3` 访问。
 
 <p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
 
@@ -338,9 +341,13 @@ docs/                架构、实验、门禁、边界与逐版本记录
 | 上下文与评测 | [V4.17 动态上下文](docs/V4.17-动态上下文选择.md) · [V4.10 OpsEval](docs/V4.10-OpsEval四组实验.md) · [V4.12 Adaptive](docs/V4.12-AdaptiveLearning提案.md) |
 | 运行与回滚 | [V4.27 调度与回滚](docs/V4.27-V4运行调度与回滚.md) |
 | V4 交付首页 | [V4.32 V4 业务首页](docs/V4.32-V4业务首页.md) |
+| 迁移验收（10 项清单） | [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md) · [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md) |
 | 迁移审计与 V3 接管 | [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md) · [V4.31 V3 资产接管](docs/V4.31-V3资产接管入口.md) |
 | 评测主链与迁移轮 | [V4.33 评测主链与迁移轮](docs/V4.33-评测主链与迁移轮.md) |
-| 重复链路冻结 | [V4.34 冻结计划](docs/V4.34-重复链路冻结计划.md) |
+| 重复链路冻结 | [V4.34 冻结计划](docs/V4.34-重复链路冻结计划.md) · [V4.39 冻结状态](docs/V4.39-旧链路冻结状态.md) |
+| V3 继承台账 | [V4.36 V3继承台账](docs/V4.36-V3继承台账.md) |
+| 上下文与事件主链 | [V4.37 上下文与事件主链接线](docs/V4.37-上下文与事件主链接线.md) |
+| 人工晋升闭环 | [V4.38 人工晋升闭环](docs/V4.38-人工晋升闭环.md) |
 | 人工审批门禁 | [V4.35 人工审批门禁](docs/V4.35-人工审批门禁.md) |
 | V4 证据页 | [V4.18 V4.0 展示页](docs/V4.18-V4.0展示页.md) |
 | V3 技术与历史编排 | [V3 技术栈与历史编排](docs/V3-技术栈与历史编排.md) |
