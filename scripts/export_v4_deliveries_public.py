@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -23,6 +24,35 @@ from context.file_io import atomic_write_json, output_lock  # noqa: E402
 SOURCE = ROOT / 'data' / 'v4' / 'deliveries'
 TARGET = ROOT / 'spatial' / 'public' / 'v4-deliveries'
 
+# 只导出面向读者的真实事件；影子/基准/端到端测试产物留在本地。
+EXCLUDED_PREFIXES = ('shadow_', 'shadow5_', 'shadow_bench_', 'bench_', 'e2e_',
+                     'test_', 'demo_')
+EXCLUDED_MARKERS = ('shadow', 'benchmark', 'fixture')
+
+
+def select_public_items(index: dict) -> list[dict]:
+    """按事件命名与标题去重，返回可公开的交付条目（保持输入顺序）。"""
+    selected: list[dict] = []
+    seen_titles: set[str] = set()
+    for item in index.get('deliveries') or []:
+        if not isinstance(item, dict):
+            continue
+        event_id = str(item.get('event_id') or '')
+        lowered = event_id.lower()
+        if lowered.startswith(EXCLUDED_PREFIXES):
+            continue
+        if any(marker_word in lowered for marker_word in EXCLUDED_MARKERS):
+            continue
+        title = ' '.join(str(item.get('title') or '').split())
+        if not title:
+            continue
+        key = re.sub(r'[\s《》「」『』…·:：|\-—]+', '', title).lower()
+        if not key or key in seen_titles:
+            continue
+        seen_titles.add(key)
+        selected.append(item)
+    return selected
+
 
 def main() -> int:
     with output_lock(SOURCE):
@@ -35,7 +65,7 @@ def _export() -> int:
         shutil.rmtree(TARGET)
     TARGET.mkdir(parents=True, exist_ok=True)
     delivered = []
-    for item in index.get('deliveries') or []:
+    for item in select_public_items(index):
         event_id = item.get('event_id')
         if not is_safe_event_id(event_id):
             continue

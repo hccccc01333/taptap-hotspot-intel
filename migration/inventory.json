@@ -1,0 +1,479 @@
+{
+  "schema": "v4.30-migration-inventory-v1",
+  "generated_at": "2026-12-04T19:49:00+08:00",
+  "mode": "read-only audit",
+  "snapshot": {
+    "git_head": "a73e8075278843af419b5366504ce5eb20f36302",
+    "git_head_time": "2026-12-04T19:00:21+08:00",
+    "branch": "main",
+    "working_tree_dirty": true,
+    "dirty_note": "README.md / REPOSITORY_STATUS.md / docs(V4.0,V4.14) / spatial(main.tsx,V4Showcase.tsx,v4-showcase.css,public) 已修改；docs/V4.28、docs/V4.29、config/、migration/{__init__,v3_bridge}.py、scripts/{v4_daily_update,v4_takeover}.py、spatial/src/V4Home.tsx 为未跟踪在途文件，非本审计产物",
+    "auditor_wrote": [
+      "docs/V4.30-统一迁移审计.md",
+      "migration/inventory.json"
+    ]
+  },
+  "status_vocabulary": {
+    "继承": "原样复用，无桥接层",
+    "适配": "已有桥接/双读，或部分接线",
+    "缺失": "V4 侧无可用替代或未连通",
+    "重复": "V3 与 V4 各一套并行，未收敛"
+  },
+  "summary": {
+    "capabilities": 10,
+    "by_status": {
+      "继承": 0,
+      "适配": 3,
+      "缺失": 2,
+      "重复": 5
+    },
+    "duplicate_chains": 10,
+    "open_links": 7,
+    "acceptance_user_ready": "2/10",
+    "acceptance_personal_profile": "8/8 (G4 waived)",
+    "acceptance_production_profile": "7/8 (G4 fail)",
+    "v3_db": {
+      "path": "data/v3/agent.sqlite3",
+      "bytes": 607186944,
+      "tables": 79,
+      "rows": 1382229,
+      "last_write": "2026-12-03T20:49:53+08:00",
+      "last_cycle": "2026-10-27T02:17:03+00:00",
+      "last_cycle_status": "ai_deferred",
+      "last_cycle_error": "用户确认模型额度不足，AI 等待恢复",
+      "cycles_total": 454,
+      "cycles_stuck": 422,
+      "work_item_pending_intelligence": 7634,
+      "events": 6,
+      "creatives": 8,
+      "materials": 87,
+      "delivery_receipts": 0,
+      "feedback": 0
+    },
+    "v4_artifacts": {
+      "deliveries": 52,
+      "deliveries_status": {
+        "needs_review": 47,
+        "draft": 5
+      },
+      "deliveries_with_human_review": 0,
+      "delivery_index_entries": 48,
+      "research_event_dirs": 29,
+      "research_packs": 60,
+      "context_events": 1,
+      "context_facts": 8,
+      "reference_library_sources": 0,
+      "reference_library_status": "pending_authorization",
+      "opseval_raw_judgments": 0,
+      "opseval_benchmark_cases": 126
+    },
+    "overlap": {
+      "v3_evidence_urls": 93286,
+      "v4_delivery_urls": 50,
+      "exact_url_matches": 28,
+      "matched_with_topic_member": 27,
+      "matched_with_research_link": 0,
+      "event_id_intersection": 0,
+      "title_intersection": 4
+    },
+    "tests_static_count": {
+      "total": 3049,
+      "v3_side": 1020,
+      "v4_side": 2029,
+      "note": "静态统计 def test_，未执行"
+    }
+  },
+  "capabilities": [
+    {
+      "id": "C01",
+      "capability": "采集",
+      "v3_path": "data_source/collectors/ + data_source/pipeline.py; agent_v3/connectors.py(13 渠道); agent_v3/browser_tools.py; agent_v3/enrichment.py",
+      "v4_path": "acquisition/harness.py; acquisition/live_driver.py; acquisition/egress_proxy.py; acquisition/providers/; acquisition/fallback.py; acquisition/skills.py",
+      "status": "重复",
+      "secondary_status": "适配",
+      "risk": "三套采集器并存、三套证据契约（V3 evidence 表 / acquisition store.sqlite3 / data_source 事件总线）；V4 真实站点受本机 fake-IP 限制、Provider 无凭证或 402；V4 仅复用 V3 OCR（acquisition/live_driver.py:252）",
+      "next_action": "冻结 V3 采集为唯一生产采集；V4 定位动态页补采；先统一定义 page_version 再谈替换",
+      "evidence": ["data/v3/agent.sqlite3 evidence=94200", "acquisition 556 测试方法", "acquisition/live_driver.py:252"]
+    },
+    {
+      "id": "C02",
+      "capability": "研究",
+      "v3_path": "agent_v3/research.py; agent_v3/research_child.py; agent_v3/web_research.py; agent_v3/discovery.py; agent_v3/discussion.py; agent_v3/claim_verifier.py; agent_v3/task_packets.py",
+      "v4_path": "research/planner.py; research/loop.py; research/verifier.py; research/pack.py; research/multisource.py; research/cross_platform.py; research/event_engine.py; research/benchmark.py",
+      "status": "重复",
+      "secondary_status": null,
+      "risk": "两套研究引擎零互调（agent_v3 不 import research，research 不 import agent_v3）；V4 只由 scripts 触发；V3 情报队列 7,634 条 pending 未消化；同一事件不共享研究产物",
+      "next_action": "同 topic 同冻结输入做影子对照（复用 scripts/v3_v4_shadow_compare.py 口径），再决定是否替换 research_child",
+      "evidence": ["work_item pending intelligence=7634", "research 561 测试方法", "grep 交叉 import 无命中"]
+    },
+    {
+      "id": "C03",
+      "capability": "分析",
+      "v3_path": "agent_v3/main_agent.py(plan/analyze); agent_v3/intelligence.py; agent_v3/risk.py; trend/(L3 聚类打分); intelligence/(L4 节点与图)",
+      "v4_path": "research/event_engine.py; context/engine.py; context/context_selector.py; business_knowledge/; context/timeliness.py",
+      "status": "适配",
+      "secondary_status": "重复",
+      "risk": "唯一真实生产接线是 agent_v3/context_bridge.py → main_agent.py:199/:367 注入 ≤700 字；检索为词面匹配（无嵌入/语义）；V4 事件与事实引擎未进生产；L4 intelligence_analysis/intelligence_creative 均 0 行",
+      "next_action": "用 20 条真实 topic 做注入/不注入 A/B；补游戏名词典（书名号覆盖 28%）提升知识命中",
+      "evidence": ["agent_v3/context_bridge.py:43-46", "agent_v3/main_agent.py:199", "agent_v3/main_agent.py:367", "data/state/l4_intelligence.sqlite3 intelligence_analysis=0"]
+    },
+    {
+      "id": "C04",
+      "capability": "交付",
+      "v3_path": "agent_v3/native_growth.py; agent_v3/materials.py; agent_v3/reports.py; agent_v3/task_packets.py; agent_v3/delivery_audit.py; execution/workbench.py; 表 event/creative/material",
+      "v4_path": "context/delivery.py; context/delivery_review.py; scripts/v4_delivery_pack.py; scripts/v4_daily_delivery.py; data/v4/deliveries; webapp /api/v4/deliveries",
+      "status": "适配",
+      "secondary_status": "重复",
+      "risk": "V3 交付无 package 级 status/checks（V4.26 §6.3），影子对照只能比字段；V4 52 包全部 draft/needs_review、0 人工评审；两套 delivery schema 无适配器",
+      "next_action": "为 V3 交付补只读包级信封（参考 ops_eval/adapters/v3.py）；不迁移 V3 写入方，仅只读挂载",
+      "evidence": ["data/v4/deliveries 52 包（47 needs_review/5 draft）", "data/v4/deliveries 0 review 文件", "data/v3 event=6 creative=8 material=87", "webapp/main.py:144-196"]
+    },
+    {
+      "id": "C05",
+      "capability": "评测",
+      "v3_path": "agent_v3/benchmark.py; scripts/benchmark_v3.py; execution/experiments.py(0 行); docs/V3-可复现对照实验.md",
+      "v4_path": "ops_eval/(judges/referee/debias/statistics/store); research/benchmark.py; release/gate.py; scripts/v4_release_gate.py; data/ops_eval/opseval.sqlite",
+      "status": "重复",
+      "secondary_status": "适配",
+      "risk": "真实裁判结果未入库（raw_judgments=0、evaluation_requests=0、calibration_models=0），只存在 docs_local/.../judges.json；0 条人工标签（G4=0）；V3 benchmark 结果与 V4 库不通",
+      "next_action": "把真实裁判跑批写入 OpsEvalStore（append-only）；V3 结果经 adapter 只读导入；G4 不得由脚本自证",
+      "evidence": ["data/ops_eval raw_judgments=0", "benchmark_cases=126", "release/evidence.json review.human_reviewed_deliveries=0", "ops_eval/adapters/v3.py 只读适配"]
+    },
+    {
+      "id": "C06",
+      "capability": "记忆",
+      "v3_path": "memory/(12 表，knowledge_item=37 其余 0); agent_v3/knowledge_graph.py; agent_v3/graph_retrieval.py(默认关); kg_event/kg_relation/kg_entity; semantic_embedding",
+      "v4_path": "data/v4/context/events.sqlite3; data/v4/context.sqlite3; business_knowledge/seeds/*.jsonl; context/engine.ingest_pack",
+      "status": "缺失",
+      "secondary_status": "重复",
+      "risk": "V3 记忆层空库（0 case/decision/experiment）、V4 事件库仅 1 event/8 facts、94,200 evidence 未蒸馏；ingest_pack 只被 scripts/business_event_pack.py 与 scripts/v4_timeliness_recheck.py 调用；在途 migration/v3_bridge.py 未提交",
+      "next_action": "先只读投影 topic→Candidate 跑 20 条接管；不搬 V3 表结构；建立 v3_topic_id ↔ v4_event_id 映射",
+      "evidence": ["data/state/l5_memory.sqlite3 knowledge_item=37 其余 0", "data/v4/context events=1 facts=8 timeline=12", "kg_event=17435 kg_relation=2805", "scripts/business_event_pack.py:680"]
+    },
+    {
+      "id": "C07",
+      "capability": "策略",
+      "v3_path": "trend/strategy.py(采集节奏); trend/feedback.py; agent_v3/model.py(模型门禁/退避); data/state/strategy_log.jsonl",
+      "v4_path": "context/strategy_learning.py; research/adaptive_learning.py; research/adaptive_experiment.py; business_knowledge/experiment.py",
+      "status": "重复",
+      "secondary_status": null,
+      "risk": "同名不同对象（采集节奏 vs 交付策略），命名冲突易误导迁移；V4 promote 仅 fake runner 演示、未对真实策略生效；strategy_log 停在 2026-10-05；无统一晋升账本",
+      "next_action": "更名区分 crawl_policy/delivery_policy；V4 晋升写单一 strategy_version 记录；保持只提案不自动应用",
+      "evidence": ["data/state/strategy_log.jsonl 最后 2026-10-05", "research/adaptive_learning 3 条提案", "docs/V4.12 AdaptiveLearning 提案"]
+    },
+    {
+      "id": "C08",
+      "capability": "运行调度",
+      "v3_path": "runtime/scheduler.py; agent_v3/service.py(automatic_work/scheduler_tick); webapp /api/v2/schedule; runtime/reports/scheduler_status_latest.md",
+      "v4_path": "scripts/v4_runtime.py; scripts/v4_daily_update.py(在途); data/v4/daily-state.json",
+      "status": "重复",
+      "secondary_status": null,
+      "risk": "当前无任何调度在跑：V3 自 2026-10-27 起 422/454 周期 ai_deferred/interrupted（额度）；runtime 报告累计探测 0 次；V4 无注册/无常驻/无跨进程锁/无告警；register_scheduler_task.ps1 仍指向 V3",
+      "next_action": "只注册 V4 每日任务（schtasks IgnoreNew 串行），V3 保持可恢复但不启用；先 3 天 dry-run 记录成本",
+      "evidence": ["data/v3 cycle ai_deferred=299 interrupted=123", "settings.schedule next_run_at=2026-10-27T03:17Z", "runtime/reports/scheduler_status_latest.md 累计探测 0 次", "scripts/v4_runtime.py 42 测试"]
+    },
+    {
+      "id": "C09",
+      "capability": "前端",
+      "v3_path": "spatial/src/V3App.tsx; V3Workspace.tsx; V3Hotspots/V3Research/V3Delivery/V3Library; webapp/static/(旧构建)",
+      "v4_path": "spatial/src/V4Showcase.tsx(?version=4); V4Deliveries.tsx; V4Content.tsx; V4Home.tsx(在途); scripts/export_v4_showcase.py; spatial/public/v4-showcase.json",
+      "status": "适配",
+      "secondary_status": "重复",
+      "risk": "工作区未提交改动把默认入口从 V3 改为 V4（main.tsx diff），与 G6「生产默认 V3、不自动切换」冲突；静态导出 48 条 vs 目录 52 包；webapp/static 与 spatial 两套构建并存",
+      "next_action": "先裁定默认入口（建议保持 V3，V4 走 ?version=4）并提交或回退；运行通道统一 /api/v4/deliveries，静态导出只服务 Pages",
+      "evidence": ["spatial/src/main.tsx 工作区 diff", "spatial/public/v4-deliveries/index.json 48 条", "data/v4/deliveries 52 包", "spatial/src/V4Content.tsx:61 V3Workspace 双读"]
+    },
+    {
+      "id": "C10",
+      "capability": "数据资产",
+      "v3_path": "data/v3/agent.sqlite3(79 表/1,382,229 行/607 MB); data/state L1-L6; data/v2; data/raw_lake; data/events",
+      "v4_path": "data/v4/{deliveries,research,research-pipeline,research-deliveries,acquisition,e2e,context,reference_libraries}; data/ops_eval/opseval.sqlite; spatial/public/v4-*",
+      "status": "缺失",
+      "secondary_status": "重复",
+      "risk": "四套平面无共享 ID/外键；V3 event 6 ↔ V4 event_id 52 交集 0；仅 28 条 URL 重合（27 进 topic_member、0 进 research_link）；607 MB 单库无备份/迁移/校验方案；L2 65,075 作业与 7,634 pending 是未消化积压",
+      "next_action": "只读桥 + ID 映射 + 备份指纹校验；公开导出与本地库做 digest 对账；禁止任何写 data/v3 的迁移",
+      "evidence": ["data/v3/agent.sqlite3 79 表 1,382,229 行 607,186,944 B", "data/state/l2_processed.sqlite3 processing_job=65075", "exact_url_matches=28", "event_id_intersection=0"]
+    }
+  ],
+  "duplicate_chains": [
+    {
+      "id": "D1",
+      "capability": "采集",
+      "v3": "data_source/collectors + agent_v3/connectors.py + browser_tools.py",
+      "v4": "acquisition/(harness/live_driver/providers/fallback)",
+      "disposition": "V3 保留；V4 冻结为补采/动态页",
+      "reason": "V3 是唯一有真实数据的采集（94,200 证据）；V4 未在真实站点稳定跑通且证据契约不兼容"
+    },
+    {
+      "id": "D2",
+      "capability": "研究",
+      "v3": "agent_v3/research.py + research_child.py + web_research.py",
+      "v4": "research/(planner/loop/verifier/pack)",
+      "disposition": "V3 保留；V4 先影子",
+      "reason": "V3 在产且与 work 队列/版本/租约耦合；V4 更可复现但只在回放样本上验证"
+    },
+    {
+      "id": "D3",
+      "capability": "事件/分析",
+      "v3": "trend/(L3) + intelligence/(L4) + agent_v3/intelligence.py",
+      "v4": "research/event_engine.py + context/engine.py + business_knowledge/",
+      "disposition": "V3 保留（L3 有 313 真实事件）；V4 事件引擎为唯一有事实版本的实现",
+      "reason": "L4 表全 0 等于没跑过；V4 事件引擎有 45 例测试 + 10 pack 真实运行；先补数据再合并"
+    },
+    {
+      "id": "D4",
+      "capability": "交付",
+      "v3": "agent_v3/native_growth.py + materials.py + reports.py",
+      "v4": "context/delivery.py + scripts/v4_delivery_pack.py",
+      "disposition": "V3 保留写权；V4 只写 data/v4；补只读适配器",
+      "reason": "单写者原则；两套 schema 需 adapter 才能对照（ops_eval/adapters/v3.py 是先例）"
+    },
+    {
+      "id": "D5",
+      "capability": "评测",
+      "v3": "agent_v3/benchmark.py + docs/V3-可复现对照实验.md",
+      "v4": "ops_eval/ + research/benchmark.py + release/gate.py",
+      "disposition": "V4 评测库为唯一事实源；V3 协议冻结留档",
+      "reason": "V4 有 append-only store 与 126 用例；V3 历史结果不能删除、不能倒填"
+    },
+    {
+      "id": "D6",
+      "capability": "记忆",
+      "v3": "memory/(12 表) + agent_v3/kg_* + semantic_embedding",
+      "v4": "data/v4/context/*.sqlite3 + business_knowledge",
+      "disposition": "两侧保留但都不足以为记忆；先做只读投影",
+      "reason": "V3 记忆 0 行、kg 默认关；V4 事件库 1 行——是双空而非可替换"
+    },
+    {
+      "id": "D7",
+      "capability": "策略",
+      "v3": "trend/strategy.py(采集节奏) + strategy_log.jsonl",
+      "v4": "context/strategy_learning.py + research/adaptive_* + business_knowledge/experiment.py",
+      "disposition": "V3 保留；V4 只做离线提案",
+      "reason": "对象不同、命名相同；必须在命名上分开（crawl_policy vs delivery_policy）"
+    },
+    {
+      "id": "D8",
+      "capability": "调度",
+      "v3": "runtime/scheduler.py + agent_v3/service.automatic_work",
+      "v4": "scripts/v4_runtime.py + scripts/v4_daily_update.py(在途)",
+      "disposition": "V3 保留但不启用；V4 新入口为唯一计划任务候选",
+      "reason": "V3 自 2026-10-27 停摆；V4 runtime 有状态机与回滚演练但无注册；先只注册一个"
+    },
+    {
+      "id": "D9",
+      "capability": "前端",
+      "v3": "spatial/V3App + V3Workspace + webapp/static 旧构建",
+      "v4": "V4Showcase(?version=4) + V4Deliveries/V4Content/V4Home(在途)",
+      "disposition": "V3 为默认入口；V4 展示页保留；webapp/static 冻结",
+      "reason": "V3Workspace 已通过 /api/v4 双读 V4 交付；旧 static 构建已被 spatial 取代"
+    },
+    {
+      "id": "D10",
+      "capability": "数据资产",
+      "v3": "data/v3/agent.sqlite3 + data/state/L1-L6",
+      "v4": "data/v4/* + data/ops_eval + spatial/public/v4-*",
+      "disposition": "四套平面全部保留；禁止互写；只允许只读桥",
+      "reason": "607 MB 生产库与 65,075 条 L2 作业不可再生；合并必须走映射表 + 只读投影"
+    }
+  ],
+  "accepted_frozen": [
+    "data/v3/agent.sqlite3 及 -wal/-shm：禁止写连接、VACUUM、schema 迁移",
+    "agent_v3 生产链路（main_agent→research_child→pipeline→work）：只允许只读桥",
+    "trend/ L3 与 data/state/l1..l3：唯一热点时间序列证据（313 事件/5,899 内容）",
+    "webapp /api/v2/* 与 /api/v3/*：现有前端契约",
+    "release/evidence.json 与 release/gate.py 判定规则：门禁不得由脚本自证",
+    "spatial/src/V3*.tsx：生产工作台，同时承载 V4 交付双读"
+  ],
+  "freeze_candidates": [
+    "webapp/static/（旧构建，仅回退用）",
+    "data/state/l4_intelligence.sqlite3、l5_memory.sqlite3、l6_execution.sqlite3（只读留档）",
+    "agent_v3/benchmark.py + docs/V3-可复现对照实验.md（历史基线）",
+    "scripts/benchmark_v3.py、scripts/evaluate_graph17.py",
+    "runtime/scheduler.py（停止注册，保留 --once）"
+  ],
+  "open_links": [
+    {
+      "id": "U1",
+      "from": "data/v3/agent.sqlite3",
+      "to": "acquisition/ research/",
+      "status": "未接通",
+      "evidence": "仅 scripts/{v3_v4_shadow_compare,build_expanded_benchmark,probe_v3_v4_comparability,v3_frozen_rerun}.py 只读读取",
+      "impact": "V4 拿不到 V3 已采的 94,200 条证据，只能重新联网"
+    },
+    {
+      "id": "U2",
+      "from": "data/v4/research-pipeline packs",
+      "to": "data/v4/context/events.sqlite3",
+      "status": "未接通",
+      "evidence": "ingest_pack 非测试调用方仅 scripts/business_event_pack.py:680、scripts/v4_timeliness_recheck.py:232",
+      "impact": "统一事件库停在 1 event/8 facts，事实版本与时间线无数据"
+    },
+    {
+      "id": "U3",
+      "from": "data/v4/deliveries",
+      "to": "data/v3 event/creative/material",
+      "status": "未接通",
+      "evidence": "V4 无写 V3 交付表代码；delivery_receipt=0、feedback=0",
+      "impact": "两套交付无法同账本对账，影子对照只能比字段"
+    },
+    {
+      "id": "U4",
+      "from": "data/v4/deliveries (52)",
+      "to": "spatial/public/v4-deliveries (48)",
+      "status": "未接通",
+      "evidence": "index.json 48 条 vs 52 个 delivery.json；导出 generated_at=2026-12-04T19:43:50+08:00",
+      "impact": "公开站点比本地少 4 包，依赖人工重跑导出"
+    },
+    {
+      "id": "U5",
+      "from": "runtime/scheduler.py + agent_v3/service",
+      "to": "scripts/v4_runtime.py",
+      "status": "未接通",
+      "evidence": "两侧无 import；scripts/register_scheduler_task.ps1 注册的是 V3",
+      "impact": "无调度驱动 V4；V3 调度自 2026-10-27 停摆"
+    },
+    {
+      "id": "U6",
+      "from": "data/state L1-L6 六层链",
+      "to": "agent_v3 / data/v3",
+      "status": "未接通",
+      "evidence": "agent_v3 只 import intelligence.llm、intelligence.chat_response、signals.processing.entities",
+      "impact": "V3 内部本身两套栈，迁移前必须先定基线"
+    },
+    {
+      "id": "U7",
+      "from": "docs_local judges.json",
+      "to": "data/ops_eval/opseval.sqlite",
+      "status": "未接通",
+      "evidence": "raw_judgments=0、evaluation_requests=0、calibration_models=0、experiment_runs=0",
+      "impact": "评测不可复算、不可追溯，append-only 事实源名不副实"
+    }
+  ],
+  "acceptance_checklist": {
+    "criterion": "用户可用口径：1 = 生产路径可复现 + 证据可复核 + 无 waived 项；0 = 仅离线/合成/fake/personal 豁免或根本无运行路径",
+    "source": "docs/V4.0-发布说明.md §3 冻结标准（10 项）",
+    "items": [
+      {
+        "no": 1,
+        "item": "架构完整性",
+        "user_ready": 0,
+        "evidence": "12 模块均有实现与入口；data/v4/reference_libraries/official.pending.json status=pending_authorization, sources=0, patterns=0",
+        "gap": "官方参考库为空（版权）；只有 2 处接生产"
+      },
+      {
+        "no": 2,
+        "item": "自主研究能力",
+        "user_ready": 1,
+        "evidence": "data/v4/e2e/20261204/e2e_ark70_20261204/e2e.json：2026-12-04T13:55:26+08:00、facts_verified 14/14、coverage 5/6、planner=template、fetch 1 次、7.58 s、¥0.005、delivery checks 9/9、needs_review；同级另有 4 个真实事件跑批；research 561 测试方法",
+        "gap": "单事件形态验证，非批量；coverage 5/6（模板裁剪）；未覆盖多来源/多语言"
+      },
+      {
+        "no": 3,
+        "item": "动态上下文能力",
+        "user_ready": 0,
+        "evidence": "agent_v3/context_bridge.py → main_agent.py:199/:367 注入 ≤700 字；context_selector 32+45 例",
+        "gap": "仅覆盖率对照（0.286→0.500），0 质量对照、0 人工评"
+      },
+      {
+        "no": 4,
+        "item": "业务理解能力",
+        "user_ready": 0,
+        "evidence": "知识 51 单元（32+19）/4 案例/10 需求；已注入主 Agent",
+        "gap": "无人工准确率评审；书名号游戏名覆盖仅 28%"
+      },
+      {
+        "no": 5,
+        "item": "自主评测能力",
+        "user_ready": 0,
+        "evidence": "ops_eval 299 测试；12 次真实裁判、10 条出分、2 条解析失败（docs_local v4.24 judges.json）",
+        "gap": "raw_judgments=0 未入库；calibration_models=0（uncalibrated）；0 人工标签"
+      },
+      {
+        "no": 6,
+        "item": "自适应学习能力",
+        "user_ready": 0,
+        "evidence": "3 条提案；adaptive_experiment 43 例，fake runner 演示 promote/reject",
+        "gap": "真实数据从未晋升；仅提案与模拟晋升；无回滚实跑"
+      },
+      {
+        "no": 7,
+        "item": "自动运行能力",
+        "user_ready": 0,
+        "evidence": "v4_runtime 42 例 + 回滚演练 9/9；V3 settings.schedule enabled 但 next_run_at=2026-10-27T03:17Z",
+        "gap": "V4 无任何调度注册；V3 自 2026-10-27 起无周期"
+      },
+      {
+        "no": 8,
+        "item": "产品展示能力",
+        "user_ready": 1,
+        "evidence": "?version=4 展示页（12 模块）；spatial/public/v4-showcase.json generated_at=2026-12-04T19:43:50+08:00",
+        "gap": "非实时静态导出；工作区默认入口被改为 V4 且未提交"
+      },
+      {
+        "no": 9,
+        "item": "科学实验能力",
+        "user_ready": 0,
+        "evidence": "25 对影子对照（6 生产历史 + 19 benchmark）、A/B/C/D 20×4=80 次；release/evidence.json shadow.pairs_total=25",
+        "gap": "0 人工评审；9 划分同源；V3 无包级 checks，字段不可比"
+      },
+      {
+        "no": 10,
+        "item": "最终发布",
+        "user_ready": 0,
+        "evidence": "release/evidence.json profile=personal；production 口径 7/8；G4 human_reviewed_deliveries=0",
+        "gap": "0 条真人签名评审；生产默认仍 V3；personal 8/8 依赖 G4 waived"
+      }
+    ],
+    "totals": {
+      "user_ready": "2/10",
+      "user_ready_items": ["自主研究能力", "产品展示能力"],
+      "personal_profile": "8/8 (G4 waived)",
+      "production_profile": "7/8 (G4 fail)"
+    }
+  },
+  "next_actions": [
+    {
+      "priority": "P0",
+      "action": "让 research/pack.write_event_pack 之后统一调用 context.engine.ingest_pack；目标 context events ≥20 且 fact 绑定 page_version",
+      "addresses": ["U2", "C06"],
+      "acceptance": "同 event 二次 ingest 幂等（复用 context/tests/test_engine.py）"
+    },
+    {
+      "priority": "P0",
+      "action": "V3 资产只读接管：migration/v3_bridge.py + scripts/v4_takeover.py --limit 20 跑通后合入",
+      "addresses": ["U1", "C10"],
+      "acceptance": "data/v3 mtime/大小指纹不变（v4_rollback_drill.py 指纹工具）"
+    },
+    {
+      "priority": "P0",
+      "action": "为 V3 交付补只读包级 status/checks/cost/latency 信封",
+      "addresses": ["C04", "U3"],
+      "acceptance": "影子对照可比包级字段；不改 V3 writer"
+    },
+    {
+      "priority": "P1",
+      "action": "裁定 spatial/src/main.tsx 默认入口（建议保持 V3），提交或回退，并同步门禁口径",
+      "addresses": ["C09"],
+      "acceptance": "G6 production.default=V3 与代码一致"
+    },
+    {
+      "priority": "P1",
+      "action": "把真实裁判结果写入 OpsEvalStore（append-only），补 raw_judgments",
+      "addresses": ["U7", "C05"],
+      "acceptance": "可复算；人工标签到位前 referee 保持 uncalibrated"
+    },
+    {
+      "priority": "P1",
+      "action": "只注册 V4 每日任务（schtasks IgnoreNew），V3 调度保持停用；先 3 天 dry-run",
+      "addresses": ["U5", "C08"],
+      "acceptance": "单实例、有预算上限、run.json 可追溯"
+    },
+    {
+      "priority": "P2",
+      "action": "静态导出与本地库 digest 对账（48 vs 52）；webapp/static 下线；策略命名收敛；文档漂移（V4.26 vs evidence.json）纳入发布检查",
+      "addresses": ["U4", "D7", "D9"],
+      "acceptance": "差集为 0 或已记录；无同名歧义"
+    }
+  ]
+}

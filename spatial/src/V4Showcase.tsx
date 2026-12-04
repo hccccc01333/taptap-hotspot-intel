@@ -412,7 +412,7 @@ export default function V4Showcase() {
       <header className="v4s-header">
         <a className="v4s-brand" href="?version=4">
           <span className="v4s-brand-mark">V4</span>
-          <span>TapTap 情报系统 <small>V4.0 展示页</small></span>
+          <span>TapTap 情报系统 <small>V4.0 主页</small></span>
         </a>
         <nav aria-label="版本入口">
           <a href="?version=3">V3 工作台</a>
@@ -420,6 +420,10 @@ export default function V4Showcase() {
           <a href="?version=1">V1</a>
         </nav>
       </header>
+      <p className="v4s-personal-note" role="note">
+        个人项目 · 默认入口 V4 · 机器检查，未人工审核 ·
+        <a href="?version=3">V3 回滚</a>
+      </p>
 
       <main className="v4s-main">
         {loading && <p className="v4s-loading" role="status">正在读取 V4 展示数据…</p>}
@@ -446,14 +450,14 @@ export default function V4Showcase() {
               <p className="v4s-eyebrow">V4.0 / REPOSITORY EVIDENCE</p>
               <h1>架构、知识与门禁，在同一页看清</h1>
               <p className="v4s-lede">
-                本页只展示仓库内证据快照：12 个架构模块、知识库统计、最近交付、
-                A/B/C/D 与影子对照、学习提案和发布门禁。它不是线上实时运行状态，
-                也不代表任何发布许可。
+                当前网站默认入口：12 个架构模块、知识库、最近交付、评测与门禁都在这一页。
+                它是仓库证据快照，不是线上实时状态；内容为机器检查、未人工审核，V3 保留在
+                <code>?version=3</code> 可随时回滚。
               </p>
               <div className="v4s-meta">
                 <span>生成时间：{formatTime(data.generated_at)}</span>
                 <span className="v4s-chip">{gapText}</span>
-                <span className="v4s-chip">生产默认：{boundaries?.production_default || '—'}</span>
+                <span className="v4s-chip">后台生产：{boundaries?.production_default || '—'}</span>
               </div>
             </section>
 
@@ -468,11 +472,13 @@ export default function V4Showcase() {
                 value={showNumber(summary?.deliveries?.public_total)}
                 detail={`研究交付 ${showNumber(summary?.deliveries?.research_total)} · 公开待审核 ${showNumber(deliveries?.public_index?.needs_review)} 个`} />
               <Stat label="发布门禁"
-                value={gate ? `${showNumber(gate.passed)}/${showNumber(gate.total)}` : '—'}
+                value={gate
+                  ? `${showNumber((gate.passed ?? 0) + (gate.waived ?? 0))}/${showNumber(gate.total)}`
+                  : '—'}
                 detail={gate
                   ? (gate.ready_for_release
                       ? (gate.waived
-                          ? `可发布（personal）：${gate.waived} 项豁免（未评估）`
+                          ? `personal 可发布：${gate.passed} 通过 + ${gate.waived} 豁免（G4 未评估）`
                           : '全部通过（仍非发布许可）')
                       : `阻断：${gateBlocking.join('、') || '—'}`)
                   : '门禁证据缺失'} />
@@ -551,7 +557,11 @@ export default function V4Showcase() {
                         {(deliveries.public_index.items || []).map((item) => (
                           <li key={item.event_id || item.title || 'unknown'}>
                             <div>
-                              <b>{item.title || '未命名交付'}</b>
+                              {item.event_id ? (
+                                <a href={`v4-deliveries/${encodeURIComponent(item.event_id)}/preview.html`}>
+                                  <b>{item.title || '未命名交付'}</b>
+                                </a>
+                              ) : <b>{item.title || '未命名交付'}</b>}
                               <small>{item.event_id || '—'} · {formatTime(item.published_at)}</small>
                             </div>
                             <span className={`v4s-badge ${item.checks_passed ? 'v4s-status-implemented' : 'v4s-status-partial'}`}>

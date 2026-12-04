@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/"><b>打开网站</b></a> ·
-  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/?version=4"><b>V4.0 展示页</b></a> ·
+  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/"><b>打开网站（V4 默认）</b></a> ·
+  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/?version=3"><b>V3 回滚入口</b></a> ·
   <a href="docs/V4.0-发布说明.md">发布说明</a> ·
   <a href="docs/V4_ARCHITECTURE.md">架构</a> ·
   <a href="CHANGELOG.md">更新日志</a>
@@ -18,11 +18,12 @@
   <img alt="license" src="https://img.shields.io/badge/license-MIT-2ea44f">
 </p>
 
-> **V4.0 已正式结项（2026-12-04，个人开源项目口径）**
+> **V4 为网站默认入口（2026-12-04 切换），V3 通过 `?version=3` 回滚**
 >
-> 架构冻结，端到端自主研究、事件引擎、动态上下文、业务知识、评测与展示页全部落地。
+> 打开网站即进入 **V4 交付首页**；证据页在 `?version=4&view=evidence`，V3 保留 `?version=3` 随时回滚。
+> 本地生产后台与 V3 数据库**未迁移**，生产默认仍是 V3。
 > `personal` 发布门禁 **8/8**（G4 真人评审 **waived**，保留未评估记录）；
-> `production` 口径仍 **7/8**，**企业生产验收不适用**，生产默认仍是 V3。
+> `production` 口径仍 **7/8**，**企业生产验收不适用**，企业生产发布仍需 G4。
 
 <details>
 <summary><b>目录</b>（点击展开）</summary>
@@ -133,9 +134,9 @@ flowchart LR
 | **V3/V4 对照** | **25 对**字段级对照（6 对生产历史 + 19 对 benchmark）；1 个官方公告完成 V3 同输入冻结重跑 |
 | **真实裁判** | 12 条交付、DeepSeek 12 次调用、**10 条出分**、2 条解析失败原样保留；约 **¥0.085** |
 | **运行底座** | 调度状态机、重试/退避、崩溃恢复、`metrics.json` / `health.md`；回滚演练 **9/9** |
-| **前端** | V3 工作台 + **V4.0 证据展示页**（`?version=4`），静态快照，不冒充实时 |
+| **网站默认入口** | **V4 交付首页（V4Home）**（2026-12-04 切换）；证据页 `?view=evidence`；V3 通过 `?version=3` 回滚 |
 | **测试** | knowledge **92** · scripts **340** · research **561** · release **24**；另有 acquisition **519** / agent_v3 **477** / ops_eval **299** |
-| **生产默认** | **仍是 V3**；V4 交付全部 `draft / needs_review`，不自动发布、不迁移 |
+| **生产后台** | **仍是 V3**（本地生产入口与 V3 数据库未迁移）；V4 交付全部 `draft / needs_review`，不自动发布、不迁移 |
 
 <p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
 
@@ -148,7 +149,7 @@ flowchart LR
 </p>
 
 <p align="center">
-  <sub>V3 增长创意工作台历史截图（2026-10-08）。数量与内容不代表今天的结果或质量结论。</sub>
+  <sub>V3 增长创意工作台历史截图（2026-10-08），现通过 <code>?version=3</code> 回滚访问。数量与内容不代表今天的结果或质量结论。</sub>
 </p>
 
 <p align="center">
@@ -156,12 +157,12 @@ flowchart LR
 </p>
 
 <p align="center">
-  <sub>V4.0 证据展示页（<code>?version=4</code>，2026-12-04 部署快照）：模块状态、知识库、交付、评测与发布门禁。</sub>
+  <sub>V4.0 证据展示页（网站默认入口，2026-12-04 部署快照）：模块状态、知识库、交付、评测与发布门禁。</sub>
 </p>
 
 <p align="center">
-  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/"><b>🖥️ 打开网站</b></a> ·
-  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/?version=4"><b>🧭 打开 V4.0 展示页</b></a>
+  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/"><b>🖥️ 打开网站（默认 V4）</b></a> ·
+  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/?version=3"><b>↩️ V3 回滚入口</b></a>
 </p>
 
 <p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
@@ -193,7 +194,7 @@ $env:VITE_DEV_API_TARGET = 'http://127.0.0.1:8202'
 npm run dev -- --host 127.0.0.1 --port 5182 --strictPort
 ```
 
-打开 `http://127.0.0.1:5182/`；想看 V4.0 证据页，加 `?version=4`。
+打开 `http://127.0.0.1:5182/`（默认进入 V4 证据页）；需要回滚时加 `?version=3`。
 
 <details>
 <summary><b>V4 端到端运行与展示数据（可选）</b></summary>
@@ -284,14 +285,22 @@ docs/                架构、实验、门禁、边界与逐版本记录
 
 > 这一节和上面的成果同样重要。项目刻意保留失败、缺口与未评估项。
 
-- **个人验收 ≠ 企业生产验收**：G4 真人运营评审按 personal 口径 waived，记录为「未评估」；
-  企业生产发布仍需 ≥10 条署名评审。
-- **生产没有迁移**：默认仍是 V3；V4 只做研究与影子输出，所有交付为 `draft/needs_review`。
+**个人项目三条硬规则**（2026-12-04 起，页面与文档按此口径）：
+
+1. **不造假**：展示页只读 `scripts/export_v4_showcase.py` 聚合的仓库证据；失败、缺口、0 条人工评审原样保留，不用占位数据补齐，不把「未跑」写成「通过」。
+2. **标注未人工审核**：V4 交付全部 `draft / needs_review`，G4 为 0 条署名评审；页面常驻「机器检查，未人工审核」，文档不宣称业务有效或验收通过。
+3. **可回滚**：网站默认入口 V4 保留 `?version=3` 一键回滚；代码回滚恢复 `spatial/src/main.tsx` 默认分支即可，无数据库迁移。
+
+> 企业生产发布仍需 G4（≥10 条署名评审）；个人站点迁移不等于企业生产替换。
+
+其余边界：
+
+- **生产没有迁移**：本地生产后台与 V3 数据库仍是默认；V4 只做研究与影子输出，所有交付为 `draft/needs_review`。
 - **不宣称增长效果**：没有真实商业投放、用户增长或收入实验；创意与素材只是候选。
 - **公开页面 ≠ 转载许可**：知识单元与参考库只做结构提炼，原文留在本地忽略目录，不随仓库分发。
 - **Graph 默认关闭**：两组对照未证明图谱的边际价值，`V3_GRAPH_MODE=on` 才启用。
 - **模型与来源波动**：免费模型窗口、动态页、登录墙与 OCR 都会造成失败；失败原样保留，不补造。
-- **展示页是静态快照**：`?version=4` 展示生成时刻的仓库证据，不是线上实时状态。
+- **展示页是静态快照**：默认入口 V4 展示生成时刻的仓库证据，不是线上实时状态；V3 通过 `?version=3` 访问。
 
 <p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
 
@@ -308,7 +317,7 @@ docs/                架构、实验、门禁、边界与逐版本记录
 | **V4.3** | 自动化运行与策略优化 | 规划中 |
 | **V5.0** | 只有出现重大架构创新时才考虑 | 不预设 |
 
-> 后续版本号是生命周期建议，不是新的研发承诺；不再为「看起来没做完」无限追加 V4.28/V4.29。
+> 后续版本号是生命周期建议，不是新的研发承诺；`V4.28` 是站点迁移的文档编号，不是新版本发布。
 
 <p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
 
@@ -321,12 +330,15 @@ docs/                架构、实验、门禁、边界与逐版本记录
 | 这次发布了什么 | [V4.0 发布说明](docs/V4.0-发布说明.md) · [CHANGELOG](CHANGELOG.md) |
 | 架构与模块落点 | [V4 架构冻结稿](docs/V4_ARCHITECTURE.md) · [里程碑复核](docs/V4-里程碑复核.md) |
 | 发布门禁与回滚 | [V4.14 发布门禁](docs/V4.14-发布门禁.md) |
+| 网站默认入口与回滚 | [V4.28 个人站点迁移与回滚](docs/V4.28-个人站点迁移与回滚.md) |
 | V3/V4 对照 | [V4.13 影子对照](docs/V4.13-V3V4影子对照.md) |
 | 知识引擎 | [V4.05 业务知识引擎](docs/V4.05-业务知识引擎.md) · [V4.25 知识包补全](docs/V4.25-知识包补全与官方参考库.md) |
 | 事件与时间线 | [V4.16 事件引擎](docs/V4.16-事件引擎.md) · [V4.11 跨平台追踪](docs/V4.11-跨平台事件追踪.md) |
 | 上下文与评测 | [V4.17 动态上下文](docs/V4.17-动态上下文选择.md) · [V4.10 OpsEval](docs/V4.10-OpsEval四组实验.md) · [V4.12 Adaptive](docs/V4.12-AdaptiveLearning提案.md) |
 | 运行与回滚 | [V4.27 调度与回滚](docs/V4.27-V4运行调度与回滚.md) |
-| 展示页 | [V4.18 V4.0 展示页](docs/V4.18-V4.0展示页.md) |
+| V4 交付首页 | [V4.32 V4 业务首页](docs/V4.32-V4业务首页.md) |
+| 迁移审计与 V3 接管 | [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md) · [V4.31 V3 资产接管](docs/V4.31-V3资产接管入口.md) |
+| V4 证据页 | [V4.18 V4.0 展示页](docs/V4.18-V4.0展示页.md) |
 | V3 技术与历史编排 | [V3 技术栈与历史编排](docs/V3-技术栈与历史编排.md) |
 | 实验方法与复现 | [V3 可复现对照实验](docs/V3-可复现对照实验.md) |
 | 仓库状态 | [REPOSITORY_STATUS](REPOSITORY_STATUS.md) |

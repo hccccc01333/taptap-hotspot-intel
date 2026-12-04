@@ -4,21 +4,26 @@
 
 ## 一句话
 
-**生产是 V3；V4.0 以 Release Candidate 交付（完整架构收尾、发布门禁 6/8、两项外部阻断），尚未替换任何生产职责。本仓库是个人项目，不是 TapTap 官方项目。**
+**本地生产后台仍是 V3；网站（个人站点）默认入口已切到 V4，V3 保留 `?version=3` 回滚。V4.0 按个人开源项目口径结项（personal 门禁 8/8，G4 waived），未替换任何生产职责。本仓库是个人项目，不是 TapTap 官方项目。**
 
-V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V4.0-发布说明.md)。
+> 2026-12-04 个人站点默认入口已切 V4，V3 可回滚。站点迁移不等于企业生产替换：本地生产后台、V3 数据库与调度都没有动。
+
+V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V4.0-发布说明.md)；
+站点入口的迁移范围、验证清单与回滚方式见 [V4.28 个人站点迁移与回滚](docs/V4.28-个人站点迁移与回滚.md)。
 
 ## 生产：V3
 
-- 生产入口是 `webapp/main.py`（FastAPI）+ `spatial/`（React 工作台），运行方式见 [README.md](README.md#本地运行)。
+- 生产入口是 `webapp/main.py`（FastAPI）+ `spatial/`（React 工作台），运行方式见 [README.md](README.md#快速开始)。
 - V3 的业务主链位于 `agent_v3/`、`data_source/`、`signals/`、`trend/`、`intelligence/`、`memory/`、`execution/`、`runtime/`；图索引默认关闭。
+- **网站默认入口与本地生产后台是两件事**：2026-12-04 个人站点（GitHub Pages）默认入口已切 V4，V3 可回滚（`?version=3`）；
+  `webapp/main.py` + V3 工作台、`data/v3/agent.sqlite3` 与默认调度均未动。
 - 本轮研发**没有改动 V3 生产核心**：生产配置、默认调度、发布链路保持原样；生产晋升计数仍为 0。
 
-## V4：Release Candidate（2026-12-04）
+## V4：v4.0.0 结项（2026-12-04，个人口径）
 
 - **V4.0 正式结项 v4.0.0（2026-12-04，个人开源项目口径）**：新增端到端运行（`scripts/v4_e2e_run.py`）、事件引擎
   （`research/event_engine.py`，45 例）、动态上下文选择（`research/context_selector.py`，45 例）、
-  V4.0 展示页（`?version=4`）与发布门禁（`release/gate.py`，7 例）；第二轮补齐获取降级
+  V4.0 展示页（现为网站默认入口，`?version=3` 回滚）与发布门禁（`release/gate.py`，7 例）；第二轮补齐获取降级
   （`acquisition/fallback.py`，61 例）、模型规划适配（`research/model_planner.py`，64 例）、
   业务上下文接线（`agent_v3/context_bridge.py`，真实注入，26 例）、裁判仲裁
   （`ops_eval/referee.py`，44 例）与受控实验（`research/adaptive_experiment.py`，43 例）。
@@ -29,6 +34,7 @@ V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V
   **发布口径**：personal **8/8**（G4 waived，保留未评估记录）；production 仍 7/8，
   企业生产验收不在个人项目范围；G3 已用官方公告冻结重跑取得 V3 event/creative/material。
   见 [V4.0 发布说明](docs/V4.0-发布说明.md)。
+- **V4 全量迁移（进行中，2026-12-04）**：网站默认入口已切 `V4Home`（`?version=3` 回滚、`?view=evidence` 证据页）；新增 V3 资产接管入口（`scripts/v4_takeover.py`，只读 V3 库）、每日更新链路（`scripts/v4_daily_update.py`）与公开交付筛选。按用户 10 项迁移清单为 **3 通过 / 5 部分 / 2 未完成**，缺口见 [V4.30 审计](docs/V4.30-统一迁移审计.md)。
 
 V4 按切片实现的证据底座与 Agent 能力，分布在：
 
@@ -43,8 +49,8 @@ V4 按切片实现的证据底座与 Agent 能力，分布在：
 | `docs/V4_*.md`、`docs/V4-*.md` | 冻结架构、草案、策略学习、官方库、交付契约、研究循环记录 |
 | `docs_local/evaluations/` | 逐轮取证与评测证据（含失败记录） |
 
-**V4 没有替换 V3 的任何职责**：生产默认仍是 V3，生产晋升 0，公开信号卡 0，所有本地交付为
-`needs_review` / `draft`。
+**V4 没有替换 V3 的生产职责**：本地生产后台默认仍是 V3，生产晋升 0，公开信号卡 0，所有本地交付为
+`needs_review` / `draft`；网站默认入口已切 V4（`?version=3` 回滚），属于个人站点展示层切换，不是生产替换。
 
 ## 当前研发定位（2026-12-02 起）
 
@@ -85,8 +91,9 @@ V4 按切片实现的证据底座与 Agent 能力，分布在：
   冻结输入重跑，规模化影子运行受阻（V3 无重跑入口），见
   [V4.13](docs/V4.13-V3V4影子对照.md)；P3 发布门槛未达。
 - **P3 门禁（2026-12-04）**：`scripts/v4_release_gate.py` + `release/evidence.json` 已落地；
-  8 项门禁中 **6 通过、2 阻断**：G3（V3 无同输入重跑）、G4（0 条人工评审）；
-  G7 已补（V4 交付含 run_seconds / estimated_cost_cny）。结论：**不可发布**，见
+  首轮 8 项门禁 **6 通过、2 阻断**（G3 / G4）；随后 G3 通过（V3 官方公告冻结重跑产出
+  event/creative/material），G4 以 personal 口径 waived 并保留「未评估」记录。最终口径：
+  `personal` **8/8**，`production` **7/8**（仅 G4 阻断），见
   [V4.14](docs/V4.14-发布门禁.md)。
 
 进度判断（主观工程估计，不是代码覆盖率）：架构与契约约 95%，Acquisition Harness 约 65%，

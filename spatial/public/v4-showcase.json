@@ -1,6 +1,6 @@
 {
   "schema": "v4-showcase-v1.0",
-  "generated_at": "2026-12-04T18:45:39+08:00",
+  "generated_at": "2026-12-04T19:53:02+08:00",
   "title": "V4.0 证据展示页",
   "source": {
     "kind": "repository_evidence",
@@ -22,7 +22,7 @@
       "packages_total": 12
     },
     "deliveries": {
-      "public_total": 9,
+      "public_total": 14,
       "research_total": 15
     },
     "evaluations": {
@@ -670,15 +670,67 @@
       "path": "spatial/public/v4-deliveries/index.json",
       "available": true,
       "schema": "v4-delivery-index-v0.1",
-      "generated_at": "2026-11-25T18:52:41+0800",
-      "total": 9,
-      "needs_review": 9,
-      "checks_passed": 9,
+      "generated_at": "2026-12-04T19:49:37+0800",
+      "total": 14,
+      "needs_review": 14,
+      "checks_passed": 14,
       "items": [
+        {
+          "event_id": "ark_71_roadmap_20261118",
+          "title": "《明日方舟》制作组通讯#71期",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-18"
+        },
+        {
+          "event_id": "ark_xingxing_side_story_20261127",
+          "title": "SideStory「星星不愿入睡」限时活动即将开启",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-27"
+        },
+        {
+          "event_id": "ark_maintenance_20261202_patch",
+          "title": "《明日方舟》12月02日06:00版本更新停机维护公告",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-30"
+        },
+        {
+          "event_id": "ark_xingxing_creation_20261202",
+          "title": "「星星不愿入睡」创作征集活动开启",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-12-02"
+        },
         {
           "event_id": "xingbugudi_xinhua_farm",
           "title": "星布谷地×新华网｜云果和她的二十四个朋友",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -691,7 +743,7 @@
         {
           "event_id": "yanyun_tga_nomination",
           "title": "全服就送五抽？燕云TGA提名",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -704,7 +756,7 @@
         {
           "event_id": "arknights_newbie_contrast",
           "title": "以前的萌新入坑用的是玫兰莎，现在的萌新入坑用的是塔露拉",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -717,7 +769,7 @@
         {
           "event_id": "tga2026_nominations",
           "title": "TGA2026提名公布，谁才是你心目中的最佳游戏？",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -730,7 +782,7 @@
         {
           "event_id": "endfield_rhodes_island_rumor",
           "title": "【终末地罗德岛篇】卫星干员一览",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -743,7 +795,7 @@
         {
           "event_id": "feiyue_ban_selfreport",
           "title": "不要看，我怕你会像我这样子封号",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -756,7 +808,7 @@
         {
           "event_id": "girls_frontline2_headquarters_rumor",
           "title": "租下一整栋楼当总部？少前2这波实力惊呆网友了",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -769,7 +821,7 @@
         {
           "event_id": "yanyun_recent_revenue",
           "title": "燕云近期流水，新外观没氪爆",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -782,7 +834,7 @@
         {
           "event_id": "blue_archive_new_student_event",
           "title": "还有重女？蔚蓝档案新学生爆料",
-          "kind": null,
+          "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,
           "review_status": "needs_review",
@@ -791,6 +843,19 @@
             "human_approval_pending"
           ],
           "published_at": "2026-11-23T22:49:23+08:00"
+        },
+        {
+          "event_id": "ds_live_20261203",
+          "title": "明日方舟 制作组通讯#70期",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": ""
         }
       ],
       "note": "公开静态交付索引；草稿，未发布。"

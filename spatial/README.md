@@ -1,10 +1,10 @@
-# V3 Alpha 14 · GitHub Pages
+# V4 交付首页 · GitHub Pages
 
-当前默认入口是V3真实成果浏览页。[线上网站](https://hccccc01333.github.io/taptap-hotspot-intel/)，构建与同步见部署说明。下方保留早期前端版本记录。
+当前默认入口是 **V4 交付首页（`V4Home`）**：`?version=3` 回滚 V3，`?version=4&view=evidence` 查看 V4 证据页。[线上网站](https://hccccc01333.github.io/taptap-hotspot-intel/)，构建与同步见部署说明。下方保留早期前端版本记录。
 
-## 默认入口：V3 Alpha 2
+## 默认入口：V4 交付首页
 
-当前默认界面为持续运行的 AI 情报与素材工作台，展示跨领域发现、独立情报、来源素材和增长创意，始终读取 `/api/v3/` 的实际记录。`?version=2` / `?version=1` 保留旧界面。启动参数与真实验收状态见 [V3 说明](../agent_v3/README.md)。
+当前默认界面读取 `public/v4-showcase.json` 与 `public/v4-deliveries/index.json`，展示 V4 研究交付与公开静态交付；`?version=3` 回滚 V3 工作台，`?version=4&view=evidence` 查看证据页，`?version=2` / `?version=1` 保留旧界面。启动参数与真实验收状态见 [V3 说明](../agent_v3/README.md)。
 
 # 前端入口与版本
 
