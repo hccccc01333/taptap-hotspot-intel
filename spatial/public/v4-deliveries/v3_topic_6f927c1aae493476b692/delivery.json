@@ -1,0 +1,228 @@
+{
+  "schema": "v4-delivery-v0.1",
+  "event": {
+    "event_id": "v3_topic_6f927c1aae493476b692",
+    "title": "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！",
+    "url": "https://www.taptap.cn/moment/862365408127091087",
+    "source": "V4 research 公开页面取证（研究循环）；发布时间未确认",
+    "published_at": ""
+  },
+  "intelligence": {
+    "headline": "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！",
+    "one_line": "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。",
+    "summary": "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。；晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1；人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1；⏰活动时间：10月22日— 11月15日。（确定性抽取：仅复述页面原文，未做语义改写）",
+    "why_taptap": "判断：当前只有公开页面证据，未验证玩家需求或增长效果；是否适合 TapTap 承接需运营判断。",
+    "watch_next": [
+      "该活动是否已正式公布？"
+    ],
+    "facts": [
+      {
+        "text": "⏰活动时间：10月22日— 11月15日",
+        "quote": "⏰活动时间：10月22日— 11月15日"
+      },
+      {
+        "text": "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。",
+        "quote": "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。"
+      },
+      {
+        "text": "晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1",
+        "quote": "晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1"
+      },
+      {
+        "text": "人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1",
+        "quote": "人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1"
+      }
+    ],
+    "unknowns": [
+      "该活动是否已正式公布？"
+    ],
+    "sections": {
+      "timeline": [
+        {
+          "text": "⏰活动时间：10月22日— 11月15日",
+          "quote": "⏰活动时间：10月22日— 11月15日",
+          "question_id": "window"
+        }
+      ],
+      "participation": [
+        {
+          "text": "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。",
+          "quote": "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。",
+          "question_id": "participation"
+        },
+        {
+          "text": "晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1",
+          "quote": "晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1",
+          "question_id": "participation"
+        }
+      ],
+      "rewards": [
+        {
+          "text": "人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1",
+          "quote": "人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1",
+          "question_id": "rewards"
+        }
+      ]
+    }
+  },
+  "material": {
+    "title": "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！｜事实速览",
+    "channel": "社区动态",
+    "draft": "· 🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。\n· 晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1\n· 人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1",
+    "usage_boundary": "只使用与本事件主来源正文逐字对应的事实；不补写未确认信息、奖励、入口或官方背书。",
+    "title_candidates": [
+      "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！｜事实速览",
+      "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！：🔥活动1 ·出场登记处在本帖评论区晒出你的角色设",
+      "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！，你怎么看？"
+    ],
+    "usage_scenarios": [
+      "社区动态",
+      "版本速览"
+    ],
+    "hook": "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。",
+    "body_outline": [
+      {
+        "label": "事件",
+        "text": "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！"
+      },
+      {
+        "label": "关键事实",
+        "text": "· 🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。\n· 晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1\n· 人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1"
+      }
+    ],
+    "interaction_question": "这件事里，你最关注哪一点？",
+    "placeholders": [
+      "{游戏名}",
+      "{活动名}",
+      "{日期}"
+    ],
+    "pre_publish_checks": [
+      "确认引用事实与主来源正文逐字一致（见 facts.quote）",
+      "确认未补写未公布信息、奖励、入口或官方背书",
+      "确认未使用未授权素材或他人原文",
+      "人工审核通过后再发布；自动检查不等于审核通过"
+    ]
+  },
+  "growth_creative": {
+    "schema": "v4-delivery-v0.1",
+    "type": "growth_creative",
+    "pattern": "社区话题参与",
+    "title": "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！｜事实速览｜玩家参与角度草案",
+    "hook": "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。",
+    "audience_need": "判断：当前只有公开页面证据，未验证玩家需求或增长效果；是否适合 TapTap 承接需运营判断。",
+    "proposed_action": "在 TapTap 对应游戏社区发起“你怎么看/你会怎么参与”的话题讨论，把本条情报转成玩家可回答的问题；入口与运营资源待确认。",
+    "copy_draft": "【标题】🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。\n\n【正文】🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。；晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1；人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1；⏰活动时间：10月22日— 11月15日。（确定性抽取：仅复述页面原文，未做语义改写）\n\n【互动问题】如果这个变化落到你常玩的游戏里，你最想先体验哪一点？\n\n【边界】只使用与本事件主来源正文逐字对应的事实；不补写未确认信息、奖励、入口或官方背书。",
+    "preconditions": [
+      "确认 TapTap 对应游戏页/社区话题与可发布位置",
+      "取得讨论样本或运营确认，避免把判断写成玩家需求",
+      "核查素材与引文使用条件，未授权不发布"
+    ],
+    "status": "draft_needs_operational_confirmation",
+    "source_facts": [
+      "⏰活动时间：10月22日— 11月15日",
+      "🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。",
+      "晒卡抽奖：将抽取10位满足参与要求的幸运Tapper，每位发放TapTap PC游戏商城20元无门槛优惠券*1",
+      "人气设计奖：将在所有符合要求的帖子中按浏览量与点赞数综合评选Top 5，每位发放TapTap周边礼包*1+ TapTap PC游戏商城20元无门槛优惠券*1"
+    ],
+    "pattern_sources": [
+      "项目原创结构模板，不是 TapTap 官方规范",
+      "项目原创结构模板，不是 TapTap 官方规范",
+      "项目原创结构模板，不是 TapTap 官方规范"
+    ]
+  },
+  "evidence": {
+    "source_url": "https://www.taptap.cn/moment/862365408127091087",
+    "article_title": "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！",
+    "fetched_at": "2026-12-04T20:53:46+08:00",
+    "acquisition": {
+      "schema": "research-event-pack-v0.1",
+      "policy": null,
+      "page_version": "sha256:a32121311ea84c042ecc98202a2d73f2ad6368251296ec98a14d736a083f6fe9",
+      "captures": [
+        {
+          "capture_id": "capture_489123b5a5593220554dfa2a",
+          "page_version": "sha256:a32121311ea84c042ecc98202a2d73f2ad6368251296ec98a14d736a083f6fe9",
+          "region": "provider_body",
+          "extraction": "dom",
+          "source_url": "https://www.taptap.cn/moment/862365408127091087",
+          "verified": false,
+          "bbox": [
+            0,
+            0,
+            1440,
+            5148
+          ]
+        }
+      ],
+      "cost": null,
+      "steps": null,
+      "stop_reason": null
+    }
+  },
+  "checks": {
+    "checks": {
+      "intelligence": true,
+      "material": true,
+      "growth_creative": true,
+      "all_types_present": true,
+      "facts_have_quotes": true,
+      "quote_support": true,
+      "creative_quality": true,
+      "unknowns_present": true,
+      "creative_has_boundary": true
+    },
+    "passed": true,
+    "quote_supported": 4,
+    "quote_total": 4
+  },
+  "reference_library": null,
+  "creative_generation": null,
+  "status": "needs_review",
+  "note": "草稿交付包：三类型齐全，但未发布、未做独立事实核验；增长创意的入口与运营资源需确认。",
+  "review": {
+    "status": "needs_review",
+    "reviewer": null,
+    "note": "自动检查通过不等于人工审核通过。",
+    "reviewed_at": null,
+    "risks": [
+      "independent_fact_check_pending",
+      "human_approval_pending"
+    ],
+    "content_hash": "354fe9e7fd844ddbd346bda77d4b44020f0f634abf147f8a1f6ffb1f7a4f08ea"
+  },
+  "review_history": [],
+  "growth_hypothesis": {
+    "schema": "research-growth-hypothesis-v0.1",
+    "title": "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！｜增长假设草案",
+    "statement": "如果围绕「【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！」发布一条🔥活动1 ·出场登记处在本帖评论区晒出你的角色设定卡，即可参与抽奖。的社区话题，并用一个低门槛问题引导讨论，那么可能提升社区内容参与率。",
+    "target_audience": "关注该游戏的 TapTap 活跃玩家（按公开讨论推断，未验证）",
+    "primary_metric": "社区内容参与率",
+    "secondary_metrics": [
+      "内容点击率",
+      "后续访问率"
+    ],
+    "guardrail_metrics": [
+      "举报率",
+      "负反馈率"
+    ],
+    "preconditions": [
+      "该活动是否已正式公布？",
+      "运营确认素材只使用已核验引文对应的事实",
+      "运营确认不附带奖励、入口或官方背书承诺"
+    ],
+    "status": "hypothesis_only_not_validated",
+    "note": "假设未执行、未取得业务数据；指标为代理设计，不是增长承诺"
+  },
+  "metrics": {
+    "schema": "v4-delivery-metrics-v0.1",
+    "run_seconds": 6.0,
+    "started_at": "2026-12-04T20:53:40+08:00",
+    "finished_at": "2026-12-04T20:53:46+08:00",
+    "provider_calls": {
+      "fetch": 1
+    },
+    "estimated_cost_cny": 0.005,
+    "cost_basis": "DeepSeek Search/Fetch 5 元/千次成功请求、OCR 1.5 元/千页；确定性研究流程不产生模型 token 费用；失败不计费",
+    "measured": true
+  }
+}

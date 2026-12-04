@@ -1,6 +1,6 @@
 {
   "schema": "v4-delivery-index-v0.1",
-  "generated_at": "2026-12-04T20:44:08+0800",
+  "generated_at": "2026-12-04T20:55:32+0800",
   "deliveries": [
     {
       "event_id": "ark_71_roadmap_20261118",
@@ -280,6 +280,126 @@
       "checks_passed": true,
       "delivery": "v3_topic_ad92f6f324def00a964d/delivery.json",
       "preview": "v3_topic_ad92f6f324def00a964d/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_6f927c1aae493476b692",
+      "title": "【新玩法上线】你的专属角色还没出场？游戏角色制作局开业了！",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_6f927c1aae493476b692/delivery.json",
+      "preview": "v3_topic_6f927c1aae493476b692/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_f8a0ac6e5a30808a18df",
+      "title": "玩游戏一定要有搭子",
+      "kind": "three_type",
+      "status": "draft",
+      "checks_passed": false,
+      "delivery": "v3_topic_f8a0ac6e5a30808a18df/delivery.json",
+      "preview": "v3_topic_f8a0ac6e5a30808a18df/preview.html",
+      "review_status": "draft",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_214129e6961dbad3cb8b",
+      "title": "PlayStation亚洲疑似提前泄露《潜行者2：切尔诺贝利之心》2.1更新！",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_214129e6961dbad3cb8b/delivery.json",
+      "preview": "v3_topic_214129e6961dbad3cb8b/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_3128c0deed552628b657",
+      "title": "曝索尼锁定PS6世代一独占技术！其他厂家不许用",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_3128c0deed552628b657/delivery.json",
+      "preview": "v3_topic_3128c0deed552628b657/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_5a8614dc7e16b5a18dac",
+      "title": "非官方同人游戏《塞尔达传说：命运之镜》首章2027年2月免费推出",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_5a8614dc7e16b5a18dac/delivery.json",
+      "preview": "v3_topic_5a8614dc7e16b5a18dac/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_79f11cd1d2b567a07c82",
+      "title": "部分Steam用户卡在加载界面！商店可访问但游戏库无法进入",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_79f11cd1d2b567a07c82/delivery.json",
+      "preview": "v3_topic_79f11cd1d2b567a07c82/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_878ed666ba3f04a53ce1",
+      "title": "《影之刃零》国内PS5超大投屏帅呆了！索尼助力宣发",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_878ed666ba3f04a53ce1/delivery.json",
+      "preview": "v3_topic_878ed666ba3f04a53ce1/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_948f189163e98860c9a6",
+      "title": "金摇杆奖年度最佳提名出炉 索尼一款没进",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_948f189163e98860c9a6/delivery.json",
+      "preview": "v3_topic_948f189163e98860c9a6/preview.html",
       "review_status": "needs_review",
       "review_risks": [
         "independent_fact_check_pending",

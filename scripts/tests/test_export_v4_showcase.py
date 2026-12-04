@@ -126,9 +126,9 @@ class RealRepositoryTests(unittest.TestCase):
     def test_delivery_and_research_counts(self) -> None:
         public = self.showcase['deliveries']['public_index']
         self.assertIsNotNone(public)
-        self.assertEqual(public['total'], 19)
-        self.assertEqual(public['needs_review'], 19)
-        self.assertEqual(public['checks_passed'], 19)
+        self.assertEqual(public['total'], 27)
+        self.assertEqual(public['needs_review'], 26)
+        self.assertEqual(public['checks_passed'], 26)
         research = self.showcase['deliveries']['research']
         self.assertIsNotNone(research)
         self.assertEqual(research['total'], 15)
