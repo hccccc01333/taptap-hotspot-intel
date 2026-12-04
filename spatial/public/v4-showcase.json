@@ -1,6 +1,6 @@
 {
   "schema": "v4-showcase-v1.0",
-  "generated_at": "2026-12-04T20:40:12+08:00",
+  "generated_at": "2026-12-04T20:44:28+08:00",
   "title": "V4.0 证据展示页",
   "source": {
     "kind": "repository_evidence",
@@ -22,7 +22,7 @@
       "packages_total": 12
     },
     "deliveries": {
-      "public_total": 15,
+      "public_total": 19,
       "research_total": 15
     },
     "evaluations": {
@@ -670,10 +670,10 @@
       "path": "spatial/public/v4-deliveries/index.json",
       "available": true,
       "schema": "v4-delivery-index-v0.1",
-      "generated_at": "2026-12-04T20:40:11+0800",
-      "total": 15,
-      "needs_review": 15,
-      "checks_passed": 15,
+      "generated_at": "2026-12-04T20:44:08+0800",
+      "total": 19,
+      "needs_review": 19,
+      "checks_passed": 19,
       "items": [
         {
           "event_id": "ark_71_roadmap_20261118",
@@ -860,6 +860,58 @@
         {
           "event_id": "v3_topic_c7fe2f46fd3102f02021",
           "title": "曝《GTA6》预购销量远超COD 有望游戏史上最强首发",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": ""
+        },
+        {
+          "event_id": "v3_topic_1586884fecb04fd7f2e2",
+          "title": "《宝可梦集换式卡牌游戏》30周年“日与夜”套装11月6日全球发售",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": ""
+        },
+        {
+          "event_id": "v3_topic_375fd6fa1656eb9abdaa",
+          "title": "天下霸唱IP互动影游《天坑追匪》定档11月24日 Steam全球同步上线",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": ""
+        },
+        {
+          "event_id": "v3_topic_56bfddda7ca51ec1ac77",
+          "title": "日本开发者心态崩了：9年做的游戏遭中国人破解修改",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": ""
+        },
+        {
+          "event_id": "v3_topic_ad92f6f324def00a964d",
+          "title": "Steam个人日历功能正式发布",
           "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,

@@ -70,7 +70,7 @@ jobs:
           python -m unittest discover -s context/tests -p "test_*.py"
           python -m unittest discover -s research/tests -p "test_*.py"
           python -m unittest discover -s business_knowledge/tests -p "test_*.py"
-          python -m unittest discover -s migration/tests -p "test_*.py"
+          python -m unittest migration.tests.test_approval migration.tests.test_v3_bridge migration.tests.test_v4_memory migration.tests.test_v4_strategy -q
           python -m unittest discover -s release/tests -p "test_*.py"
           python -m unittest discover -t . -s ops_eval -p "test_*.py"
           python -m unittest discover -s scripts/tests -p "test_*.py"

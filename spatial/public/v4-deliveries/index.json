@@ -1,6 +1,6 @@
 {
   "schema": "v4-delivery-index-v0.1",
-  "generated_at": "2026-12-04T20:40:11+0800",
+  "generated_at": "2026-12-04T20:44:08+0800",
   "deliveries": [
     {
       "event_id": "ark_71_roadmap_20261118",
@@ -220,6 +220,66 @@
       "checks_passed": true,
       "delivery": "v3_topic_c7fe2f46fd3102f02021/delivery.json",
       "preview": "v3_topic_c7fe2f46fd3102f02021/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_1586884fecb04fd7f2e2",
+      "title": "《宝可梦集换式卡牌游戏》30周年“日与夜”套装11月6日全球发售",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_1586884fecb04fd7f2e2/delivery.json",
+      "preview": "v3_topic_1586884fecb04fd7f2e2/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_375fd6fa1656eb9abdaa",
+      "title": "天下霸唱IP互动影游《天坑追匪》定档11月24日 Steam全球同步上线",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_375fd6fa1656eb9abdaa/delivery.json",
+      "preview": "v3_topic_375fd6fa1656eb9abdaa/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_56bfddda7ca51ec1ac77",
+      "title": "日本开发者心态崩了：9年做的游戏遭中国人破解修改",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_56bfddda7ca51ec1ac77/delivery.json",
+      "preview": "v3_topic_56bfddda7ca51ec1ac77/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_ad92f6f324def00a964d",
+      "title": "Steam个人日历功能正式发布",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_ad92f6f324def00a964d/delivery.json",
+      "preview": "v3_topic_ad92f6f324def00a964d/preview.html",
       "review_status": "needs_review",
       "review_risks": [
         "independent_fact_check_pending",

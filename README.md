@@ -136,7 +136,7 @@ flowchart LR
 | **运行底座** | 调度状态机、重试/退避、崩溃恢复、`metrics.json` / `health.md`；回滚演练 **9/9** |
 | **网站默认入口** | **V4 交付首页（V4Home）**（2026-12-04 切换）；证据页 `?view=evidence`；V3 通过 `?version=3` 回滚 |
 | **每日运行** | `ArkIntelV4Daily` 已注册（每日 09:00）；V3 调度任务已停用，可回滚 |
-| **测试** | knowledge **92** · scripts **420** · research **561** · release **24**；另有 acquisition **519** / agent_v3 **477** / ops_eval **299** / migration **34** |
+| **测试** | knowledge **92** · scripts **420** · research **561** · release **24**；另有 acquisition **519** / agent_v3 **477** / ops_eval **299** / migration **39** |
 | **生产后台** | **仍是 V3**（本地生产入口与 V3 数据库未迁移）；V4 交付全部 `draft / needs_review`，不自动发布、不迁移 |
 
 <p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
@@ -341,6 +341,7 @@ docs/                架构、实验、门禁、边界与逐版本记录
 | 迁移审计与 V3 接管 | [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md) · [V4.31 V3 资产接管](docs/V4.31-V3资产接管入口.md) |
 | 评测主链与迁移轮 | [V4.33 评测主链与迁移轮](docs/V4.33-评测主链与迁移轮.md) |
 | 重复链路冻结 | [V4.34 冻结计划](docs/V4.34-重复链路冻结计划.md) |
+| 人工审批门禁 | [V4.35 人工审批门禁](docs/V4.35-人工审批门禁.md) |
 | V4 证据页 | [V4.18 V4.0 展示页](docs/V4.18-V4.0展示页.md) |
 | V3 技术与历史编排 | [V3 技术栈与历史编排](docs/V3-技术栈与历史编排.md) |
 | 实验方法与复现 | [V3 可复现对照实验](docs/V3-可复现对照实验.md) |

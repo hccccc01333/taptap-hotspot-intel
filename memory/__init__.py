@@ -17,9 +17,10 @@ import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))          # .../memory
 _ROOT = os.path.dirname(_HERE)                              # 项目根
-for _p in (_ROOT, _HERE):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+for _p in (_HERE, _ROOT):
+    if _p in sys.path:
+        sys.path.remove(_p)
+    sys.path.insert(0, _p)
 
 MEMORY_VERSION = "1.0"
 
