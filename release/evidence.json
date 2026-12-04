@@ -3,7 +3,7 @@
   "generated_at": "2026-12-04T13:35:00+08:00",
   "tests": {
     "green": true,
-    "ci_ref": "v4.0-rc-20261204",
+    "ci_ref": "05ff25f",
     "suites": {
       "knowledge": 71,
       "scripts": 269,

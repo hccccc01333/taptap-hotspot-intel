@@ -4,6 +4,22 @@
 
 每条只保留使用者可感知的变化。逐批次的实验档案、manifest 哈希与逐项判词属于内部实验台账，不随仓库发布；本文只收录蒸馏后的结论。
 
+## [4.0.0-rc.1] - 2026-12-04
+
+V4.0 Release Candidate：按冻结架构完成收尾，生产默认仍为 V3。
+
+### Added
+
+- 端到端运行 `scripts/v4_e2e_run.py`：线索 → 研究 → 事件包 → 三类交付一条命令；真实事件 14/14 事实核验、`needs_review`。
+- 事件引擎 `research/event_engine.py`：实体抽取、同事件三档候选、别名消歧、冲突/不确定候选；45 例测试，10 个真实 pack 运行。
+- 动态上下文 `research/context_selector.py`：确定性打分 + MMR-lite + 抽取式压缩；45 例测试，紧预算关键词覆盖 0.286→0.500。
+- V4.0 展示页 `?version=4`（`spatial/src/V4Showcase.tsx`）与 `scripts/export_v4_showcase.py`：模块状态、知识、交付、评测、学习提案与门禁；已随 Pages 部署。
+- 发布门禁 `release/gate.py` + `scripts/v4_release_gate.py`：8 项只读门禁；`docs/V4.0-发布说明.md` 记录模块落点与验收判定。
+
+### Blocked
+
+- G3「V3 同输入重跑」：V3 无可执行交付入口；G4「人工评审」：0 条署名评审。其余 6 项门禁通过；不宣称生产迁移完成。
+
 ## [未发布]
 
 ### Added
