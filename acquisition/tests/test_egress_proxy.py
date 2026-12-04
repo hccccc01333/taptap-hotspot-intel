@@ -63,10 +63,12 @@ def _connect_request(target: str, *, method: str = 'CONNECT') -> bytes:
 
 
 def _read_head(sock: socket.socket, timeout: float = 5.0) -> bytes:
+    # 逐字节读到头部结束，避免把紧随其后的隧道载荷一起吞掉（CI 上会偶发，
+    # 表现为 200 头已读到、但 _read_until_eof 立即得到 b''）。
     sock.settimeout(timeout)
     data = b''
-    while b'\r\n\r\n' not in data:
-        chunk = sock.recv(4096)
+    while not data.endswith(b'\r\n\r\n'):
+        chunk = sock.recv(1)
         if not chunk:
             break
         data += chunk
