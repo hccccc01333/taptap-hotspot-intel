@@ -135,7 +135,7 @@ flowchart LR
 | **真实裁判** | 12 条交付、DeepSeek 12 次调用、**10 条出分**、2 条解析失败原样保留；约 **¥0.085** |
 | **运行底座** | 调度状态机、重试/退避、崩溃恢复、`metrics.json` / `health.md`；回滚演练 **9/9** |
 | **网站默认入口** | **V4 交付首页（V4Home）**（2026-12-04 切换）；证据页 `?view=evidence`；V3 通过 `?version=3` 回滚 |
-| **测试** | knowledge **92** · scripts **340** · research **561** · release **24**；另有 acquisition **519** / agent_v3 **477** / ops_eval **299** |
+| **测试** | knowledge **92** · scripts **408** · research **561** · release **24**；另有 acquisition **519** / agent_v3 **477** / ops_eval **299** / migration **26** |
 | **生产后台** | **仍是 V3**（本地生产入口与 V3 数据库未迁移）；V4 交付全部 `draft / needs_review`，不自动发布、不迁移 |
 
 <p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
@@ -225,7 +225,7 @@ python -X utf8 scripts/export_v4_showcase.py
 
 **工程验证**
 
-- 全量测试：`knowledge 92 / scripts 340 / research 561 / release 24`
+- 全量测试：`knowledge 92 / scripts 408 / research 561 / release 24`
 - 分层测试：`acquisition 519 / agent_v3 477 / ops_eval 299`
 - CI 与 Pages 全绿；干净 worktree 复跑通过
 - 发布清单：`release/v4.0.0-manifest.json`
