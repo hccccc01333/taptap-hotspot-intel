@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="TapTap Hotspot Agent V4.0">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.55" stop-color="#0b2238"/>
+      <stop offset="1" stop-color="#123b52"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4fd1c5"/>
+      <stop offset="0.55" stop-color="#63b3ed"/>
+      <stop offset="1" stop-color="#b794f4"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.2" r="0.7">
+      <stop offset="0" stop-color="#4fd1c5" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#4fd1c5" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#8fb6d9" stroke-opacity="0.08"/>
+    </pattern>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="340" rx="22" fill="url(#bg)"/>
+  <rect width="1200" height="340" rx="22" fill="url(#grid)"/>
+  <rect width="1200" height="340" rx="22" fill="url(#glow)"/>
+
+  <g opacity="0.55" stroke="url(#accent)" stroke-width="1.2" fill="none">
+    <path d="M860 84 L948 52 L1046 92 L1092 176 L1016 246 L912 232 L862 158 Z"/>
+    <path d="M860 84 L912 232 M948 52 L1016 246 M1046 92 L862 158 M1092 176 L912 232"/>
+  </g>
+  <g>
+    <circle cx="860" cy="84" r="7" fill="#4fd1c5"/>
+    <circle cx="948" cy="52" r="6" fill="#63b3ed"/>
+    <circle cx="1046" cy="92" r="5" fill="#b794f4"/>
+    <circle cx="1092" cy="176" r="6" fill="#4fd1c5"/>
+    <circle cx="1016" cy="246" r="5" fill="#63b3ed"/>
+    <circle cx="912" cy="232" r="5" fill="#b794f4"/>
+    <circle cx="862" cy="158" r="6" fill="#f6e05e"/>
+  </g>
+
+  <text x="72" y="86" fill="#9ecbe8" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="19" letter-spacing="4">TAPTAP HOTSPOT AGENT</text>
+  <text x="68" y="176" fill="#f7fbff" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="72" font-weight="700">V4.0</text>
+  <text x="72" y="222" fill="#cfe8f7" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="25">从热点线索到增长创意的自主研究系统</text>
+
+  <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="15">
+    <rect x="72" y="252" width="118" height="32" rx="16" fill="#4fd1c5" fill-opacity="0.14" stroke="#4fd1c5" stroke-opacity="0.55"/>
+    <text x="131" y="273" fill="#b9f3ee" text-anchor="middle">自主研究</text>
+    <rect x="200" y="252" width="138" height="32" rx="16" fill="#63b3ed" fill-opacity="0.14" stroke="#63b3ed" stroke-opacity="0.55"/>
+    <text x="269" y="273" fill="#cfe8ff" text-anchor="middle">动态上下文</text>
+    <rect x="348" y="252" width="138" height="32" rx="16" fill="#b794f4" fill-opacity="0.14" stroke="#b794f4" stroke-opacity="0.55"/>
+    <text x="417" y="273" fill="#e6d9ff" text-anchor="middle">业务知识</text>
+    <rect x="496" y="252" width="118" height="32" rx="16" fill="#f6e05e" fill-opacity="0.14" stroke="#f6e05e" stroke-opacity="0.55"/>
+    <text x="555" y="273" fill="#fff3bf" text-anchor="middle">自动评测</text>
+    <rect x="624" y="252" width="118" height="32" rx="16" fill="#fbb6ce" fill-opacity="0.14" stroke="#fbb6ce" stroke-opacity="0.55"/>
+    <text x="683" y="273" fill="#ffe0ec" text-anchor="middle">策略学习</text>
+  </g>
+
+  <text x="72" y="312" fill="#7fa6c2" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="14">personal open-source release · gate 8/8 · production default: V3</text>
+</svg>

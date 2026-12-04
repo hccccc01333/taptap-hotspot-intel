@@ -1,80 +1,168 @@
-# TapTap 热点情报与素材系统
+<p align="center">
+  <img src="docs/assets/readme-hero.svg" alt="TapTap Hotspot Agent V4.0 — 从热点线索到增长创意的自主研究系统" width="100%">
+</p>
 
-**持续从全网热点中，为 TapTap 积累游戏情报、可用素材，并识别增长创意的 AI 自动化系统。**
+<p align="center">
+  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/"><b>打开网站</b></a> ·
+  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/?version=4"><b>V4.0 展示页</b></a> ·
+  <a href="docs/V4.0-发布说明.md">发布说明</a> ·
+  <a href="docs/V4_ARCHITECTURE.md">架构</a> ·
+  <a href="CHANGELOG.md">更新日志</a>
+</p>
 
-[![版本](https://img.shields.io/badge/version-3.0.0--alpha.28-087f8c)](CHANGELOG.md)
-[![CI](https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/ci.yml/badge.svg)](https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/ci.yml)
-[![网站部署](https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/pages.yml/badge.svg)](https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/pages.yml)
+<p align="center">
+  <a href="CHANGELOG.md"><img alt="version" src="https://img.shields.io/badge/version-4.0.0-087f8c"></a>
+  <a href="https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/pages.yml"><img alt="Pages" src="https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/pages.yml/badge.svg"></a>
+  <img alt="python" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-2ea44f">
+</p>
 
-[打开网站](https://hccccc01333.github.io/taptap-hotspot-intel/) · [架构详解](docs/V3-技术栈与历史编排.md) · [V4 架构](docs/V4_ARCHITECTURE.md) · [模型配置](docs/V3-模型供应商与自定义配置.md) · [实验方法](docs/V3-可复现对照实验.md) · [更新日志](CHANGELOG.md)
+> **V4.0 已正式结项（2026-12-04，个人开源项目口径）**
+>
+> 架构冻结，端到端自主研究、事件引擎、动态上下文、业务知识、评测与展示页全部落地。
+> `personal` 发布门禁 **8/8**（G4 真人评审 **waived**，保留未评估记录）；
+> `production` 口径仍 **7/8**，**企业生产验收不适用**，生产默认仍是 V3。
 
-**V4.0 已正式结项（2026-12-04，个人开源项目口径）**：核心架构冻结，端到端自主研究、事件引擎、动态上下文、知识引擎、评测与展示页均已落地；`personal` 发布门禁 **8/8**（G4 真人评审 waived，保留未评估记录）。**企业生产验收不适用**，生产默认仍是 V3。详见 [V4.0 发布说明](docs/V4.0-发布说明.md)，演示页为 `?version=4`。)
+<details>
+<summary><b>目录</b>（点击展开）</summary>
 
-这是面向 TapTap 内容与运营场景的个人开源项目，非 TapTap 官方项目，不使用其内部业务数据。项目的目标是让使用者打开网站就能阅读分类成果；有疑问时，可以沿创意、情报、热点解读回到原始来源，而无需自己启动采集或生成任务。
+- [这是什么](#这是什么)
+- [五个交付入口](#五个交付入口)
+- [架构一览](#架构一览)
+- [V4.0 现在能做什么](#v40-现在能做什么)
+- [界面预览](#界面预览)
+- [快速开始](#快速开始)
+- [验证与证据](#验证与证据)
+- [项目结构](#项目结构)
+- [边界与诚实说明](#边界与诚实说明)
+- [版本生命周期](#版本生命周期)
+- [文档地图](#文档地图)
 
-![V3 增长创意工作台](docs/assets/v3-growth-workspace.png)
+</details>
 
-<sub>工作台历史截图（2026-10-08），用于展示阅读形式；数量与内容不代表今天的成果或质量结论。</sub>
+---
 
-## 系统交付什么
+## 这是什么
 
-| 入口 | 阅读内容 |
-| --- | --- |
-| 热点发现 | 谁发生了什么、一句话概括、近期传播依据；原帖标题不会自动成为热点结论 |
-| 事件跟踪 | 背景、时间线、讨论焦点、质疑和后续进展，附来源与待确认事项 |
-| 情报档案 | 游戏变化、玩家问题、社区创作、市场动向与中立风险观察，说明为何值得关注 |
-| 素材库 | 可编辑文案、脚本、表达模板或游戏改编，附使用场景、来源和使用边界 |
-| 增长创意 | 目标人群、创意切口、传播方法、TapTap 承接、用户动作及执行条件 |
+**一个面向 TapTap 内容与运营场景的个人开源 Agent 系统。**
 
-热点发现覆盖社会、娱乐、文化、生活方式和游戏，再筛选与游戏社区的联系。情报、素材与创意分别判断：某个事件可以只有中立情报，也可以有可改编素材；不会为了填满页面，强行把它包装成推广机会。负面、争议及关键风险未确认的事件禁止生成推广素材和创意。
+它从公开热点线索出发，自主完成「发现来源 → 多来源取证 → 事件包 → 业务判断 → 情报 / 素材 / 增长创意交付 → 评测 → 策略提案」，并把每一步的证据、缺口与边界留在页面上。
 
-## 一个主 Agent，一个研究子 Agent
+- **不是** TapTap 官方项目，不使用任何内部业务数据；
+- **不是** 一个只会写文案的 LLM 壳：研究、引用核验、交付检查、评测与回滚都是真实链路；
+- **不宣称** 商业增长效果；它首先是一个可复现、可审计的 Agent 工程作品。
 
-业务主 Agent 负责初筛、委派研究、业务判断和交付。研究子 Agent 负责补齐事件内容，根据证据缺口选择搜索、正文爬取、浏览器阅读、评论区滚动、截图与 OCR。情报、素材与创意是主 Agent 的三个业务分支，分别生成并校验，无需每个功能增加一个 Agent。
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
+
+---
+
+## 五个交付入口
+
+| 入口 | 你会读到什么 |
+| :--- | :--- |
+| 🔥 **热点发现** | 谁发生了什么、一句话概括、近期传播依据；原帖标题不会自动变成结论 |
+| 🧵 **事件跟踪** | 背景、时间线、讨论焦点、质疑与后续进展，附来源和待确认事项 |
+| 🗂️ **情报档案** | 游戏变化、玩家问题、社区创作、市场动向与中立风险观察 |
+| 🧰 **素材库** | 可编辑文案、脚本、表达模板或游戏改编，附使用场景、来源和边界 |
+| 🌱 **增长创意** | 目标人群、创意切口、传播方法、TapTap 承接、用户动作与执行条件 |
+
+> 情报、素材、创意**分别判断**：一个事件可以只有中立情报；负面、争议或关键风险未确认的事件，
+> 不生成推广素材与增长创意，也不为了填满页面强行包装成机会。
+
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
+
+---
+
+## 架构一览
 
 ```mermaid
-flowchart TD
-    Source[跨领域热榜、新闻、游戏与社区来源] --> Discovery[自动采集、时效检查、候选分组]
-    Discovery --> Main[业务主 Agent：筛选、委派、业务判断]
-    Main -->|证据缺口| Research[研究子 Agent：搜索、爬取、浏览器、截图 OCR]
-    Research -->|带引用的事件解读| Main
-    Research --> Graph[实体、事件、来源关系索引]
-    Graph --> Main
-    Graph --> Research
-    Main --> Intel[游戏情报]
-    Main --> Material[可用素材]
-    Main --> Idea[TapTap 增长创意]
-    Intel --> Archive[分类归档、版本与溯源、成果同步]
-    Material --> Archive
-    Idea --> Archive
+flowchart LR
+    subgraph P["01 · 感知与获取"]
+        A["热点 / 线索"] --> B["DeepSeek Search · Fetch · OCR"]
+        B --> B2["Tool Router / 降级与恢复"]
+    end
+
+    subgraph R["02 · 自主研究"]
+        C["问题规划"] --> D["缺口驱动 · 多来源取证"]
+        D --> E["确定性引文核验"]
+        E --> F["事件包 · 时间线 · 冲突候选"]
+    end
+
+    subgraph K["03 · 业务与交付"]
+        G["业务知识 51 条 · KB01–KB12"] --> H["动态上下文选择"]
+        F --> H
+        H --> I["业务主 Agent：判断 / 委派"]
+        I --> J["情报 · 素材 · 增长创意"]
+    end
+
+    subgraph Q["04 · 评测与学习"]
+        J --> K2["OpsEval · 多裁判仲裁"]
+        K2 --> L["失败归因 · 策略提案"]
+        L --> M["受控实验 · 留出验证 · 回滚"]
+    end
+
+    B2 --> C
+    M -. "只提案，不自动改生产" .-> H
+
+    classDef sense fill:#0b3a4a,stroke:#4fd1c5,color:#d9fbff;
+    classDef research fill:#0d2f52,stroke:#63b3ed,color:#e3f2ff;
+    classDef business fill:#2b1f4a,stroke:#b794f4,color:#f0e7ff;
+    classDef eval fill:#3a2c12,stroke:#f6e05e,color:#fff8d6;
+    class A,B,B2 sense;
+    class C,D,E,F research;
+    class G,H,I,J business;
+    class K2,L,M eval;
 ```
 
-模型提出研究动作，程序通过统一 Tool Executor 检查参数和预算，执行工具并返回真实结果。模型最终 JSON 通过字段、引用、日期、风险与版本检查后才保存；另做确定性的断言-引用核对，证据不足的成果保留为草稿、不进入可直接使用的素材库。模型推理文本不作为业务结果。
+**一句话链路**：线索 → 研究 → 事件包 → 业务上下文 → 三类交付 → 评测 → 提案。
+每一段都有独立的测试、证据目录与边界声明；失败原样保留，不补造。
 
-后台自动产生、领取与恢复工作项，页面用于阅读。租约、过期恢复、写入幂等和来源版本守卫用于防止中断丢失、重复交付或旧结果覆盖。未确认事项进入补查队列；无法核实的内容保留缺口，不按正确事实发布。[自动执行与契约说明](docs/V3-自动执行可靠性与统一契约.md)。
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
 
-## 技术与架构
+---
 
-| 技术 | 在本项目里的作用 |
-| --- | --- |
-| Python + SQLite | V3 持久任务编排，保存证据、解读、成果、图索引与运行记录 |
-| FastAPI + Uvicorn | 查询接口与本地后台，启动服务时启动自动调度 |
-| React + TypeScript + Vite | 五个成果入口、分类与搜索、详情、引用核查、复制和 Markdown 下载 |
-| Requests + Beautiful Soup | 已接入公开渠道和新闻正文读取，记录实际阅读范围 |
-| Playwright + Windows OCR | 动态网页、评论区滚动与截图转录；OCR 结果需对照核查 |
-| JSON Schema | 主／子 Agent 的结构化交付契约与有限修正；不代替语义事实核验 |
-| NetworkX + SQLite 图索引 | 实体、事件、来源主张与玩家需求的有依据关系检索和主题分组 |
-| 可选本地 BGE | 相似内容召回；缺少依赖或权重时使用字符召回，并记录实际路径 |
-| LangGraph | 保留的旧版分析图与巡检图；当前 V3 业务编排使用自己的持久队列 |
-| GitHub Actions + Pages | 工程检查、静态网页部署，与独立成果数据分支配合更新网站 |
+## V4.0 现在能做什么
 
-**GraphRAG**：借用实体关联、局部检索和社区摘要的思想，为两个 Agent 提供有出处的上下文。它是定制实现，没有安装完整 Microsoft GraphRAG，也未实现完整层级报告或 Global map-reduce。主题分组大小不等于热度，同游戏名不等于同事件。[图谱设计与边界](docs/V3-技术栈与历史编排.md)。
+| 维度 | 实测状态 |
+| :--- | :--- |
+| **版本** | `v4.0.0`（2026-12-04 结项，架构冻结） |
+| **发布门禁** | personal **8/8**（G4 真人评审 waived / 未评估）；production **7/8** |
+| **端到端** | 一条命令完成线索 → 研究 → 事件包 → 交付；真实跑通「制作组通讯#70期」：**14/14 事实核验** |
+| **业务知识** | **51 条**知识单元，覆盖 **KB01–KB12 全部 12 个知识包**；4 个公开案例、10 条需求观察 |
+| **V3/V4 对照** | **25 对**字段级对照（6 对生产历史 + 19 对 benchmark）；1 个官方公告完成 V3 同输入冻结重跑 |
+| **真实裁判** | 12 条交付、DeepSeek 12 次调用、**10 条出分**、2 条解析失败原样保留；约 **¥0.085** |
+| **运行底座** | 调度状态机、重试/退避、崩溃恢复、`metrics.json` / `health.md`；回滚演练 **9/9** |
+| **前端** | V3 工作台 + **V4.0 证据展示页**（`?version=4`），静态快照，不冒充实时 |
+| **测试** | knowledge **92** · scripts **340** · research **561** · release **24**；另有 acquisition **519** / agent_v3 **477** / ops_eval **299** |
+| **生产默认** | **仍是 V3**；V4 交付全部 `draft / needs_review`，不自动发布、不迁移 |
 
-**LangGraph / LangChain**：旧版 L4 用 `StateGraph`、节点、条件边与有限修订组织分析；历史巡检图另有 SQLite 检查点与中断恢复。未安装依赖时明确记录标准库回退。LangChain 的完整链式应用不是当前 V3 主链路，不能把依赖关系写成已使用全部框架能力。详细用法、模块位置和状态保存方式见[技术栈与历史编排](docs/V3-技术栈与历史编排.md#langgraph-在项目中怎么用)。
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
 
-## 本地运行
+---
 
-需要 Python 3.11+、Node.js 与 npm；浏览器工具和 Windows 中文 OCR 需另行配置。当前 OCR 不是多模态大模型识图。
+## 界面预览
+
+<p align="center">
+  <img src="docs/assets/v3-growth-workspace.png" alt="V3 增长创意工作台" width="88%">
+</p>
+
+<p align="center">
+  <sub>V3 增长创意工作台历史截图（2026-10-08）。数量与内容不代表今天的结果或质量结论。</sub>
+</p>
+
+<p align="center">
+  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/"><b>🖥️ 打开网站</b></a> ·
+  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/?version=4"><b>🧭 打开 V4.0 展示页</b></a>
+</p>
+
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
+
+---
+
+## 快速开始
+
+**环境**：Python 3.11+、Node.js 与 npm。浏览器工具与 Windows 中文 OCR 需另行配置；OCR 是本地识别，不是多模态大模型识图。
 
 ```bash
 git clone https://github.com/hccccc01333/taptap-hotspot-intel.git
@@ -85,88 +173,162 @@ npm ci
 cd ..
 ```
 
-在本机配置模型供应商的密钥环境变量。支持 OpenAI、Claude、Gemini、Grok、DeepSeek、千问、GLM、Kimi、MiniMax、豆包、硅基流动、OpenRouter、Ollama 与自定义接口；实验还支持两个指定的 OpenCode Go 型号。模型 ID、推理参数、输出上限和实际账户权限需按各家接口核对，适配器存在不等于所有供应商均已真实在线验收。
-
-账号配置留在本机，登录初始化与认证边界见 [Web 服务说明](webapp/README.md)。密钥不填入前端或提交到仓库。
+在本机配置模型供应商密钥（支持 OpenAI / Claude / Gemini / Grok / DeepSeek / 千问 / GLM / Kimi / MiniMax / 豆包 / 硅基流动 / OpenRouter / Ollama 与自定义接口）。密钥只留本机，不填入前端、不提交仓库。
 
 ```bash
+# 终端 1：本地后台（默认 8202）
 python -m uvicorn webapp.main:app --host 127.0.0.1 --port 8202
-```
 
-另开终端，在 `spatial` 目录运行以下 PowerShell 命令：
-
-```powershell
+# 终端 2：前端开发服务器（PowerShell）
+cd spatial
 $env:VITE_DEV_API_TARGET = 'http://127.0.0.1:8202'
 npm run dev -- --host 127.0.0.1 --port 5182 --strictPort
 ```
 
-打开 `http://127.0.0.1:5182/`。本地维护者可通过“模型设置”配置并切换供应商，后台按保存的自动运行偏好工作。推理文本与最终输出分开处理，资源上限与质量验证分别设置。[供应商与参数说明](docs/V3-模型供应商与自定义配置.md)。
+打开 `http://127.0.0.1:5182/`；想看 V4.0 证据页，加 `?version=4`。
 
-## 在线网站如何更新
+<details>
+<summary><b>V4 端到端运行与展示数据（可选）</b></summary>
 
-前端相关源码推送到 `main` 后，Actions 构建并部署 GitHub Pages。本地后台每五分钟检查成果变化，同步整理后的字段到 `site-data`；网站定期读取这些成果。
+```powershell
+# 端到端研究（联网，需 DeepSeek 凭证）
+python -X utf8 scripts/v4_e2e_run.py `
+  --title "《明日方舟》制作组通讯#70期" `
+  --urls https://ak.hypergryph.com/news/0799 `
+  --event-type patch --event-id e2e_ark70 `
+  --out data/v4/e2e/20261204
 
-GitHub Pages 只托管静态页面，不执行采集或模型任务。目前生产后台运行在本机；电脑关闭后，网站保留最后一次成果，并在同步过期时提示。推送 Python 源码仍需更新实际后台，不能让 Pages 自动执行它。
+# 重新生成 V4 展示页 JSON
+python -X utf8 scripts/export_v4_showcase.py
+```
 
-公开成果导出采用字段白名单，仅发布整理后的成果、短引用和来源链接。完整原文、评论、截图、运行库、账号配置和模型调用档案应留本地。仓库文件与历史提交的审查是另一个步骤，不能用导出校验代替它。
+</details>
 
-## 如何验证质量
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
 
-用同一模型、相同初始线索对照三条路径：A 普通 LLM，B LLM＋搜索，C 真实完整 Agent 链路。样本、必要事实、推理与输出配置在运行前冻结；所有失败、拒绝、漏答与未运行项均保留。
+---
 
-核验事实、事件日期、引文是否支持结论、无依据断言、风险处理和必要事实覆盖；另查情报实际入库、素材是否可编辑使用、创意是否有具体 TapTap 承接。**token、费用与耗时另行记录，不进入质量评分。** 工程测试不能代替真实事实核查，输出数量不能代替可用性。
+## 验证与证据
 
-最新质量优先实验已执行 10 例、30 组：完整系统入库 5 条情报、2 条业务素材和 1 个创意，但连接失败与引用、参与路径错误仍存在。当前没有证明系统优于基线，也没有证明实际增长效果。来源核查由 Codex 完成，已知组别，未经开发者本人或独立人类复核；入库数量不代表质量通过。
+<table>
+<tr>
+<td width="50%" valign="top">
 
-- [实验协议与复现命令](docs/V3-可复现对照实验.md)
-- [更新日志（各版本变化）](CHANGELOG.md)
+**工程验证**
 
-## 当前状态与路线图
+- 全量测试：`knowledge 92 / scripts 340 / research 561 / release 24`
+- 分层测试：`acquisition 519 / agent_v3 477 / ops_eval 299`
+- CI 与 Pages 全绿；干净 worktree 复跑通过
+- 发布清单：`release/v4.0.0-manifest.json`
 
-当前版本 `3.0.0-alpha.28`（[更新日志](CHANGELOG.md)）。生产后台在本机持续运行自动周期；模型按已授权的供应商额度运行，额度暂停时页面如实显示等待状态。
+</td>
+<td width="50%" valign="top">
 
-**已验证**
+**质量与对照**
 
-- 证据门禁的确定性价值：两轮 A/B/C 对照中，门禁后可用成果 0% 错误放行；无门禁的对照组约半数不支持断言直接交付。
-- 负面与争议纪律：多批次真实样本中，负面事件零推广素材、零增长创意，中立风险情报照常产出。
-- 自动执行可靠性：租约、崩溃恢复、幂等写入与来源版本守卫经过故障注入测试。
-- V4 Acquisition Harness 首个切片（仅合成冻结样本的机制对照）：动态观察在懒加载、纯图片与布局改版样本上取得固定三屏取不到的可定位证据；阻塞页证据泄漏为 0；恢复不重复执行已完成动作。它不代表真实网页采集质量，也不构成事实核验。
-- V4 切片 2（仅本地合成 HTML 的真实 Chromium/Edge 机制验证）：持久浏览器会话复用同一浏览器；懒加载页面点击展开后由动态观察命中规则、纯图片区域定点截图 OCR 命中，固定三屏/现状基线在相同页面漏读；验证码零证据、登录墙只记缺口。尚未在真实外部网站试点。
-- V4 切片 3（出网隔离 + 首轮外部试点）：URL 模式收紧为「显式 allow_network + 固定 allowlist + 本地 CONNECT 过滤代理（公网 IP 校验、DNS IP pinning、WebSocket/WebRTC 通道禁用）」；固定 3 个公开页面共 9 次运行全部完成、加载失败 0、egress 拒绝 63 次（含浏览器后台域名），证据仍全部未核验、51 项缺口/失败原样保留。页面内容与人工核查项待人工判定，不构成采集能力或事实准确率结论。
+- A/B/C/D 四组：20 条 × 4 组、80 次调用
+- V3/V4 影子对照：25 对字段级比较
+- V3 官方公告冻结重跑：11 次调用，产出真实 event/creative/material
+- 真实 DeepSeek 裁判：12 次调用、10 条出分
 
-**已知边界**
+</td>
+</tr>
+</table>
 
-- 实体图谱默认关闭：两组对照实验未证明其边际价值（成本占比 6%~20%），`V3_GRAPH_MODE=on` 可启用。
-- 交付率明显受免费模型窗口传输波动影响；必要事实覆盖率仍是当前最大质量缺口。
-- 来源覆盖有限，动态正文与评论可能读取失败；OCR 为本地识别（非多模态模型）可能误识别；热点、引用语义和创意适配仍需真实样本打磨。
+```bash
+# 门禁（个人口径 / 企业口径）
+python -X utf8 scripts/v4_release_gate.py --profile personal     # 8/8，ready=true
+python -X utf8 scripts/v4_release_gate.py --profile production   # 7/8，G4 阻断
 
-**下一步**
+# 测试
+python -m unittest discover -s business_knowledge/tests -p "test_*.py"
+python -m unittest discover -s scripts/tests -p "test_*.py"
+python -m unittest discover -s research/tests -p "test_*.py"
+python -m unittest discover -s release/tests -p "test_*.py"
+```
 
-- 干净传输窗口下的四臂对照复测，裁决图谱边际价值。
-- 业务阶段事实清单扩展与覆盖率针对性优化。
-- 跨平台语义跟踪、讨论样本与真实完整创意验收。
-- V4 Acquisition Harness：切片 3 已完成出网隔离与首轮外部试点报告；下一步先完成逐页人工核查（目标语义区域/证据定位/阻塞判定），修正区域推断与交互后再评估外部试点扩面，最后才讨论把动态驱动接入 V3 生产默认截图路径。当前结论不代表真实网页收益。
-- V4 研究循环：已完成 V4.01×V4.02 联合纵向切片的机制验证（合成样本：线索 → 问题规划 → 多源取证 → 确定性引文核验 → 事件包 → 三类交付）；新增离线回放评测与「自动研究 → 自动交付」流水线（真实取证快照上 6 事件、47 条交付事实、全部待审核）。真实站点取证、来源发现、多来源事件合并与策略学习仍未完成，生产默认仍是 V3。
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
 
-## 代码与文档入口
+---
 
-- [仓库状态说明](REPOSITORY_STATUS.md)：当前哪些是生产、哪些是 V4 实验、研发定位与未提交状态的含义。
-- [V4 运营验收代理评审](docs/V4_OPS_JUDGE.md)：LLM 扮演运营做盲评，含位置交换、等长截断、多模型一致性控制；只产出代理信号，不批准发布。
-- [TapTap Autonomous OpsEval](docs/OPS_EVAL.md)：全自动化运营验收基础设施（7 知识库 / G1–G5 评测集 / 7 裁判 / 偏差校正 / 自动仲裁 / 实验报告）；不依赖人工运营，不等于官方运营判断，不改生产默认 V3。
-- [`agent_v3/`](agent_v3/)：当前主／子 Agent、研究工具、图谱、契约、业务库与调度。
-- [`acquisition/`](acquisition/)：V4 Acquisition Harness——结构化收据、动态观察策略、证据与任务恢复、可选 Skill 适配、离线对照评测、真实 Chromium/Edge 持久会话与本地合成页面 live 验收，以及出网隔离代理与外部试点 runner；V3 生产链路不依赖它。
-- [`research/`](research/)：V4 研究循环——线索到研究问题、缺口驱动的多来源取证、确定性引文核验、业务事件包与三类交付组装；复用 `acquisition` 执行契约与 `context` 交付契约，不发布、不改生产默认。设计与边界见 [V4 研究循环](docs/V4-研究循环.md)。
-- [`context/`](context/)：V4 事件/时间线/Context 与交付层 MVP——事件版本、事实与引文、过期检测、时间线、Context Card、同游戏分组与冲突候选、条件修复编排、模型预检/路由与回退，以及三类型交付包（情报/素材/增长创意）与共享前端契约；不替代事实核验。
-- [`spatial/`](spatial/)：当前 React 工作台，保留 V1／V2 入口。
-- [`webapp/`](webapp/)：FastAPI 与本地认证。
-- [`data_source/`](data_source/)、[`signals/`](signals/)、[`trend/`](trend/)、[`intelligence/`](intelligence/)、[`memory/`](memory/)、[`execution/`](execution/)、[`runtime/`](runtime/)：分层实现——采集、事件加工、事件趋势、AI 情报、记忆回填、告警与工作台，由 `runtime/harness.py` 按层编排。
-- [V4 架构冻结稿：TapTap Context-Aware Intelligence & Adaptive Harness](docs/V4_ARCHITECTURE.md)：设计冻结、实现分期，含 V3 兼容边界、Acquisition Harness 契约与切片评测口径。
-- [V4 研究循环](docs/V4-研究循环.md) 与 [V4 里程碑复核](docs/V4-里程碑复核.md)：从线索到交付的研究循环、回放评测、冻结基准、预注册策略实验与逐阶段证据/缺口。
-- [V4 交付样本评审](docs/V4-交付样本评审.md)：对 3 个真实交付包的逐项人工检查、已修与未修问题。
-- [V4 Provider 接入清单](docs/V4-Provider接入清单.md)：通用能力（搜索/抓取/OCR）接入供应商的前置条件、端点核对项、录制样本与验证步骤。
-- [V4 业务事件包流程](docs/V4-业务事件包流程.md) 与 `scripts/business_event_pack.py`：公开 HTTP 证据 → 草稿自检 → 最终稿 → 引文核对与人工核查清单；只产出草稿，不自动发布。
-- [V4 交付层与共享前端契约](docs/V4-交付层与共享前端契约.md)：三类型交付包（情报/素材/增长创意）、`GET /api/v4/deliveries` 与共享前端约定；前端不归 V3 独占。
-- [技术栈、数据如何变成成果、GraphRAG 与 LangGraph 详解](docs/V3-技术栈与历史编排.md)
-- [热点解读与游戏交付契约](docs/V3-热点解读与游戏交付契约.md)
+## 项目结构
 
-代码许可见 [LICENSE](LICENSE)。第三方报道、游戏画面、商标与素材不因本仓库代码许可而获得转载或商业使用授权。
+```text
+agent_v3/            V3 业务主 Agent、研究子 Agent 与生产编排
+acquisition/         V4 Acquisition Harness：工具路由、降级恢复、浏览器与出网隔离
+research/            V4 自主研究：规划、取证、核验、事件包、上下文选择、策略提案
+business_knowledge/  业务知识引擎：51 条单元 / 4 案例 / 10 需求观察
+context/             事件版本、交付契约、参考库、审核状态
+ops_eval/            OpsEval：评测、裁判运行器与多裁判仲裁
+release/             发布门禁（personal / production）、人工评审与发布清单
+scripts/             端到端、展示页、采集、评测与运维脚本
+spatial/             React + TypeScript 工作台（V1/V2/V3/V4 展示页）
+webapp/              FastAPI 查询接口与本地后台
+runtime/             运行底座与调度
+docs/                架构、实验、门禁、边界与逐版本记录
+```
+
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
+
+---
+
+## 边界与诚实说明
+
+> 这一节和上面的成果同样重要。项目刻意保留失败、缺口与未评估项。
+
+- **个人验收 ≠ 企业生产验收**：G4 真人运营评审按 personal 口径 waived，记录为「未评估」；
+  企业生产发布仍需 ≥10 条署名评审。
+- **生产没有迁移**：默认仍是 V3；V4 只做研究与影子输出，所有交付为 `draft/needs_review`。
+- **不宣称增长效果**：没有真实商业投放、用户增长或收入实验；创意与素材只是候选。
+- **公开页面 ≠ 转载许可**：知识单元与参考库只做结构提炼，原文留在本地忽略目录，不随仓库分发。
+- **Graph 默认关闭**：两组对照未证明图谱的边际价值，`V3_GRAPH_MODE=on` 才启用。
+- **模型与来源波动**：免费模型窗口、动态页、登录墙与 OCR 都会造成失败；失败原样保留，不补造。
+- **展示页是静态快照**：`?version=4` 展示生成时刻的仓库证据，不是线上实时状态。
+
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
+
+---
+
+## 版本生命周期
+
+| 阶段 | 任务 | 状态 |
+| :--- | :--- | :--- |
+| **V4.0** | 冻结核心架构，个人口径正式结项 | ✅ 已完成（2026-12-04） |
+| **V4.0.x** | Bug 修复、稳定性与 CI 抖动治理 | 进行中 |
+| **V4.1** | 业务知识与交付质量优化 | 规划中 |
+| **V4.2** | 新模型适配与能力对照 | 规划中 |
+| **V4.3** | 自动化运行与策略优化 | 规划中 |
+| **V5.0** | 只有出现重大架构创新时才考虑 | 不预设 |
+
+> 后续版本号是生命周期建议，不是新的研发承诺；不再为「看起来没做完」无限追加 V4.28/V4.29。
+
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
+
+---
+
+## 文档地图
+
+| 想了解 | 从这里开始 |
+| :--- | :--- |
+| 这次发布了什么 | [V4.0 发布说明](docs/V4.0-发布说明.md) · [CHANGELOG](CHANGELOG.md) |
+| 架构与模块落点 | [V4 架构冻结稿](docs/V4_ARCHITECTURE.md) · [里程碑复核](docs/V4-里程碑复核.md) |
+| 发布门禁与回滚 | [V4.14 发布门禁](docs/V4.14-发布门禁.md) |
+| V3/V4 对照 | [V4.13 影子对照](docs/V4.13-V3V4影子对照.md) |
+| 知识引擎 | [V4.05 业务知识引擎](docs/V4.05-业务知识引擎.md) · [V4.25 知识包补全](docs/V4.25-知识包补全与官方参考库.md) |
+| 事件与时间线 | [V4.16 事件引擎](docs/V4.16-事件引擎.md) · [V4.11 跨平台追踪](docs/V4.11-跨平台事件追踪.md) |
+| 上下文与评测 | [V4.17 动态上下文](docs/V4.17-动态上下文选择.md) · [V4.10 OpsEval](docs/V4.10-OpsEval四组实验.md) · [V4.12 Adaptive](docs/V4.12-AdaptiveLearning提案.md) |
+| 运行与回滚 | [V4.27 调度与回滚](docs/V4.27-V4运行调度与回滚.md) |
+| 展示页 | [V4.18 V4.0 展示页](docs/V4.18-V4.0展示页.md) |
+| V3 技术与历史编排 | [V3 技术栈与历史编排](docs/V3-技术栈与历史编排.md) |
+| 实验方法与复现 | [V3 可复现对照实验](docs/V3-可复现对照实验.md) |
+| 仓库状态 | [REPOSITORY_STATUS](REPOSITORY_STATUS.md) |
+
+<p align="right"><sub><a href="#目录">回到目录 ↑</a></sub></p>
+
+---
+
+<p align="center">
+  <sub>代码许可见 <a href="LICENSE">LICENSE</a>（MIT）。第三方报道、游戏画面、商标与素材不因代码许可而获得转载或商业使用授权。</sub>
+  <br>
+  <sub>这是一个个人开源项目，不是 TapTap 官方项目。</sub>
+</p>
