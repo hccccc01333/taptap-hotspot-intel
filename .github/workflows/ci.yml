@@ -34,6 +34,7 @@ jobs:
           agent_v3.tests.test_library15 agent_v3.tests.test_public_site agent_v3.tests.test_automation13
           agent_v3.tests.test_risk_and_comments agent_v3.tests.test_quality
           agent_v3.tests.test_browser_tools agent_v3.tests.test_main_agent
+          agent_v3.tests.test_context_bridge
           agent_v3.tests.test_web_research agent_v3.tests.test_deepseek
           agent_v3.tests.test_research_tracking agent_v3.tests.test_public_sources
           agent_v3.tests.test_space_bunny agent_v3.tests.test_delivery

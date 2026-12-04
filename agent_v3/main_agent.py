@@ -15,6 +15,24 @@ ROUTES = ('game_direct', 'universal_expression', 'exploration', 'unrelated', 'in
 PLAN_VERSION='main-plan-v3.21'
 from .taptap_profile import PROMPT as TAPTAP_PROMPT
 from business_knowledge.agent_context import prompt_context
+KNOWLEDGE_BUDGET_CHARS=700
+
+
+def business_context_prompt(topic=None):
+    """V4.21 动态业务上下文；失败、为空或超预算时回退原静态知识注入。
+
+    选择输入只来自只读知识库与已采集事件事实（离线、确定性）；回退路径与接线前
+    完全一致，因此知识库缺失、选择器异常都不会阻塞主 Agent。
+    """
+    try:
+        from .context_bridge import build_business_context
+        built=build_business_context(topic,budget_chars=KNOWLEDGE_BUDGET_CHARS)
+        # Never hand the model a fragment that broke the original ≤700 char budget.
+        if built.text and len(built.text)<=KNOWLEDGE_BUDGET_CHARS:return built.text
+    except Exception:
+        # Context selection is an enhancement; the static block remains the floor.
+        pass
+    return prompt_context(max_chars=KNOWLEDGE_BUDGET_CHARS)
 PLAN_SYSTEM = '''你是服务 TapTap 的业务主 Agent，负责游戏情报、可用素材和增长创意，研究子 Agent 为你取证。
 先低成本筛选候选：游戏直接相关、已有广泛传播依据的通用表达优先；其他领域只有具体可迁移理由才探索；无合理联系归档，语境不足待补。
 初筛只判断研究价值，不判断是否已有增长机会。research_goal选game_change（发布、更新、平台或市场变化）、player_signal（具体玩家问题/需求）、expression_context（可复用表达语境）、event_context（值得补查的事件）或none。
@@ -177,7 +195,9 @@ def plan(store,run_id,model,topic_id=None,*,screen_limit=18,screen_only=False):
         schema=object_schema({'decisions':{'type':'array','items':item,'minItems':len(packets),'maxItems':len(packets)}})
         from .graph_retrieval import global_context,guard,PROMPT as GRAPH_PROMPT,graph_enabled
         graph=global_context(store,limit=2)
-        value,_=task(store,run_id,model,'main_plan',{'candidates':packets,'business_context':store.context(),'graph_context':graph},schema,PLAN_SYSTEM+TAPTAP_PROMPT+prompt_context()+(GRAPH_PROMPT if graph.get('communities') else ''),180)
+        # V4.21: 候选标题作为检索问题，知识块随候选动态选取；异常回退原静态注入。
+        context_prompt=business_context_prompt({'title':'；'.join(p['title'] for p in packets[:6])})
+        value,_=task(store,run_id,model,'main_plan',{'candidates':packets,'business_context':store.context(),'graph_context':graph},schema,PLAN_SYSTEM+TAPTAP_PROMPT+context_prompt+(GRAPH_PROMPT if graph.get('communities') else ''),180)
         refs=[d['ref'] for d in value['decisions']]
         if len(set(refs))!=len(packets):raise ValueError('主 Agent 须对每个输入候选判断一次')
         for decision in value['decisions']:
@@ -344,7 +364,7 @@ def analyze(store,run_id,job,model):
                 feedback.append('patterns：'+'；'.join(r['detail'] for r in verdict['reasons'][:2]))
         if feedback and not final:
             raise SemanticDeliveryError('claims / 引用核对',(' | '.join(feedback[:4]))[:600]+'。修正引文或收窄断言后重新交付；若证据确实不足则删除该断言。')
-    value,usage=task(store,run_id,model,'intelligence',packet,schema,BUSINESS_SYSTEM+TAPTAP_PROMPT+prompt_context()+PROMPT+(GRAPH_PROMPT if engaged(store,job['topic_id']) else '')+'''
+    value,usage=task(store,run_id,model,'intelligence',packet,schema,BUSINESS_SYSTEM+TAPTAP_PROMPT+business_context_prompt(topic)+PROMPT+(GRAPH_PROMPT if engaged(store,job['topic_id']) else '')+'''
 game_signals尽量填写category和platform以归类。patterns每项填写delivery：选择内容形式，写明人群/发布位置，body交付可编辑的成品正文或逐镜内容（至少60字），adaptation_steps是素材替换步骤，usage_boundary写证据和使用边界。content保留来源原话或表达模式；body为原创用法，不能冒充原话。只适合内部研究引用而没有交付正文的摘录不要放patterns。负面或有争议的事件不交付推广素材。''',validate=claim_feedback)
     combined=combine(known if known.get('polarity')!='unknown' else None,grounded(value.pop('risk_assessment'),packet))
     safety=verdict({**combined,'policy_version':POLICY_VERSION,'stage':'business_main'})

@@ -1,6 +1,6 @@
 {
   "schema": "v4-showcase-v1.0",
-  "generated_at": "2026-12-04T14:20:46+08:00",
+  "generated_at": "2026-12-04T15:19:14+08:00",
   "title": "V4.0 证据展示页",
   "source": {
     "kind": "repository_evidence",
@@ -1242,7 +1242,7 @@
   "release_gate": {
     "source": "release.gate.evaluate",
     "evidence_path": "release/evidence.json",
-    "evidence_generated_at": "2026-12-04T13:35:00+08:00",
+    "evidence_generated_at": "2026-12-04T15:20:00+08:00",
     "schema": "v4-release-gate-v0.1",
     "ready_for_release": false,
     "blocking_gates": [

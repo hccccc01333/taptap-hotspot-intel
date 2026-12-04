@@ -4,6 +4,22 @@
 
 每条只保留使用者可感知的变化。逐批次的实验档案、manifest 哈希与逐项判词属于内部实验台账，不随仓库发布；本文只收录蒸馏后的结论。
 
+## [4.0.0-rc.2] - 2026-12-04
+
+第二轮架构收尾：把五个「研究能力」从设计/提案推进到有实现、有测试、有边界声明的可运行模块。
+
+### Added
+
+- `acquisition/fallback.py`：provider 级降级链（search→fetch→ocr→summary）、失败分类、预算/超时守卫与断点恢复；61 例离线测试。
+- `research/model_planner.py` 增量：`ModelCaller` 协议、DeepSeek 适配、严格 JSON、失败自动降级模板；64 例测试。
+- `agent_v3/context_bridge.py`：知识 + 事件事实经动态选择/压缩注入主 Agent 的初筛与业务分析 prompt；26 例，agent_v3 477 例全绿。
+- `ops_eval/referee.py`：多裁判加权聚合、分歧标记、一票否决、校准诊断；44 例测试。
+- `research/adaptive_experiment.py`：固定种子切分、留出验证、Wilson 门禁、promote/reject 与回滚计划；43 例测试。
+
+### Blocked
+
+- 发布门禁仍为 6/8：G3（V3 同输入重跑）与 G4（≥10 条真人评审）未解除；生产默认仍 V3。
+
 ## [4.0.0-rc.1] - 2026-12-04
 
 V4.0 Release Candidate：按冻结架构完成收尾，生产默认仍为 V3。
