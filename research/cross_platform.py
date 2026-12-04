@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Sequence
-from urllib.parse import parse_qsl, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from context.file_io import atomic_write_text
 
@@ -109,7 +109,7 @@ LIMITATIONS = (
 QUERY_TRACKING_PARAMS = frozenset({
     'spm', 'spm_id_from', 'from', 'from_source', 'from_spmid', 'share_source',
     'share_medium', 'share_plat', 'share_tag', 'share_session_id', 'share_times',
-    'vd_source', 'buvid', 'seid', 'unique_k', 'csource', 'timestamp',
+    'vd_source', 'buvid', 'seid', 'unique_k', 'csource', 'timestamp', 'rand',
 })
 
 
@@ -152,11 +152,25 @@ def normalize_signal_type(value: Any) -> str:
     return text
 
 
-def validate_url(url: Any) -> str:
-    """URL 必须是无查询参数、无片段的 https 地址。
+def _clean_query(query: str) -> str:
+    """去掉跟踪参数、按 key/value 排序，保留身份参数（如 tid / curid）。
 
-    参数/片段会在同一页面上产生不同 URL，按契约在进入时间线前就拒绝，
-    避免重复计数，也避免把带跟踪参数的链接当成新的来源。
+    同一个页面可能被分享成 `?from=...&tid=1`、`?tid=1`、`#top` 等写法；
+    身份参数不同则仍是不同页面，必须保留。
+    """
+    pairs = [(key, value) for key, value in parse_qsl(query, keep_blank_values=True)
+             if key.lower() not in QUERY_TRACKING_PARAMS
+             and not key.lower().startswith('utm_')]
+    pairs.sort(key=lambda item: (item[0].lower(), item[1]))
+    return urlencode(pairs, doseq=False)
+
+
+def validate_url(url: Any) -> str:
+    """校验并规范化 URL：https、无凭证；丢掉片段与跟踪参数，保留身份参数。
+
+    片段不参与服务端内容；跟踪参数（utm/spm/share/...）会在同一页面上产生
+    不同写法，时间线里必须归并。身份参数（NGA 的 ``tid``、bili wiki 的
+    ``curid`` 等）保留并排序，否则不同帖子会被错误合并。
     """
     if not isinstance(url, str):
         raise CrossPlatformError('url 必须是字符串')
@@ -165,12 +179,10 @@ def validate_url(url: Any) -> str:
         raise CrossPlatformError('url 不能为空')
     if any(char.isspace() for char in text):
         raise CrossPlatformError(f'url 不能包含空白字符: {text!r}')
-    if '?' in text or '#' in text:
-        raise CrossPlatformError(f'url 不能包含查询参数或片段: {text!r}')
     try:
         parts = urlsplit(text)
         host = (parts.hostname or '').lower()
-        _ = parts.port  # 触发端口合法性校验
+        port = parts.port  # 触发端口合法性校验
     except ValueError as exc:
         raise CrossPlatformError(f'url 无法解析: {text!r}') from exc
     if parts.scheme.lower() != 'https':
@@ -178,8 +190,10 @@ def validate_url(url: Any) -> str:
     if not host:
         raise CrossPlatformError(f'url 缺少 host: {text!r}')
     if parts.username is not None or parts.password is not None:
-        raise CrossPlatformError('url 不能携带用户名或密码')
-    return text
+        raise CrossPlatformError(f'url 不能携带用户名或密码: {text!r}')
+    netloc = host if port in (None, 443) else f'{host}:{port}'
+    path = parts.path or '/'
+    return urlunsplit(('https', netloc, path, _clean_query(parts.query), ''))
 
 
 def validate_digest(value: Any) -> str:
@@ -238,7 +252,8 @@ def content_digest(text: Any) -> str:
 def url_key(url: str) -> str:
     """去重键：https 固定、host 小写去 ``www.``、去默认端口与尾部斜杠。
 
-    只做「同一页面不同写法」的归一，不把不同路径或不同子域合并。
+    查询参数已在 ``validate_url`` 里去掉跟踪项并排序；身份参数保留，
+    否则不同帖子（不同 ``tid``）会被错误合并。
     """
     text = validate_url(url)
     parts = urlsplit(text)
@@ -253,7 +268,8 @@ def url_key(url: str) -> str:
     path = parts.path or '/'
     if len(path) > 1 and path.endswith('/'):
         path = path[:-1]
-    return f'https://{netloc}{path}'
+    key = f'https://{netloc}{path}'
+    return key + (f'?{parts.query}' if parts.query else '')
 
 
 def platform_of_url(url: Any) -> str:

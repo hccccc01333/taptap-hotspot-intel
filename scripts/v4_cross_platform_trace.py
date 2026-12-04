@@ -52,9 +52,9 @@ from research.cross_platform import (  # noqa: E402
     infer_signal_type,
     normalize_platform,
     platform_of_url,
-    tracking_query_clean,
     url_key,
     validate_published_at,
+    validate_url,
     write_outputs,
 )
 
@@ -155,19 +155,14 @@ def _safe_fetch(provider: Any, url: str) -> ProviderResult:
 
 
 def _clean_url(raw: Any) -> tuple[str | None, str]:
-    """清跟踪参数与片段；仍带参数、非 https 或不可解析时返回原因。"""
+    """校验并规范化 URL：保留身份参数，去掉片段与跟踪参数；非法时返回原因。"""
     text = str(raw or '').strip()
     if not text:
         return None, '搜索结果缺少 url'
-    cleaned = tracking_query_clean(text)
-    if not cleaned:
-        return None, 'url 为空'
-    if '?' in cleaned:
-        query = urlsplit(cleaned).query
-        return None, f'URL 带必要查询参数（{query}），按契约不进入时间线'
-    if urlsplit(cleaned).scheme.lower() != 'https':
-        return None, f'URL 不是 https（{urlsplit(cleaned).scheme or "空 scheme"}）'
-    return cleaned, ''
+    try:
+        return validate_url(text), ''
+    except CrossPlatformError as exc:
+        return None, str(exc)
 
 
 def _coerce_published_at(raw: Any) -> tuple[str | None, str]:

@@ -81,11 +81,23 @@ class ContractTests(unittest.TestCase):
                 validate_url(url)
         self.assertEqual(validate_url('https://example.com/a'), 'https://example.com/a')
 
-    def test_url_rejects_query_and_fragment(self) -> None:
-        for url in ('https://example.com/a?from=1', 'https://example.com/a#top',
-                    'https://example.com/a?tid=1#x'):
-            with self.assertRaises(CrossPlatformError):
-                validate_url(url)
+    def test_url_canonicalises_fragment_and_tracking(self) -> None:
+        self.assertEqual(validate_url('https://example.com/a#top'),
+                         'https://example.com/a')
+        self.assertEqual(validate_url('https://example.com/a?from=1&utm_source=x'),
+                         'https://example.com/a')
+        self.assertEqual(
+            validate_url('https://bbs.nga.cn/read.php?tid=47736807&rand=88'),
+            'https://bbs.nga.cn/read.php?tid=47736807')
+        self.assertEqual(validate_url('https://example.com/a?b=2&a=1'),
+                         'https://example.com/a?a=1&b=2')
+
+    def test_url_key_keeps_identity_params(self) -> None:
+        first = url_key('https://bbs.nga.cn/read.php?tid=1&rand=1')
+        same = url_key('https://www.bbs.nga.cn/read.php?tid=1#top')
+        other = url_key('https://bbs.nga.cn/read.php?tid=2')
+        self.assertEqual(first, same)
+        self.assertNotEqual(first, other)
 
     def test_url_rejects_credentials_and_whitespace(self) -> None:
         with self.assertRaises(CrossPlatformError):
