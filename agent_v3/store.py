@@ -7,6 +7,7 @@ from pathlib import Path
 from agent_core.store import Store as EvidenceStore, ROOT, dump, now_iso, stable_id
 from . import __version__
 from .runtime_guard import RuntimeStore, AtomicConnection
+from .freeze import require_delivery_writable
 
 
 class Store(RuntimeStore, EvidenceStore):
@@ -526,6 +527,7 @@ class Store(RuntimeStore, EvidenceStore):
           if (i:={**dict(r),'payload':json.loads(r['payload'])}) and self.event_risk({'topic_id':r['topic_id'],'topic_fingerprint':r['fingerprint']})['growth_allowed']]
 
     def save_material(self, item, run_id, *, event_id=None, creative_id=None):
+        require_delivery_writable()
         ids=item.get("evidence_ids",[])
         versions={eid:self.snapshot(eid) for eid in sorted(ids)}
         key=stable_id("material_",dump([item["kind"],item["origin"],item["title"],item["content"],sorted(ids),versions,item["rights_status"]]))
@@ -547,6 +549,7 @@ class Store(RuntimeStore, EvidenceStore):
         return json.loads(row[0]) if row else None
 
     def save_assessments(self, run_id, assessments):
+        require_delivery_writable()
         from .risk import require_growth
         for assessment in assessments:
             if assessment.get('creatives'):require_growth(self,assessment.get('topic_id'),assessment.get('topic_fingerprint'))
