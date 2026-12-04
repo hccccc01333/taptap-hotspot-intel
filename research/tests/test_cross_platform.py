@@ -253,6 +253,20 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(timeline.coverage['without_published_at'], 2)
         self.assertEqual(timeline.coverage['with_published_at'], 1)
         self.assertEqual(timeline.observations[0].effective_basis, 'observed_at')
+        # 阶段只用有发布时间的条目；缺时间的单独列出
+        self.assertEqual([item.url for item in timeline.untimed],
+                         ['https://example.com/earlier', 'https://example.com/missing'])
+        self.assertEqual(sum(group.count for group in timeline.stages), 1)
+
+    def test_untimed_cluster_never_becomes_peak(self) -> None:
+        items = [make(f'https://example.com/p{i}', published='2026-10-01T00:00:00+08:00')
+                 for i in range(2)]
+        items += [make(f'https://example.com/u{i}', observed='2026-12-04T11:40:00+08:00')
+                  for i in range(8)]
+        timeline = build_timeline(items)
+        self.assertEqual(len(timeline.untimed), 8)
+        self.assertNotIn('peak', [group.stage for group in timeline.stages])
+        self.assertEqual(sum(group.count for group in timeline.stages), 2)
 
     def test_dedupe_same_url_keeps_first(self) -> None:
         items = [
@@ -451,6 +465,18 @@ class RenderTests(unittest.TestCase):
         text = render_markdown(build_timeline([], event='空事件'))
         self.assertIn('本次检索没有召回', text)
         self.assertIn('| — | — | 0 | — | 没有观察，无法分组 |', text)
+
+    def test_render_separates_untimed(self) -> None:
+        timeline = build_timeline([
+            make('https://example.com/a', published='2026-10-01T00:00:00+08:00'),
+            make('https://example.com/b', observed='2026-12-04T11:40:00+08:00'),
+        ], event='混合事件')
+        text = render_markdown(timeline)
+        self.assertIn('## 未参与阶段的条目（无发布时间）', text)
+        self.assertIn('共 1 条', text)
+        payload = timeline.as_dict()
+        self.assertEqual(len(payload['untimed']), 1)
+        self.assertEqual(payload['untimed'][0]['url'], 'https://example.com/b')
 
     def test_write_outputs_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

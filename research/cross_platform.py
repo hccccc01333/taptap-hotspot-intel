@@ -1,4 +1,4 @@
-"""跨平台事件追踪：把多个平台的观察压成一条可复核的时间线。
+﻿"""跨平台事件追踪：把多个平台的观察压成一条可复核的时间线。
 
 本模块只做三件事：
 
@@ -86,7 +86,7 @@ BOUNDARY = ('跨平台时间线是检索召回与人工整理的候选集合：�
             '阶段是「相邻时间差 + 簇内条数」的启发式分组，不判断首发归属、真假、因果与转化。')
 
 STAGE_RULE = (
-    '阶段启发式（只作候选）：(1) 按有效时间升序；最早时刻的一组记为「首发」；'
+    '阶段启发式（只作候选，且只使用有发布时间的条目）：(1) 按有效时间升序；最早时刻的一组记为「首发」；'
     f'(2) 其余观察按相邻间隔切簇，间隔超过 {DEFAULT_BURST_GAP_HOURS:g} 小时即切断；'
     f'(3) 条数最多的簇（并列取最早）且不少于 {PEAK_MIN_COUNT} 条时记为「峰值」；'
     '(4) 峰值簇之前的簇记为「扩散」，之后的簇记为「衰减」；'
@@ -99,7 +99,7 @@ LIMITATIONS = (
     '平台可见性不同：小红书/抖音等平台的公开检索结果常带访问参数或需登录，抓不到正文的条目只保留标题与摘要，'
     '在 note 标注「未见正文」。',
     '发布时间可能缺失：缺失时用采集时间代替，只能说明「何时被我方观察到」，不能说明原帖何时发布；'
-    '这类条目还会把时间跨度拉长到采集当天，读跨度时要先看「缺失」条数。',
+    '这类条目不参与阶段计算（单独列在 untimed），否则同一天的采集会挤出伪峰值。',
     f'阶段是启发式候选：只依据相邻间隔（{DEFAULT_BURST_GAP_HOURS:g} 小时切簇）与簇内条数'
     f'（≥{PEAK_MIN_COUNT} 条才可能判峰值），不判断因果，也不代表热度。',
     '不推断转化：没有曝光、点击、下载或预约数据，时间线不能用于判断传播效果。',
@@ -559,6 +559,7 @@ class Timeline:
     stages: tuple[StageGroup, ...]
     coverage: dict[str, Any]
     anomalies: dict[str, Any]
+    untimed: tuple[TimelineObservation, ...] = ()
     stage_rule: str = STAGE_RULE
     boundary: str = BOUNDARY
 
@@ -572,6 +573,7 @@ class Timeline:
             'stage_rule': self.stage_rule,
             'observations': [item.as_dict() for item in self.observations],
             'stages': [group.as_dict() for group in self.stages],
+            'untimed': [item.as_dict() for item in self.untimed],
             'boundary': self.boundary,
         }
 
@@ -701,10 +703,15 @@ def build_timeline(observations: Iterable[TimelineObservation], *, event: str = 
             raise TypeError('observations 必须是 TimelineObservation 序列')
     kept, duplicates = _dedupe(items)
     ordered = tuple(sorted(kept, key=_sort_key))
+    # 阶段只在「有发布时间」的条目上计算：缺时间的条目按采集时间落轴，
+    # 若混入阶段会把同一天的采集动作误判成爆发（见 V4.11 §5.7）。
+    timed = tuple(item for item in ordered if item.published_at)
+    untimed = tuple(item for item in ordered if not item.published_at)
     return Timeline(event=event.strip(),
                     generated_at=generated_at.strip(),
                     observations=ordered,
-                    stages=assign_stages(ordered),
+                    stages=assign_stages(timed),
+                    untimed=untimed,
                     coverage=_coverage(items, ordered, duplicates),
                     anomalies=_anomalies(items, ordered))
 
@@ -754,6 +761,16 @@ def render_markdown(timeline: Timeline) -> str:
         lines.append(f'| {group.label} | {window} | {group.count} | {platforms} | {group.reason} |')
     if not timeline.stages:
         lines.append('| — | — | 0 | — | 没有观察，无法分组 |')
+    if timeline.untimed:
+        lines.extend(['', '## 未参与阶段的条目（无发布时间）', '',
+                      f'共 {len(timeline.untimed)} 条。缺失发布时间时按采集时间落轴，'
+                      '同一天的采集会挤在一起；把这些条目排除在阶段之外，避免造出伪峰值。', ''])
+        for item in timeline.untimed[:20]:
+            lines.append(f'- {item.platform_label} · {item.signal_label} · '
+                         f'{item.title or "（无标题）"}（采集 {item.observed_at}）')
+            lines.append(f'  - {item.url}')
+        if len(timeline.untimed) > 20:
+            lines.append(f'- …另有 {len(timeline.untimed) - 20} 条，见 timeline.json 的 untimed 字段')
     lines.extend(['', '## 时间线明细', ''])
     if not timeline.observations:
         lines.extend(['本次检索没有召回可进入时间线的条目。', ''])
