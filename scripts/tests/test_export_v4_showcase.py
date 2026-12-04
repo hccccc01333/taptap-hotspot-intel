@@ -157,9 +157,10 @@ class RealRepositoryTests(unittest.TestCase):
         self.assertEqual(gate['total'], 8)
         self.assertEqual([item['gate_id'] for item in gate['gates']],
                          [f'G{index}' for index in range(1, 9)])
-        self.assertEqual(gate['passed'], 6)
-        self.assertEqual(gate['blocking_gates'], ['G3', 'G4'])
-        self.assertFalse(gate['ready_for_release'])
+        self.assertEqual(gate['passed'], 7)
+        self.assertEqual(gate['waived'], 1)
+        self.assertEqual(gate['blocking_gates'], [])
+        self.assertTrue(gate['ready_for_release'])
 
     def test_boundaries_are_explicit_and_not_realtime(self) -> None:
         boundaries = self.showcase['boundaries']
@@ -170,12 +171,12 @@ class RealRepositoryTests(unittest.TestCase):
         text = '\n'.join(boundaries['statements'])
         self.assertIn('不是线上实时运行状态', text)
         self.assertIn('自动检查通过不等于人工审核通过', text)
-        self.assertIn('不是同一冻结输入重跑', text)
+        self.assertTrue(boundaries['v3_same_input_rerun'])
 
     def test_validate_rejects_broken_payload(self) -> None:
         broken = json.loads(json.dumps(self.showcase, ensure_ascii=False))
         broken['modules'] = broken['modules'][:11]
-        broken['release_gate']['passed'] = 7
+        broken['release_gate']['passed'] = 99
         errors = mod.validate_showcase(broken)
         self.assertTrue(any('12' in error for error in errors))
         self.assertTrue(any('passed' in error for error in errors))

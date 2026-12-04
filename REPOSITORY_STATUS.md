@@ -16,7 +16,7 @@ V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V
 
 ## V4：Release Candidate（2026-12-04）
 
-- **V4.0 最终交付 rc.4（2026-12-04；G4 按用户决定暂不签名，不发布 v4.0.0）**：新增端到端运行（`scripts/v4_e2e_run.py`）、事件引擎
+- **V4.0 正式结项 v4.0.0（2026-12-04，个人开源项目口径）**：新增端到端运行（`scripts/v4_e2e_run.py`）、事件引擎
   （`research/event_engine.py`，45 例）、动态上下文选择（`research/context_selector.py`，45 例）、
   V4.0 展示页（`?version=4`）与发布门禁（`release/gate.py`，7 例）；第二轮补齐获取降级
   （`acquisition/fallback.py`，61 例）、模型规划适配（`research/model_planner.py`，64 例）、
@@ -24,9 +24,10 @@ V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V
   （`ops_eval/referee.py`，44 例）与受控实验（`research/adaptive_experiment.py`，43 例）。
   第三轮完成 fallback/模型规划接线、真实 DeepSeek 裁判评测（12 次调用 / 10 条出分）、
   KB07–10 补 19 条（合计 51 条 / 12 包全覆盖）、官方参考库自采 10 来源 / 4 模式、
-  `scripts/v4_runtime.py`（42 例）与回滚演练 9/9。测试：knowledge 92 / scripts 331 /
-  research 561 / release 16 / acquisition 519 / agent_v3 477 / ops_eval 299；门禁 7/8，
-  仅剩 G4（≥10 条真人签名评审）；G3 已用官方公告冻结重跑取得 V3 event/creative/material，
+  `scripts/v4_runtime.py`（42 例）与回滚演练 9/9。测试：knowledge 92 / scripts 340 /
+  research 561 / release 24 / acquisition 519 / agent_v3 477 / ops_eval 299。
+  **发布口径**：personal **8/8**（G4 waived，保留未评估记录）；production 仍 7/8，
+  企业生产验收不在个人项目范围；G3 已用官方公告冻结重跑取得 V3 event/creative/material。
   见 [V4.0 发布说明](docs/V4.0-发布说明.md)。
 
 V4 按切片实现的证据底座与 Agent 能力，分布在：

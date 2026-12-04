@@ -183,6 +183,7 @@ type ReleaseGate = {
   blocking_gates?: string[];
   total?: number;
   passed?: number;
+  waived?: number;
   failed?: number;
   evidence_generated_at?: string | null;
   gates?: GateItem[];
@@ -469,7 +470,11 @@ export default function V4Showcase() {
               <Stat label="发布门禁"
                 value={gate ? `${showNumber(gate.passed)}/${showNumber(gate.total)}` : '—'}
                 detail={gate
-                  ? (gate.ready_for_release ? '全部通过（仍非发布许可）' : `阻断：${gateBlocking.join('、') || '—'}`)
+                  ? (gate.ready_for_release
+                      ? (gate.waived
+                          ? `可发布（personal）：${gate.waived} 项豁免（未评估）`
+                          : '全部通过（仍非发布许可）')
+                      : `阻断：${gateBlocking.join('、') || '—'}`)
                   : '门禁证据缺失'} />
             </section>
 
@@ -715,10 +720,14 @@ export default function V4Showcase() {
               {!gate ? <Missing name="发布门禁" /> : (
                 <>
                   <div className={`v4s-gate-banner ${gate.ready_for_release ? 'is-ready' : 'is-blocked'}`}>
-                    <b>{gate.ready_for_release ? '门禁全部通过（仅为发布候选）' : '当前结论：不可发布'}</b>
+                    <b>{gate.ready_for_release
+                      ? (gate.waived ? `可发布（personal）：${gate.waived} 项豁免` : '门禁全部通过（仅为发布候选）')
+                      : '当前结论：不可发布'}</b>
                     <span>
                       {gate.ready_for_release
-                        ? '门禁通过不等于质量结论、人工审批或业务有效。'
+                        ? (gate.waived
+                            ? 'G4 真人评审按 personal 口径豁免，保留未评估记录；企业生产发布仍需完成。'
+                            : '门禁通过不等于质量结论、人工审批或业务有效。')
                         : `阻断门禁：${gateBlocking.join('、') || '—'}。门禁未通过不表示项目失败。`}
                     </span>
                     <small>证据生成时间：{formatTime(gate.evidence_generated_at)}</small>
@@ -736,11 +745,11 @@ export default function V4Showcase() {
                       </thead>
                       <tbody>
                         {(gate.gates || []).map((item) => (
-                          <tr key={item.gate_id} className={item.status === 'pass' ? 'is-pass' : 'is-fail'}>
+                          <tr key={item.gate_id} className={['pass', 'waived'].includes(item.status) ? 'is-pass' : 'is-fail'}>
                             <th scope="row">{item.gate_id} {item.title}</th>
                             <td><code>{item.rule || '—'}</code></td>
-                            <td><span className={`v4s-badge ${item.status === 'pass' ? 'v4s-status-implemented' : 'v4s-status-gap'}`}>
-                              {item.status === 'pass' ? '通过' : '未通过'}
+                            <td><span className={`v4s-badge ${item.status === 'pass' ? 'v4s-status-implemented' : item.status === 'waived' ? 'v4s-status-partial' : 'v4s-status-gap'}`}>
+                              {item.status === 'pass' ? '通过' : item.status === 'waived' ? '豁免（未评估）' : '未通过'}
                             </span></td>
                             <td>{item.reason}</td>
                           </tr>

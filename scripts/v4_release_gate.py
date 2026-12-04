@@ -29,6 +29,7 @@ DEFAULT_EVIDENCE = 'release/evidence.json'
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='V4 发布门禁检查（只读）')
     parser.add_argument('--evidence', default=DEFAULT_EVIDENCE)
+    parser.add_argument('--profile', default='', choices=('', 'production', 'personal'))
     parser.add_argument('--out', default='docs_local/evaluations/v4.14-release-gate-'
                                         + datetime.now(TZ).strftime('%Y%m%d'))
     args = parser.parse_args(argv)
@@ -36,7 +37,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     path = ROOT / args.evidence if not Path(args.evidence).is_absolute() else Path(args.evidence)
     try:
         evidence = json.loads(path.read_text(encoding='utf-8'))
-        result = evaluate(evidence)
+        result = evaluate(evidence, profile=args.profile or None)
     except (OSError, ValueError, GateError) as exc:
         print(f'证据无效：{exc}', file=sys.stderr)
         return 2

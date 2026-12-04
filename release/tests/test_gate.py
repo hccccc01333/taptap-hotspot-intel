@@ -79,6 +79,36 @@ class GateTests(unittest.TestCase):
         payload = evidence()
         self.assertIs(validate_evidence(payload), payload)
 
+
+    def test_personal_profile_waives_g4(self) -> None:
+        payload = evidence()
+        payload['review'] = {'human_reviewed_deliveries': 0, 'reviewer': None}
+        result = evaluate(payload, profile='personal')
+        self.assertTrue(result['ready_for_release'])
+        self.assertEqual(result['blocking_gates'], [])
+        g4 = next(row for row in result['gates'] if row['gate_id'] == 'G4')
+        self.assertEqual(g4['status'], 'waived')
+        self.assertIn('未评估', g4['reason'])
+
+    def test_production_profile_still_requires_g4(self) -> None:
+        payload = evidence()
+        payload['review'] = {'human_reviewed_deliveries': 0, 'reviewer': None}
+        result = evaluate(payload, profile='production')
+        self.assertFalse(result['ready_for_release'])
+        self.assertIn('G4', result['blocking_gates'])
+
+    def test_evidence_profile_is_honoured(self) -> None:
+        payload = evidence()
+        payload['profile'] = 'personal'
+        payload['review'] = {'human_reviewed_deliveries': 0, 'reviewer': None}
+        result = evaluate(payload)
+        self.assertEqual(result['profile'], 'personal')
+        self.assertTrue(result['ready_for_release'])
+
+    def test_unknown_profile_rejected(self) -> None:
+        with self.assertRaises(GateError):
+            evaluate(evidence(), profile='enterprise')
+
     def test_report_marks_not_ready(self) -> None:
         result = evaluate(evidence(**{'shadow': {
             'pairs_total': 25, 'matched_total': 25,

@@ -775,6 +775,7 @@ def _build_release_gate(root: Path, release_evidence: dict[str, Any] | None,
         return None
     gates = result.get('gates') or []
     passed = sum(1 for gate in gates if gate.get('status') == 'pass')
+    waived = sum(1 for gate in gates if gate.get('status') == 'waived')
     return {
         'source': 'release.gate.evaluate',
         'evidence_path': 'release/evidence.json',
@@ -784,7 +785,8 @@ def _build_release_gate(root: Path, release_evidence: dict[str, Any] | None,
         'blocking_gates': result.get('blocking_gates') or [],
         'total': len(gates),
         'passed': passed,
-        'failed': len(gates) - passed,
+        'waived': waived,
+        'failed': len(gates) - passed - waived,
         'gates': gates,
         'note': result.get('note'),
     }
@@ -870,6 +872,7 @@ def _summary(modules: list[dict[str, Any]], knowledge: dict[str, Any],
         'release_gate': {
             'total': release_gate['total'] if release_gate else None,
             'passed': release_gate['passed'] if release_gate else None,
+            'waived': release_gate.get('waived') if release_gate else None,
             'failed': release_gate['failed'] if release_gate else None,
             'blocking_gates': release_gate['blocking_gates'] if release_gate else None,
             'ready_for_release': release_gate['ready_for_release'] if release_gate else None,
@@ -1002,7 +1005,7 @@ def validate_showcase(data: dict[str, Any]) -> list[str]:
                 if gate.get('passed') != passed:
                     errors.append('release_gate.passed 与门禁明细不一致')
                 blocking = [item['gate_id'] for item in gates
-                            if item.get('required') and item.get('status') != 'pass']
+                            if item.get('required') and item.get('status') not in ('pass', 'waived')]
                 if gate.get('blocking_gates') != blocking:
                     errors.append('release_gate.blocking_gates 与门禁明细不一致')
                 if gate.get('ready_for_release') != (not blocking):

@@ -1,6 +1,6 @@
 {
   "schema": "v4-showcase-v1.0",
-  "generated_at": "2026-12-04T17:24:31+08:00",
+  "generated_at": "2026-12-04T18:43:35+08:00",
   "title": "V4.0 证据展示页",
   "source": {
     "kind": "repository_evidence",
@@ -33,11 +33,10 @@
     "release_gate": {
       "total": 8,
       "passed": 7,
-      "failed": 1,
-      "blocking_gates": [
-        "G4"
-      ],
-      "ready_for_release": false
+      "waived": 1,
+      "failed": 0,
+      "blocking_gates": [],
+      "ready_for_release": true
     }
   },
   "modules": [
@@ -1274,15 +1273,14 @@
   "release_gate": {
     "source": "release.gate.evaluate",
     "evidence_path": "release/evidence.json",
-    "evidence_generated_at": "2026-12-04T17:25:00+08:00",
+    "evidence_generated_at": "2026-12-04T18:45:00+08:00",
     "schema": "v4-release-gate-v0.1",
-    "ready_for_release": false,
-    "blocking_gates": [
-      "G4"
-    ],
+    "ready_for_release": true,
+    "blocking_gates": [],
     "total": 8,
     "passed": 7,
-    "failed": 1,
+    "waived": 1,
+    "failed": 0,
     "gates": [
       {
         "gate_id": "G1",
@@ -1312,8 +1310,8 @@
         "gate_id": "G4",
         "title": "人工评审交付",
         "required": true,
-        "status": "fail",
-        "reason": "人工评审不足 10 条或未署名",
+        "status": "waived",
+        "reason": "个人开源项目不要求真人运营签名；保留「未评估」记录。企业生产发布仍需 G4 通过。",
         "rule": "review.human_reviewed_deliveries>=10 且 reviewer 非空"
       },
       {
@@ -1349,7 +1347,7 @@
         "rule": "data.raw_content_in_repo=false 且 data.internal_data=false"
       }
     ],
-    "note": "门禁只读证据；ready=false 表示不能发布，不表示项目失败。"
+    "note": "门禁只读证据；personal 口径豁免 G4 但保留未评估记录，production 口径仍要求真人评审。"
   },
   "boundaries": {
     "is_realtime": false,

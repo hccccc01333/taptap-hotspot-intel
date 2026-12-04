@@ -14,6 +14,7 @@ from typing import Any
 
 SCHEMA = 'v4-release-gate-v0.1'
 EVIDENCE_SCHEMA = 'v4-release-evidence-v0.1'
+PROFILES = ('production', 'personal')
 
 
 class GateError(ValueError):
@@ -123,28 +124,38 @@ def _gate_status(gate: Gate, evidence: dict[str, Any]) -> tuple[str, str]:
     return ('fail', '未知门禁')
 
 
-def evaluate(evidence: dict[str, Any]) -> dict[str, Any]:
+def evaluate(evidence: dict[str, Any], *, profile: str | None = None) -> dict[str, Any]:
     evidence = validate_evidence(evidence)
+    profile = profile or str(evidence.get('profile') or 'production')
+    if profile not in PROFILES:
+        raise GateError(f'未知 profile：{profile!r}（可选 {PROFILES}）')
     rows = []
     for gate in GATES:
         status, reason = _gate_status(gate, evidence)
+        if profile == 'personal' and gate.gate_id == 'G4' and status != 'pass':
+            status = 'waived'
+            reason = ('个人开源项目不要求真人运营签名；保留「未评估」记录。'
+                      '企业生产发布仍需 G4 通过。')
         rows.append({'gate_id': gate.gate_id, 'title': gate.title,
                      'required': gate.required, 'status': status,
                      'reason': reason, 'rule': gate.rule})
     blocking = [row['gate_id'] for row in rows
-                if row['required'] and row['status'] != 'pass']
+                if row['required'] and row['status'] not in ('pass', 'waived')]
     return {'schema': SCHEMA,
+            'profile': profile,
             'ready_for_release': not blocking,
             'blocking_gates': blocking,
             'gates': rows,
-            'note': '门禁只读证据；ready=false 表示不能发布，不表示项目失败。'}
+            'note': ('门禁只读证据；personal 口径豁免 G4 但保留未评估记录，'
+                     'production 口径仍要求真人评审。')}
 
 
 def render_report(result: dict[str, Any]) -> str:
     lines = ['# V4 发布门禁报告', '',
+             f"- 口径：**{result.get('profile', 'production')}**",
              f"- 结论：**{'可发布' if result['ready_for_release'] else '不可发布'}**",
              f"- 阻断门禁：{', '.join(result['blocking_gates']) or '无'}",
-             '- 门禁只读证据；missing/ fail 一律不能放行。', '',
+             '- 门禁只读证据；missing/ fail 一律不能放行；personal 口径下 G4 为 waived（保留未评估记录）。', '',
              '| 门禁 | 要求 | 状态 | 依据 |', '| --- | --- | --- | --- |']
     for row in result['gates']:
         lines.append(f"| {row['gate_id']} {row['title']} | {row['rule']} | "

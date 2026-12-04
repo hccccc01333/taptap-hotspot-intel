@@ -4,6 +4,21 @@
 
 每条只保留使用者可感知的变化。逐批次的实验档案、manifest 哈希与逐项判词属于内部实验台账，不随仓库发布；本文只收录蒸馏后的结论。
 
+## [4.0.0] - 2026-12-04
+
+V4.0 正式结项（独立开发者个人开源项目口径）。核心架构冻结，进入正常软件生命周期。
+
+### Added / Finalized
+
+- 完整 V4.0 架构：Acquisition Harness、Research Agent、Event & Temporal Engine、Context Engineering、Business Knowledge、Business Delivery、Autonomous OpsEval、Adaptive Learning、Runtime Harness 与 V4 展示页。
+- 端到端真实运行、51 条知识 / 12 个知识包、25 对 V3/V4 对照、真实 DeepSeek 裁判 12 次调用、V3 官方公告冻结重跑、V4 调度与回滚演练。
+- 发布门禁支持 `personal` / `production` 两种口径：personal 8/8（G4 真人评审 waived，保留未评估记录）；production 仍 7/8，企业生产发布需完成 G4。
+
+### Scope
+
+- 企业运营人员验收、真实商业增长效果不纳入个人项目验收；生产默认仍为 V3，V4 不自动切换。
+- 后续质量、知识与模型适配属于 V4.0.x / V4.1 迭代，不再新增 V4 架构版本。
+
 ## [4.0.0-rc.4] - 2026-12-04
 
 ### Added
