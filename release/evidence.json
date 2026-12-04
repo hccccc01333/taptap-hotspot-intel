@@ -3,11 +3,11 @@
   "generated_at": "2026-12-04T13:35:00+08:00",
   "tests": {
     "green": true,
-    "ci_ref": "fe28637",
+    "ci_ref": "v4.0-rc-20261204",
     "suites": {
       "knowledge": 71,
-      "scripts": 238,
-      "research": 350
+      "scripts": 269,
+      "research": 440
     }
   },
   "shadow": {

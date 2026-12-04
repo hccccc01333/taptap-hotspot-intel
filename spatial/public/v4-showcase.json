@@ -1,0 +1,1392 @@
+{
+  "schema": "v4-showcase-v1.0",
+  "generated_at": "2026-12-04T14:20:46+08:00",
+  "title": "V4.0 证据展示页",
+  "source": {
+    "kind": "repository_evidence",
+    "root": ".",
+    "note": "聚合仓库内文档、种子库、静态导出与本地评测证据；不是线上实时数据。"
+  },
+  "summary": {
+    "modules": {
+      "total": 12,
+      "implemented": 2,
+      "partial": 9,
+      "gap": 1
+    },
+    "knowledge": {
+      "units": 32,
+      "cases": 4,
+      "needs": 10,
+      "packages_covered": 8,
+      "packages_total": 12
+    },
+    "deliveries": {
+      "public_total": 9,
+      "research_total": 15
+    },
+    "evaluations": {
+      "abcd_rows": 80,
+      "shadow_pairs": 25,
+      "adaptive_proposals": 3
+    },
+    "release_gate": {
+      "total": 8,
+      "passed": 6,
+      "failed": 2,
+      "blocking_gates": [
+        "G3",
+        "G4"
+      ],
+      "ready_for_release": false
+    }
+  },
+  "modules": [
+    {
+      "id": "architecture-contract",
+      "name": "架构与契约",
+      "layer": "契约层",
+      "responsibility": "冻结 V4 分层、验收口径与 V3 兼容边界，采用绞杀者迁移而不是重写生产链路。",
+      "status": "implemented",
+      "status_label": "已实现",
+      "progress": 95,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "docs/V4_ARCHITECTURE.md",
+          "label": "冻结架构",
+          "exists": true
+        },
+        {
+          "path": "docs/V4-交付层与共享前端契约.md",
+          "label": "交付契约",
+          "exists": true
+        },
+        {
+          "path": "docs/V4-里程碑复核.md",
+          "label": "进度复核",
+          "exists": true
+        }
+      ],
+      "evidence_present": 3,
+      "evidence_total": 3,
+      "limits": "契约冻结不等于实现完成；各阶段仍以业务交付与冻结样本对照为退出条件。"
+    },
+    {
+      "id": "acquisition-harness",
+      "name": "Acquisition Harness",
+      "layer": "执行层",
+      "responsibility": "统一动作空间、工具路由、收据、预算、会话恢复与页面版本守卫。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 65,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "acquisition/model.py",
+          "label": "契约与动作空间",
+          "exists": true
+        },
+        {
+          "path": "acquisition/harness.py",
+          "label": "执行循环",
+          "exists": true
+        },
+        {
+          "path": "acquisition/live_driver.py",
+          "label": "真实浏览器驱动",
+          "exists": true
+        },
+        {
+          "path": "docs/V4-里程碑复核.md",
+          "label": "进度复核",
+          "exists": true
+        }
+      ],
+      "evidence_present": 4,
+      "evidence_total": 4,
+      "limits": "真实站点受本机 fake-IP 限制；Provider 真实调用未接通；VLM / Tabbit / 交互重放未实现。"
+    },
+    {
+      "id": "research-loop",
+      "name": "研究循环",
+      "layer": "研究层",
+      "responsibility": "问题规划、缺口驱动多来源取证、确定性引文核验、事件包组装。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 58,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "research/loop.py",
+          "label": "研究循环",
+          "exists": true
+        },
+        {
+          "path": "research/planner.py",
+          "label": "问题规划",
+          "exists": true
+        },
+        {
+          "path": "research/verifier.py",
+          "label": "确定性核验",
+          "exists": true
+        },
+        {
+          "path": "docs/V4-研究循环.md",
+          "label": "循环记录",
+          "exists": true
+        }
+      ],
+      "evidence_present": 4,
+      "evidence_total": 4,
+      "limits": "默认模板规划；模型规划仍是候选；真实正文全量覆盖仍有限。"
+    },
+    {
+      "id": "event-engine",
+      "name": "事件与时效引擎",
+      "layer": "证据层",
+      "responsibility": "事件身份、时间线、事实版本、过期检测与跨来源冲突候选。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 50,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "context/engine.py",
+          "label": "事件版本",
+          "exists": true
+        },
+        {
+          "path": "context/event_match.py",
+          "label": "同事件候选",
+          "exists": true
+        },
+        {
+          "path": "context/timeliness.py",
+          "label": "时效补查",
+          "exists": true
+        },
+        {
+          "path": "docs/V4.08-多来源事件研究.md",
+          "label": "多来源研究",
+          "exists": true
+        }
+      ],
+      "evidence_present": 4,
+      "evidence_total": 4,
+      "limits": "同一事件不同 URL 的合并尚未完成；真实多来源样本有限。"
+    },
+    {
+      "id": "context-engineering",
+      "name": "Context Engineering",
+      "layer": "上下文层",
+      "responsibility": "按问题检索、字符预算、保底覆盖与 Context Card 压缩。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 40,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "research/context_engineering.py",
+          "label": "上下文选择",
+          "exists": true
+        },
+        {
+          "path": "research/context_recall.py",
+          "label": "事实保留评测",
+          "exists": true
+        },
+        {
+          "path": "docs/V4.09-Context事实保留率.md",
+          "label": "实测记录",
+          "exists": true
+        }
+      ],
+      "evidence_present": 3,
+      "evidence_total": 3,
+      "limits": "紧预算下事实保留有提升，但无语义重排/压缩；未与「不选择」做质量对照。"
+    },
+    {
+      "id": "business-knowledge",
+      "name": "TapTap 业务知识引擎",
+      "layer": "知识层",
+      "responsibility": "官方文档、运营案例与玩家需求观察的结构化知识单元，按阶段检索并注入。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 18,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "business_knowledge/seeds/taptap-v4.05.1.jsonl",
+          "label": "结构化知识单元",
+          "exists": true
+        },
+        {
+          "path": "business_knowledge/store.py",
+          "label": "知识库校验",
+          "exists": true
+        },
+        {
+          "path": "docs/V4.05-业务知识引擎.md",
+          "label": "知识引擎记录",
+          "exists": true
+        }
+      ],
+      "evidence_present": 3,
+      "evidence_total": 3,
+      "limits": "32 条单元只覆盖 8/12 个知识包，KB07/08/09/10 仍为 0；不能宣称知识库已建成。"
+    },
+    {
+      "id": "official-reference-library",
+      "name": "官方内容参考库",
+      "layer": "知识层",
+      "responsibility": "官方文章、活动案例与表达规范的双路径登记（自采集公开页 / 授权签名）。",
+      "status": "gap",
+      "status_label": "缺口",
+      "progress": null,
+      "progress_source": null,
+      "evidence": [
+        {
+          "path": "context/official_reference_library.py",
+          "label": "双路径契约",
+          "exists": true
+        },
+        {
+          "path": "docs/V4_OFFICIAL_REFERENCE_LIBRARY.md",
+          "label": "边界与现状",
+          "exists": true
+        }
+      ],
+      "evidence_present": 2,
+      "evidence_total": 2,
+      "limits": "真实库仍为 0 来源 / 0 模式；公开页不是版权授权，需真实来源与人工身份确认。"
+    },
+    {
+      "id": "delivery",
+      "name": "交付层",
+      "layer": "交付层",
+      "responsibility": "三类型交付包、自动检查、审核状态与公开静态导出。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 65,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "context/delivery.py",
+          "label": "交付契约",
+          "exists": true
+        },
+        {
+          "path": "context/delivery_review.py",
+          "label": "人工审核状态",
+          "exists": true
+        },
+        {
+          "path": "scripts/v4_delivery_pack.py",
+          "label": "交付组装",
+          "exists": true
+        },
+        {
+          "path": "spatial/public/v4-deliveries/index.json",
+          "label": "公开静态索引",
+          "exists": true
+        }
+      ],
+      "evidence_present": 4,
+      "evidence_total": 4,
+      "limits": "所有交付仍为 draft/needs_review；自动检查通过不等于事实核验或发布许可。"
+    },
+    {
+      "id": "shared-frontend",
+      "name": "共享前端",
+      "layer": "前端层",
+      "responsibility": "V1 / V2 / V3 与 V4 交付页共用同一静态前端，读取只读导出数据。",
+      "status": "implemented",
+      "status_label": "已实现",
+      "progress": null,
+      "progress_source": null,
+      "evidence": [
+        {
+          "path": "spatial/src/main.tsx",
+          "label": "版本路由",
+          "exists": true
+        },
+        {
+          "path": "spatial/src/V3Workspace.tsx",
+          "label": "V3 工作台",
+          "exists": true
+        },
+        {
+          "path": "spatial/src/V4Deliveries.tsx",
+          "label": "V4 交付页",
+          "exists": true
+        }
+      ],
+      "evidence_present": 3,
+      "evidence_total": 3,
+      "limits": "静态页只展示已导出内容；人工审核需连接登录后端。"
+    },
+    {
+      "id": "evaluation",
+      "name": "Evaluation Harness",
+      "layer": "评测层",
+      "responsibility": "冻结样本、确定性代理评分、分层评测与失败归因。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 65,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "ops_eval/config.yaml",
+          "label": "评测配置",
+          "exists": true
+        },
+        {
+          "path": "scripts/v4_system_evaluation.py",
+          "label": "系统评测入口",
+          "exists": true
+        },
+        {
+          "path": "docs/V4.10-OpsEval四组实验.md",
+          "label": "四组实验",
+          "exists": true
+        }
+      ],
+      "evidence_present": 3,
+      "evidence_total": 3,
+      "limits": "ABCD 为单次运行、人工构造线索为主；确定性评分只覆盖结构与关键词。"
+    },
+    {
+      "id": "adaptive-learning",
+      "name": "策略学习",
+      "layer": "学习层",
+      "responsibility": "把可机械判定的评测失败归类为待审批的策略提案，不自动改配置。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 40,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "research/adaptive_learning.py",
+          "label": "失败归类与提案",
+          "exists": true
+        },
+        {
+          "path": "docs/V4.12-AdaptiveLearning提案.md",
+          "label": "提案说明",
+          "exists": true
+        },
+        {
+          "path": "docs_local/evaluations/v4.12-adaptive-20261204/proposals.json",
+          "label": "本地提案记录",
+          "exists": true
+        }
+      ],
+      "evidence_present": 3,
+      "evidence_total": 3,
+      "limits": "只生成 proposal；未做冻结对照，未修改任何 prompt、知识库或生产配置。"
+    },
+    {
+      "id": "production-migration",
+      "name": "生产迁移",
+      "layer": "迁移层",
+      "responsibility": "V3 继续生产、V4 只做影子输出；迁移以证据增益和人工核查为前提。",
+      "status": "partial",
+      "status_label": "部分",
+      "progress": 20,
+      "progress_source": "docs/V4-里程碑复核.md#综合完成度估计",
+      "evidence": [
+        {
+          "path": "release/evidence.json",
+          "label": "发布证据",
+          "exists": true
+        },
+        {
+          "path": "docs/V4.14-发布门禁.md",
+          "label": "门禁与回滚",
+          "exists": true
+        },
+        {
+          "path": "docs/V4.13-V3V4影子对照.md",
+          "label": "影子对照",
+          "exists": true
+        }
+      ],
+      "evidence_present": 3,
+      "evidence_total": 3,
+      "limits": "生产默认仍为 V3；V4 未替换任何生产职责，生产晋升计数为 0。"
+    }
+  ],
+  "knowledge": {
+    "available": true,
+    "files": [
+      {
+        "path": "business_knowledge/seeds/taptap-v4.05.1.jsonl",
+        "exists": true,
+        "records": 32,
+        "parse_errors": 0,
+        "schemas": [
+          "taptap-business-knowledge-v0.1"
+        ],
+        "key": "units",
+        "label": "结构化知识单元"
+      },
+      {
+        "path": "business_knowledge/seeds/taptap-cases-v4.05.3.jsonl",
+        "exists": true,
+        "records": 4,
+        "parse_errors": 0,
+        "schemas": [
+          "taptap-case-study-v0.1"
+        ],
+        "key": "cases",
+        "label": "公开运营案例"
+      },
+      {
+        "path": "business_knowledge/seeds/taptap-needs-v4.05.4.jsonl",
+        "exists": true,
+        "records": 10,
+        "parse_errors": 0,
+        "schemas": [
+          "taptap-player-need-observation-v0.1"
+        ],
+        "key": "needs",
+        "label": "玩家需求观察"
+      }
+    ],
+    "units": {
+      "total": 32,
+      "by_kb": {
+        "KB01": 4,
+        "KB02": 8,
+        "KB03": 2,
+        "KB04": 1,
+        "KB05": 8,
+        "KB06": 3,
+        "KB11": 2,
+        "KB12": 4
+      },
+      "by_stage": {
+        "first_launch": 11,
+        "long_term": 15,
+        "reservation": 5,
+        "testing": 7,
+        "unknown": 6
+      },
+      "by_domain": {
+        "业务指标": 2,
+        "内容生态": 3,
+        "发行与生命周期": 8,
+        "合规与审核": 3,
+        "平台商业模式": 2,
+        "平台定位": 1,
+        "平台能力": 1,
+        "权限与合规": 1,
+        "游戏分发": 8,
+        "用户增长": 2,
+        "社区运营": 1
+      },
+      "source_types": {
+        "official_document": 27,
+        "official_skill": 5
+      },
+      "with_source_url": 27,
+      "review_date_min": "2026-12-03",
+      "review_date_max": "2026-12-04"
+    },
+    "packages": [
+      {
+        "kb": "KB01",
+        "name": "平台商业模式",
+        "suggested_words": 20000,
+        "count": 4,
+        "status": "partial",
+        "status_label": "部分"
+      },
+      {
+        "kb": "KB02",
+        "name": "分发与推荐",
+        "suggested_words": 30000,
+        "count": 8,
+        "status": "partial",
+        "status_label": "部分"
+      },
+      {
+        "kb": "KB03",
+        "name": "用户生命周期",
+        "suggested_words": 40000,
+        "count": 2,
+        "status": "partial",
+        "status_label": "部分"
+      },
+      {
+        "kb": "KB04",
+        "name": "社区运营",
+        "suggested_words": 50000,
+        "count": 1,
+        "status": "partial",
+        "status_label": "部分"
+      },
+      {
+        "kb": "KB05",
+        "name": "发行与生命周期",
+        "suggested_words": 40000,
+        "count": 8,
+        "status": "partial",
+        "status_label": "部分"
+      },
+      {
+        "kb": "KB06",
+        "name": "内容生态",
+        "suggested_words": 40000,
+        "count": 3,
+        "status": "partial",
+        "status_label": "部分"
+      },
+      {
+        "kb": "KB07",
+        "name": "热点传播",
+        "suggested_words": 50000,
+        "count": 0,
+        "status": "gap",
+        "status_label": "缺口"
+      },
+      {
+        "kb": "KB08",
+        "name": "增长创意与案例",
+        "suggested_words": 80000,
+        "count": 0,
+        "status": "gap",
+        "status_label": "缺口"
+      },
+      {
+        "kb": "KB09",
+        "name": "玩家需求与画像",
+        "suggested_words": 50000,
+        "count": 0,
+        "status": "gap",
+        "status_label": "缺口"
+      },
+      {
+        "kb": "KB10",
+        "name": "品类与行业",
+        "suggested_words": 60000,
+        "count": 0,
+        "status": "gap",
+        "status_label": "缺口"
+      },
+      {
+        "kb": "KB11",
+        "name": "指标与评估",
+        "suggested_words": 30000,
+        "count": 2,
+        "status": "partial",
+        "status_label": "部分"
+      },
+      {
+        "kb": "KB12",
+        "name": "内容安全与风险",
+        "suggested_words": 20000,
+        "count": 4,
+        "status": "partial",
+        "status_label": "部分"
+      }
+    ],
+    "packages_covered": 8,
+    "packages_total": 12,
+    "cases": {
+      "total": 4,
+      "activity_types": {
+        "创作者激励": 1,
+        "官方发布会": 1,
+        "玩聚节": 1,
+        "试玩节": 1
+      },
+      "effect_data": {
+        "none_public": 4
+      },
+      "with_public_signals": 4
+    },
+    "needs": {
+      "total": 10,
+      "categories": {
+        "下载安全": 1,
+        "交流归属": 1,
+        "创作认可": 1,
+        "判断与避坑": 1,
+        "发现游戏": 2,
+        "官方互动": 1,
+        "攻略答疑": 1,
+        "版本更新": 1,
+        "跨平台内容": 1
+      },
+      "channels": {
+        "TapTap": 8,
+        "媒体": 1,
+        "官方站点": 1
+      },
+      "prevalence_claims": 0
+    },
+    "notes": [
+      "知识统计来自 business_knowledge/seeds/*.jsonl 的实际行数，不按建议规模估算补齐。",
+      "12 个知识包的建议规模来自 docs/V4.05-业务知识引擎.md 第 5 节；当前覆盖远低于建议规模。",
+      "玩家需求观察是非代表性样本，不能推断总体比例。"
+    ]
+  },
+  "deliveries": {
+    "public_index": {
+      "path": "spatial/public/v4-deliveries/index.json",
+      "available": true,
+      "schema": "v4-delivery-index-v0.1",
+      "generated_at": "2026-11-25T18:52:41+0800",
+      "total": 9,
+      "needs_review": 9,
+      "checks_passed": 9,
+      "items": [
+        {
+          "event_id": "xingbugudi_xinhua_farm",
+          "title": "星布谷地×新华网｜云果和她的二十四个朋友",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-22T10:00:00+08:00"
+        },
+        {
+          "event_id": "yanyun_tga_nomination",
+          "title": "全服就送五抽？燕云TGA提名",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-21T22:45:16+08:00"
+        },
+        {
+          "event_id": "arknights_newbie_contrast",
+          "title": "以前的萌新入坑用的是玫兰莎，现在的萌新入坑用的是塔露拉",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-06T13:48:12+08:00"
+        },
+        {
+          "event_id": "tga2026_nominations",
+          "title": "TGA2026提名公布，谁才是你心目中的最佳游戏？",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-19T17:35:02+08:00"
+        },
+        {
+          "event_id": "endfield_rhodes_island_rumor",
+          "title": "【终末地罗德岛篇】卫星干员一览",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-21T21:14:08+08:00"
+        },
+        {
+          "event_id": "feiyue_ban_selfreport",
+          "title": "不要看，我怕你会像我这样子封号",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-18T18:48:12+08:00"
+        },
+        {
+          "event_id": "girls_frontline2_headquarters_rumor",
+          "title": "租下一整栋楼当总部？少前2这波实力惊呆网友了",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-24T13:31:18+08:00"
+        },
+        {
+          "event_id": "yanyun_recent_revenue",
+          "title": "燕云近期流水，新外观没氪爆",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-22T22:55:32+08:00"
+        },
+        {
+          "event_id": "blue_archive_new_student_event",
+          "title": "还有重女？蔚蓝档案新学生爆料",
+          "kind": null,
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-23T22:49:23+08:00"
+        }
+      ],
+      "note": "公开静态交付索引；草稿，未发布。"
+    },
+    "research": {
+      "path": "data/v4/research-deliveries/20261202-rev4/index.json",
+      "pipeline_path": "data/v4/research-pipeline/20261202-rev4/pipeline-report.json",
+      "available": true,
+      "schema": "v4-delivery-index-v0.1",
+      "generated_at": "2026-12-02T21:44:21+0800",
+      "total": 15,
+      "needs_review": 13,
+      "checks_passed": 13,
+      "items": [
+        {
+          "event_id": "cod_mw4_steam_reviews",
+          "title": "《使命召唤：现代战争4》Steam好评率91%创十余年新高",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-10-19 05:08:49"
+        },
+        {
+          "event_id": "miku_connect_ps_steam",
+          "title": "《初音未来 连线消除》10月29日登陆PS4、5与Steam，收录本篇及DLC",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-10-22 11:21:21"
+        },
+        {
+          "event_id": "the_finals_season12",
+          "title": "《THE FINALS》第12赛季加入实时点名解说与12人单排锦标赛",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-10-20 11:12:56"
+        },
+        {
+          "event_id": "the_finals_season12_ctx",
+          "title": "《THE FINALS》第12赛季加入实时点名解说与12人单排锦标赛",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-10-20 11:12:56"
+        },
+        {
+          "event_id": "the_finals_s12_secondary",
+          "title": "《THE FINALS》第12赛季动态解说与12人锦标赛详情（合成第二来源）",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-10-20 11:12:56"
+        },
+        {
+          "event_id": "the_finals_anticheat",
+          "title": "《The Finals》更新采用内核级反作弊 并称不会放弃其他操作系统玩家",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2025-07-01 12:00:00"
+        },
+        {
+          "event_id": "the_finals_s12",
+          "title": "《THE FINALS》第12赛季加入实时点名解说与12人单排锦标赛",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-10-20 11:12:56"
+        },
+        {
+          "event_id": "blue_archive_new_student_event",
+          "title": "还有重女？蔚蓝档案新学生爆料",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-23T22:49:23+08:00"
+        },
+        {
+          "event_id": "yanyun_recent_revenue",
+          "title": "燕云近期流水，新外观没氪爆",
+          "kind": "three_type",
+          "status": "draft",
+          "checks_passed": false,
+          "review_status": "draft",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-22T22:55:32+08:00"
+        },
+        {
+          "event_id": "girls_frontline2_headquarters_rumor",
+          "title": "租下一整栋楼当总部？少前2这波实力惊呆网友了",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-24T13:31:18+08:00"
+        },
+        {
+          "event_id": "goose_duck_gourd_collab",
+          "title": "葫闹来了？鹅鸭杀联动爆料，居然是葫芦娃",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-10-25T21:09:12+00:00"
+        },
+        {
+          "event_id": "xingbugudi_xinhua_farm",
+          "title": "星布谷地×新华网｜云果和她的二十四个朋友",
+          "kind": "three_type",
+          "status": "draft",
+          "checks_passed": false,
+          "review_status": "draft",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-22T10:00:00+08:00"
+        },
+        {
+          "event_id": "yanyun_tga_nomination",
+          "title": "全服就送五抽？燕云TGA提名",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-21T22:45:16+08:00"
+        },
+        {
+          "event_id": "endfield_rhodes_island_rumor",
+          "title": "【终末地罗德岛篇】卫星干员一览",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-21T21:14:08+08:00"
+        },
+        {
+          "event_id": "tga2026_nominations",
+          "title": "TGA2026提名公布，谁才是你心目中的最佳游戏？",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": "2026-11-19T17:35:02+08:00"
+        }
+      ],
+      "summary": {
+        "discovered": 88,
+        "unique_events": 15,
+        "processed": 15,
+        "skipped_done": 0,
+        "skipped_short": 4,
+        "failed": 0,
+        "packs_written": 15,
+        "facts_verified": 94,
+        "facts_delivered": 60,
+        "unknowns_total": 29,
+        "not_applicable_total": 5,
+        "units_total": 30,
+        "cumulative": {
+          "events": 15,
+          "facts_verified": 94,
+          "facts_delivered": 60,
+          "unknowns_total": 29,
+          "not_applicable_total": 5
+        }
+      },
+      "note": "共享前端契约：/api/v4/deliveries 读取本 index；自动检查不等于人工审核。"
+    }
+  },
+  "evaluations": {
+    "abcd": {
+      "path": "docs_local/evaluations/v4.10-abcd20-20261204/summary.json",
+      "available": true,
+      "schema": "v4.10-knowledge-abcd-v0.1",
+      "at": "2026-12-04T12:12:42+08:00",
+      "model": "deepseek-flash",
+      "clues": {
+        "source": "scripts/knowledge_ab_eval.SAMPLES",
+        "available": 20,
+        "used": 20,
+        "synthetic_used": 16
+      },
+      "rows": 80,
+      "repeats": 1,
+      "arms": [
+        {
+          "id": "A",
+          "label": "A 无知识",
+          "n": 20,
+          "valid_json_rate": 0.95,
+          "stage_match_rate": 0.947,
+          "constraints_rate": 0.95,
+          "avg_mechanism_terms": 4.7,
+          "knowledge_refs_total": 0,
+          "avg_chars": 950.5
+        },
+        {
+          "id": "B",
+          "label": "B 普通文档 RAG 近似",
+          "n": 20,
+          "valid_json_rate": 1.0,
+          "stage_match_rate": 0.9,
+          "constraints_rate": 1.0,
+          "avg_mechanism_terms": 8.65,
+          "knowledge_refs_total": 0,
+          "avg_chars": 1074.6
+        },
+        {
+          "id": "C",
+          "label": "C 结构化知识+真实案例",
+          "n": 20,
+          "valid_json_rate": 1.0,
+          "stage_match_rate": 0.9,
+          "constraints_rate": 1.0,
+          "avg_mechanism_terms": 8.15,
+          "knowledge_refs_total": 82,
+          "avg_chars": 1095.7
+        },
+        {
+          "id": "D",
+          "label": "D 完整引擎+动态上下文",
+          "n": 20,
+          "valid_json_rate": 1.0,
+          "stage_match_rate": 0.95,
+          "constraints_rate": 1.0,
+          "avg_mechanism_terms": 8.2,
+          "knowledge_refs_total": 76,
+          "avg_chars": 1115.3
+        }
+      ],
+      "cost": {
+        "total_yuan": 1.2921,
+        "assumption": "按 DeepSeek Flash 高峰未缓存输入 2 元/百万 tokens、输出 8 元/百万 tokens 估算；闲时与缓存命中更便宜，实际账单以供应商为准"
+      },
+      "usage": {
+        "total_tokens": 211108
+      },
+      "note": "单次运行、人工构造线索为主、非统计显著的对照；确定性评分只覆盖结构与关键词，语义质量需人工评审；C/D 的差异只是上下文构造，提示词/模型/评分完全一致"
+    },
+    "shadow": {
+      "available": true,
+      "details_available": true,
+      "pairs_total": 25,
+      "matched_total": 25,
+      "production_history_pairs": 6,
+      "benchmark_pairs": 19,
+      "v3_same_input_rerun": false,
+      "groups": [
+        {
+          "id": "production_history",
+          "path": "docs_local/evaluations/v4.13-shadow6-20261204/summary.json",
+          "available": true,
+          "total": 6,
+          "matched": 6,
+          "comparable_fact_rows": 6,
+          "avg_facts_v3": 2.83,
+          "avg_facts_v4": 1.17,
+          "v4_zero_fact_rows": 2,
+          "v4_more_facts_rows": 0,
+          "avg_latency_v3_s": 166.17,
+          "note": "只做字段级描述统计；不是质量结论，也不是规模化影子运行。"
+        },
+        {
+          "id": "benchmark",
+          "path": "docs_local/evaluations/v4.13-bench-20261204/summary.json",
+          "available": true,
+          "total": 19,
+          "matched": 19,
+          "comparable_fact_rows": 19,
+          "avg_facts_v3": 5.26,
+          "avg_facts_v4": 6.53,
+          "v4_zero_fact_rows": 0,
+          "v4_more_facts_rows": 12,
+          "avg_latency_v3_s": 68.71,
+          "note": "只做字段级描述统计；不是质量结论，也不是规模化影子运行。"
+        }
+      ],
+      "note": "只做字段级描述统计；不是质量结论，也不是规模化影子运行。V3 无同输入重跑入口，现有对照不能当作影子运行。"
+    },
+    "adaptive": {
+      "path": "docs_local/evaluations/v4.12-adaptive-20261204/proposals.json",
+      "available": true,
+      "schema": "research-adaptive-proposal-v0.1",
+      "generated_at": "2026-12-04T12:42:40+08:00",
+      "proposals": [
+        {
+          "proposal_id": "TAP-ADAPT-001",
+          "kind": "stage_context",
+          "target": "stage:long_term",
+          "rationale": "4 条样本的阶段判断与参考阶段 long_term 不一致；建议在该阶段的上下文里优先注入对应单元，观察阶段匹配是否变化。",
+          "expected_metric": "stage_match_rate",
+          "status": "proposed",
+          "guardrails": [
+            "requires_human_approval",
+            "requires_frozen_comparison",
+            "never_auto_apply"
+          ],
+          "evidence_count": 4
+        },
+        {
+          "proposal_id": "TAP-ADAPT-002",
+          "kind": "stage_context",
+          "target": "stage:unknown",
+          "rationale": "2 条样本的阶段判断与参考阶段 unknown 不一致；建议在该阶段的上下文里优先注入对应单元，观察阶段匹配是否变化。",
+          "expected_metric": "stage_match_rate",
+          "status": "proposed",
+          "guardrails": [
+            "requires_human_approval",
+            "requires_frozen_comparison",
+            "never_auto_apply"
+          ],
+          "evidence_count": 2
+        },
+        {
+          "proposal_id": "TAP-ADAPT-003",
+          "kind": "json_contract",
+          "target": "output:json",
+          "rationale": "1 条输出无法解析为 JSON；建议在系统提示中重申“只输出 JSON、不要 Markdown 包裹”。",
+          "expected_metric": "valid_json_rate",
+          "status": "proposed",
+          "guardrails": [
+            "requires_human_approval",
+            "requires_frozen_comparison",
+            "never_auto_apply"
+          ],
+          "evidence_count": 1
+        }
+      ],
+      "failures": {
+        "counts": {
+          "invalid_json": 1,
+          "stage_mismatch": 6,
+          "missing_constraints": 0,
+          "risk_terms": 0
+        },
+        "by_arm": {
+          "A": {
+            "invalid_json": 1,
+            "stage_mismatch": 1,
+            "missing_constraints": 0,
+            "risk_terms": 0
+          },
+          "B": {
+            "invalid_json": 0,
+            "stage_mismatch": 2,
+            "missing_constraints": 0,
+            "risk_terms": 0
+          },
+          "C": {
+            "invalid_json": 0,
+            "stage_mismatch": 2,
+            "missing_constraints": 0,
+            "risk_terms": 0
+          },
+          "D": {
+            "invalid_json": 0,
+            "stage_mismatch": 1,
+            "missing_constraints": 0,
+            "risk_terms": 0
+          }
+        },
+        "stage_mismatches": [
+          {
+            "sample": "S16",
+            "arm": "A",
+            "stage": "first_launch",
+            "reference_stage": "long_term"
+          },
+          {
+            "sample": "S16",
+            "arm": "B",
+            "stage": "first_launch",
+            "reference_stage": "long_term"
+          },
+          {
+            "sample": "S16",
+            "arm": "C",
+            "stage": "first_launch",
+            "reference_stage": "long_term"
+          },
+          {
+            "sample": "S16",
+            "arm": "D",
+            "stage": "first_launch",
+            "reference_stage": "long_term"
+          },
+          {
+            "sample": "S19",
+            "arm": "B",
+            "stage": "long_term",
+            "reference_stage": "unknown"
+          },
+          {
+            "sample": "S19",
+            "arm": "C",
+            "stage": "long_term",
+            "reference_stage": "unknown"
+          }
+        ],
+        "invalid_json": [
+          {
+            "sample": "S19",
+            "arm": "A"
+          }
+        ]
+      },
+      "guardrails": {
+        "auto_apply": false,
+        "requires_human_approval": true,
+        "requires_frozen_comparison": true,
+        "note": "本文件只是提案；没有修改任何 prompt、知识库或生产配置。"
+      }
+    }
+  },
+  "release_gate": {
+    "source": "release.gate.evaluate",
+    "evidence_path": "release/evidence.json",
+    "evidence_generated_at": "2026-12-04T13:35:00+08:00",
+    "schema": "v4-release-gate-v0.1",
+    "ready_for_release": false,
+    "blocking_gates": [
+      "G3",
+      "G4"
+    ],
+    "total": 8,
+    "passed": 6,
+    "failed": 2,
+    "gates": [
+      {
+        "gate_id": "G1",
+        "title": "P0/P1 测试全绿",
+        "required": true,
+        "status": "pass",
+        "reason": "CI 全绿且四个套件有计数",
+        "rule": "tests.green=true 且四个套件计数均 >0"
+      },
+      {
+        "gate_id": "G2",
+        "title": "影子对照规模",
+        "required": true,
+        "status": "pass",
+        "reason": "25 对且全部匹配（历史 6 + benchmark 19）",
+        "rule": "shadow.pairs_total>=20 且 matched_total==pairs_total 且两组来源合计>=20"
+      },
+      {
+        "gate_id": "G3",
+        "title": "V3 同输入重跑",
+        "required": true,
+        "status": "fail",
+        "reason": "V3 没有可重跑的交付入口（当前 blocker）",
+        "rule": "shadow.v3_same_input_rerun=true"
+      },
+      {
+        "gate_id": "G4",
+        "title": "人工评审交付",
+        "required": true,
+        "status": "fail",
+        "reason": "人工评审不足 10 条或未署名",
+        "rule": "review.human_reviewed_deliveries>=10 且 reviewer 非空"
+      },
+      {
+        "gate_id": "G5",
+        "title": "回滚方案",
+        "required": true,
+        "status": "pass",
+        "reason": "回滚方案：docs/V4.14-发布门禁.md#回滚方案",
+        "rule": "rollback.documented=true 且 rollback.doc 非空"
+      },
+      {
+        "gate_id": "G6",
+        "title": "生产默认不变",
+        "required": true,
+        "status": "pass",
+        "reason": "生产默认 V3、无自动发布",
+        "rule": "production.default=V3 且 production.auto_publish=false"
+      },
+      {
+        "gate_id": "G7",
+        "title": "成本与延迟可度量",
+        "required": true,
+        "status": "pass",
+        "reason": "V4 成本与延迟可度量",
+        "rule": "cost_latency.v4_cost_measured=true 且 v4_latency_measured=true"
+      },
+      {
+        "gate_id": "G8",
+        "title": "数据边界",
+        "required": true,
+        "status": "pass",
+        "reason": "仓库无原文/内部数据",
+        "rule": "data.raw_content_in_repo=false 且 data.internal_data=false"
+      }
+    ],
+    "note": "门禁只读证据；ready=false 表示不能发布，不表示项目失败。"
+  },
+  "boundaries": {
+    "is_realtime": false,
+    "production_default": "V3",
+    "auto_publish": false,
+    "human_reviewed_deliveries": 0,
+    "raw_content_in_repo": false,
+    "internal_data": false,
+    "v3_same_input_rerun": false,
+    "source": "release/evidence.json",
+    "statements": [
+      "本页展示的是仓库证据快照，不是线上实时运行状态。",
+      "生产默认仍为 V3；自动发布：关闭。",
+      "人工评审 0 条；自动检查通过不等于人工审核通过。",
+      "公开仓库不含原文与内部数据；原文只留在本地忽略目录。",
+      "影子对照不是同一冻结输入重跑，不能作为质量结论。",
+      "缺失文件与数据在 gaps 中列出，不补造字段。"
+    ]
+  },
+  "gaps": [],
+  "sources": [
+    {
+      "id": "release_evidence",
+      "path": "release/evidence.json",
+      "section": "发布门禁 / 数据边界",
+      "exists": true
+    },
+    {
+      "id": "public_deliveries",
+      "path": "spatial/public/v4-deliveries/index.json",
+      "section": "最近交付",
+      "exists": true
+    },
+    {
+      "id": "research_deliveries",
+      "path": "data/v4/research-deliveries/20261202-rev4/index.json",
+      "section": "最近研究",
+      "exists": true
+    },
+    {
+      "id": "abcd_summary",
+      "path": "docs_local/evaluations/v4.10-abcd20-20261204/summary.json",
+      "section": "A/B/C/D 评测",
+      "exists": true
+    },
+    {
+      "id": "shadow_summary",
+      "path": "docs_local/evaluations/v4.13-shadow6-20261204/summary.json",
+      "section": "影子对照（6 对）",
+      "exists": true
+    },
+    {
+      "id": "bench_summary",
+      "path": "docs_local/evaluations/v4.13-bench-20261204/summary.json",
+      "section": "影子对照（19 对）",
+      "exists": true
+    },
+    {
+      "id": "adaptive_proposals",
+      "path": "docs_local/evaluations/v4.12-adaptive-20261204/proposals.json",
+      "section": "学习提案",
+      "exists": true
+    },
+    {
+      "id": "milestone_progress",
+      "path": "docs/V4-里程碑复核.md",
+      "section": "模块进度",
+      "exists": true
+    }
+  ]
+}

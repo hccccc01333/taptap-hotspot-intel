@@ -8,6 +8,8 @@
 
 [打开网站](https://hccccc01333.github.io/taptap-hotspot-intel/) · [架构详解](docs/V3-技术栈与历史编排.md) · [V4 架构](docs/V4_ARCHITECTURE.md) · [模型配置](docs/V3-模型供应商与自定义配置.md) · [实验方法](docs/V3-可复现对照实验.md) · [更新日志](CHANGELOG.md)
 
+**V4.0 Release Candidate（2026-12-04）**：按冻结架构完成收尾——端到端自主研究、事件引擎、动态上下文、V4.0 展示页与发布门禁均已落地；**生产默认仍是 V3**，2 项外部阻断（V3 同输入重跑、真人评审）已如实记录。详见 [V4.0 发布说明](docs/V4.0-发布说明.md)，演示页为 `?version=4`。)
+
 这是面向 TapTap 内容与运营场景的个人开源项目，非 TapTap 官方项目，不使用其内部业务数据。项目的目标是让使用者打开网站就能阅读分类成果；有疑问时，可以沿创意、情报、热点解读回到原始来源，而无需自己启动采集或生成任务。
 
 ![V3 增长创意工作台](docs/assets/v3-growth-workspace.png)
