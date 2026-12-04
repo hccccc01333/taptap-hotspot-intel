@@ -6,7 +6,7 @@
     "ci_ref": "fe28637",
     "suites": {
       "knowledge": 71,
-      "scripts": 235,
+      "scripts": 238,
       "research": 350
     }
   },
@@ -36,9 +36,10 @@
     "doc": "docs/V4.14-发布门禁.md#回滚方案"
   },
   "cost_latency": {
-    "v4_cost_measured": false,
-    "v4_latency_measured": false,
-    "note": "V4 delivery.json 没有 cost/latency 字段；V3 侧口径也不统一"
+    "v4_cost_measured": true,
+    "v4_latency_measured": true,
+    "note": "V4 delivery 现含 metrics：run_seconds、provider_calls 与 estimated_cost_cny（按 provider 价目估算，不含模型 token）",
+    "sample": "data/v4/deliveries/shadow5_01_d1a8cc/delivery.json"
   },
   "data": {
     "raw_content_in_repo": false,

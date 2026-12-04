@@ -36,6 +36,62 @@ def _read_final(folder: Path) -> dict:
     return json.loads(latest.read_text(encoding='utf-8'))
 
 
+def _run_metrics(pack_dir: Path, event_id: str) -> dict[str, Any]:
+    """交付级度量：运行耗时与 provider 调用估算成本。
+
+    只读研究目录里的 ``research-state.json`` 与 ``provider-calls.json``；
+    缺失时字段为 null、``measured=false``，不伪造 0。
+    """
+    base = pack_dir.parent
+    if base.name != event_id:
+        base = base / event_id
+    metrics: dict[str, Any] = {
+        'schema': 'v4-delivery-metrics-v0.1',
+        'run_seconds': None, 'started_at': None, 'finished_at': None,
+        'provider_calls': {}, 'estimated_cost_cny': None,
+        'cost_basis': ('DeepSeek Search/Fetch 5 元/千次成功请求、OCR 1.5 元/千页；'
+                       '确定性研究流程不产生模型 token 费用；失败不计费'),
+        'measured': False,
+    }
+    try:
+        state = json.loads((base / 'research-state.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        state = {}
+    started, finished = state.get('started_at'), state.get('finished_at')
+    if isinstance(started, str) and isinstance(finished, str):
+        try:
+            start_dt = datetime.fromisoformat(started)
+            end_dt = datetime.fromisoformat(finished)
+            metrics.update(started_at=started, finished_at=finished,
+                           run_seconds=round((end_dt - start_dt).total_seconds(), 2))
+        except ValueError:
+            pass
+    calls: list[dict[str, Any]] = []
+    try:
+        payload = json.loads((base / 'provider-calls.json').read_text(encoding='utf-8'))
+        if isinstance(payload, dict) and isinstance(payload.get('calls'), list):
+            calls = [item for item in payload['calls'] if isinstance(item, dict)]
+    except (OSError, ValueError):
+        calls = []
+    if calls:
+        counts: dict[str, int] = {}
+        pages = 0
+        for call in calls:
+            capability = str(call.get('capability') or 'unknown')
+            counts[capability] = counts.get(capability, 0) + 1
+            cost = call.get('cost') if isinstance(call.get('cost'), dict) else {}
+            if capability == 'ocr':
+                pages += int(cost.get('pages') or 0)
+        estimated = (counts.get('search', 0) * 5 + counts.get('fetch', 0) * 5
+                     + pages * 1.5) / 1000
+        metrics.update(provider_calls=counts,
+                       estimated_cost_cny=round(estimated, 4))
+    metrics['measured'] = (metrics['run_seconds'] is not None
+                           and metrics['estimated_cost_cny'] is not None)
+    return metrics
+
+
+
 def _invalidation_receipt_path(out_dir: Path, event_id: str) -> Path:
     return out_dir / '.invalidations' / f'{event_id}.json'
 
@@ -241,6 +297,7 @@ def _build_pack(pack_dir: str | Path, out_dir: str | Path,
                                       reference_library=reference_library,
                                       creative_generator=creative_generator)
             enriched = _enrich_research_fields(package, final)
+            package['metrics'] = _run_metrics(pack_dir, event_id)
             previous_path = out_dir / event_id / 'delivery.json'
             if previous_path.is_file() or enriched:
                 from context.delivery_review import review_package
