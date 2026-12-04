@@ -1,0 +1,249 @@
+{
+  "schema": "v4-delivery-v0.1",
+  "event": {
+    "event_id": "v3_topic_f345fde1f62e7877bd7b",
+    "title": "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译",
+    "url": "https://www.3dmgame.com/news/202610/3957396.html",
+    "source": "V4 research 公开页面取证（研究循环）；发布时间未确认",
+    "published_at": ""
+  },
+  "intelligence": {
+    "headline": "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译",
+    "one_line": "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。",
+    "summary": "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。；从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。；而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。；时间：2026-10-22 11:34:23；玩家点评（0人参与，0条评论）。（确定性抽取：仅复述页面原文，未做语义改写）",
+    "why_taptap": "判断：当前只有公开页面证据，未验证玩家需求或增长效果；是否适合 TapTap 承接需运营判断。",
+    "watch_next": [
+      "活动奖励是什么？"
+    ],
+    "facts": [
+      {
+        "text": "而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。",
+        "quote": "而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。"
+      },
+      {
+        "text": "时间：2026-10-22 11:34:23",
+        "quote": "时间：2026-10-22 11:34:23"
+      },
+      {
+        "text": "玩家点评（0人参与，0条评论）",
+        "quote": "玩家点评（0人参与，0条评论）"
+      },
+      {
+        "text": "从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。",
+        "quote": "从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。"
+      },
+      {
+        "text": "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。",
+        "quote": "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。"
+      },
+      {
+        "text": "主机玩家多年来一直享受着这种体验。",
+        "quote": "主机玩家多年来一直享受着这种体验。"
+      }
+    ],
+    "unknowns": [
+      "活动奖励是什么？"
+    ],
+    "sections": {
+      "timeline": [
+        {
+          "text": "时间：2026-10-22 11:34:23",
+          "quote": "时间：2026-10-22 11:34:23",
+          "question_id": "window"
+        }
+      ],
+      "confirmation": [
+        {
+          "text": "而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。",
+          "quote": "而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。",
+          "question_id": "confirmed"
+        }
+      ],
+      "participation": [
+        {
+          "text": "玩家点评（0人参与，0条评论）",
+          "quote": "玩家点评（0人参与，0条评论）",
+          "question_id": "participation"
+        }
+      ],
+      "player_voice": [
+        {
+          "text": "从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。",
+          "quote": "从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。",
+          "question_id": "player_voice"
+        },
+        {
+          "text": "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。",
+          "quote": "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。",
+          "question_id": "player_voice"
+        },
+        {
+          "text": "主机玩家多年来一直享受着这种体验。",
+          "quote": "主机玩家多年来一直享受着这种体验。",
+          "question_id": "player_voice"
+        }
+      ]
+    }
+  },
+  "material": {
+    "title": "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译｜事实速览",
+    "channel": "社区动态",
+    "draft": "· AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。\n· 从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。\n· 而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。",
+    "usage_boundary": "只使用与本事件主来源正文逐字对应的事实；不补写未确认信息、奖励、入口或官方背书。",
+    "title_candidates": [
+      "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译｜事实速览",
+      "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译：AMD早已推出这项技术，但随着英伟达的加入，AS",
+      "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译，你怎么看？"
+    ],
+    "usage_scenarios": [
+      "社区动态",
+      "版本速览"
+    ],
+    "hook": "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。",
+    "body_outline": [
+      {
+        "label": "事件",
+        "text": "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译"
+      },
+      {
+        "label": "关键事实",
+        "text": "· AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。\n· 从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。\n· 而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。"
+      }
+    ],
+    "interaction_question": "这件事里，你最关注哪一点？",
+    "placeholders": [
+      "{游戏名}",
+      "{活动名}",
+      "{日期}"
+    ],
+    "pre_publish_checks": [
+      "确认引用事实与主来源正文逐字一致（见 facts.quote）",
+      "确认未补写未公布信息、奖励、入口或官方背书",
+      "确认未使用未授权素材或他人原文",
+      "人工审核通过后再发布；自动检查不等于审核通过"
+    ]
+  },
+  "growth_creative": {
+    "schema": "v4-delivery-v0.1",
+    "type": "growth_creative",
+    "pattern": "社区话题参与",
+    "title": "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译｜事实速览｜玩家参与角度草案",
+    "hook": "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。",
+    "audience_need": "判断：当前只有公开页面证据，未验证玩家需求或增长效果；是否适合 TapTap 承接需运营判断。",
+    "proposed_action": "在 TapTap 对应游戏社区发起“你怎么看/你会怎么参与”的话题讨论，把本条情报转成玩家可回答的问题；入口与运营资源待确认。",
+    "copy_draft": "【标题】AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。\n\n【正文】AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。；从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。；而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。；时间：2026-10-22 11:34:23；玩家点评（0人参与，0条评论）。（确定性抽取：仅复述页面原文，未做语义改写）\n\n【互动问题】如果这个变化落到你常玩的游戏里，你最想先体验哪一点？\n\n【边界】只使用与本事件主来源正文逐字对应的事实；不补写未确认信息、奖励、入口或官方背书。",
+    "preconditions": [
+      "确认 TapTap 对应游戏页/社区话题与可发布位置",
+      "取得讨论样本或运营确认，避免把判断写成玩家需求",
+      "核查素材与引文使用条件，未授权不发布"
+    ],
+    "status": "draft_needs_operational_confirmation",
+    "source_facts": [
+      "而AMD也宣布FSR 4.1技术未来将登陆Xbox Series X|S。",
+      "时间：2026-10-22 11:34:23",
+      "玩家点评（0人参与，0条评论）",
+      "从今天起，随着621.01版本驱动程序的发布，英伟达显卡用户也可以体验到这项技术。",
+      "AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。"
+    ],
+    "pattern_sources": [
+      "项目原创结构模板，不是 TapTap 官方规范",
+      "项目原创结构模板，不是 TapTap 官方规范",
+      "项目原创结构模板，不是 TapTap 官方规范"
+    ]
+  },
+  "evidence": {
+    "source_url": "https://www.3dmgame.com/news/202610/3957396.html",
+    "article_title": "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译",
+    "fetched_at": "2026-12-04T20:59:50+08:00",
+    "acquisition": {
+      "schema": "research-event-pack-v0.1",
+      "policy": null,
+      "page_version": "sha256:cdd13570aaa10c751039c31213109185670aabc3b89d9a976533a6cca6a552d7",
+      "captures": [
+        {
+          "capture_id": "capture_25483fb7483a2ed04daf3735",
+          "page_version": "sha256:cdd13570aaa10c751039c31213109185670aabc3b89d9a976533a6cca6a552d7",
+          "region": "provider_body",
+          "extraction": "dom",
+          "source_url": "https://www.3dmgame.com/news/202610/3957396.html",
+          "verified": false,
+          "bbox": [
+            0,
+            0,
+            1440,
+            3480
+          ]
+        }
+      ],
+      "cost": null,
+      "steps": null,
+      "stop_reason": null
+    }
+  },
+  "checks": {
+    "checks": {
+      "intelligence": true,
+      "material": true,
+      "growth_creative": true,
+      "all_types_present": true,
+      "facts_have_quotes": true,
+      "quote_support": true,
+      "creative_quality": true,
+      "unknowns_present": true,
+      "creative_has_boundary": true
+    },
+    "passed": true,
+    "quote_supported": 6,
+    "quote_total": 6
+  },
+  "reference_library": null,
+  "creative_generation": null,
+  "status": "needs_review",
+  "note": "草稿交付包：三类型齐全，但未发布、未做独立事实核验；增长创意的入口与运营资源需确认。",
+  "review": {
+    "status": "needs_review",
+    "reviewer": null,
+    "note": "自动检查通过不等于人工审核通过。",
+    "reviewed_at": null,
+    "risks": [
+      "independent_fact_check_pending",
+      "human_approval_pending"
+    ],
+    "content_hash": "9bb7ebd6fde19bdf3a02c7f461bd58296a3c0a5d9e810636527574da6e881584"
+  },
+  "review_history": [],
+  "growth_hypothesis": {
+    "schema": "research-growth-hypothesis-v0.1",
+    "title": "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译｜增长假设草案",
+    "statement": "如果围绕「英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译」发布一条AMD早已推出这项技术，但随着英伟达的加入，ASD将惠及绝大多数PC游戏玩家。的社区话题，并用一个低门槛问题引导讨论，那么可能提升社区内容参与率。",
+    "target_audience": "关注该游戏的 TapTap 活跃玩家（按公开讨论推断，未验证）",
+    "primary_metric": "社区内容参与率",
+    "secondary_metrics": [
+      "内容点击率",
+      "后续访问率"
+    ],
+    "guardrail_metrics": [
+      "举报率",
+      "负反馈率"
+    ],
+    "preconditions": [
+      "活动奖励是什么？",
+      "运营确认素材只使用已核验引文对应的事实",
+      "运营确认不附带奖励、入口或官方背书承诺"
+    ],
+    "status": "hypothesis_only_not_validated",
+    "note": "假设未执行、未取得业务数据；指标为代理设计，不是增长承诺"
+  },
+  "metrics": {
+    "schema": "v4-delivery-metrics-v0.1",
+    "run_seconds": 7.0,
+    "started_at": "2026-12-04T20:59:43+08:00",
+    "finished_at": "2026-12-04T20:59:50+08:00",
+    "provider_calls": {
+      "fetch": 1
+    },
+    "estimated_cost_cny": 0.005,
+    "cost_basis": "DeepSeek Search/Fetch 5 元/千次成功请求、OCR 1.5 元/千页；确定性研究流程不产生模型 token 费用；失败不计费",
+    "measured": true
+  }
+}

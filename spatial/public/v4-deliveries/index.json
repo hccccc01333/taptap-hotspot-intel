@@ -1,6 +1,6 @@
 {
   "schema": "v4-delivery-index-v0.1",
-  "generated_at": "2026-12-04T20:55:32+0800",
+  "generated_at": "2026-12-04T21:00:28+0800",
   "deliveries": [
     {
       "event_id": "ark_71_roadmap_20261118",
@@ -400,6 +400,111 @@
       "checks_passed": true,
       "delivery": "v3_topic_948f189163e98860c9a6/delivery.json",
       "preview": "v3_topic_948f189163e98860c9a6/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_9d2bf96d96096f181f3a",
+      "title": "[290]杂谈回_南下！用AI统治游戏！",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_9d2bf96d96096f181f3a/delivery.json",
+      "preview": "v3_topic_9d2bf96d96096f181f3a/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_bee2544552707516b11c",
+      "title": "Indie Game Joe单人推广超450款独立游戏，播放量突破5亿",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_bee2544552707516b11c/delivery.json",
+      "preview": "v3_topic_bee2544552707516b11c/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_d9bc5818a02e6fb71d4d",
+      "title": "索尼调查PSN陌生儿童账户入侵问题，用户称验证未能阻止添加",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_d9bc5818a02e6fb71d4d/delivery.json",
+      "preview": "v3_topic_d9bc5818a02e6fb71d4d/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_ddf9112ce693f40f1b61",
+      "title": "金摇杆奖年度游戏提名公布！《影之刃零》入选",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_ddf9112ce693f40f1b61/delivery.json",
+      "preview": "v3_topic_ddf9112ce693f40f1b61/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_f345fde1f62e7877bd7b",
+      "title": "英伟达刚刚解决了PC游戏界最大的难题之一：着色器编译",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_f345fde1f62e7877bd7b/delivery.json",
+      "preview": "v3_topic_f345fde1f62e7877bd7b/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_ee67812985b33197d742",
+      "title": "网友自制性转马尔福同人游戏",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_ee67812985b33197d742/delivery.json",
+      "preview": "v3_topic_ee67812985b33197d742/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_fda76a9167aa9018ccb8",
+      "title": "日网友不识Steam,出警批盗版",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_fda76a9167aa9018ccb8/delivery.json",
+      "preview": "v3_topic_fda76a9167aa9018ccb8/preview.html",
       "review_status": "needs_review",
       "review_risks": [
         "independent_fact_check_pending",
