@@ -56,6 +56,13 @@ def build_steps(args: argparse.Namespace) -> list[dict[str, Any]]:
                     '--judges', args.judges, '--store', args.ops_store],
             'required': True,
         })
+    if not args.skip_eval:
+        steps.append({
+            'name': 'eval_from_store',
+            'cmd': [sys.executable, '-X', 'utf8', 'scripts/v4_eval_from_store.py',
+                    '--store', args.ops_store],
+            'required': True,
+        })
     return steps
 
 
@@ -101,6 +108,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument('--ops-store', default='data/ops_eval/opseval.sqlite')
     parser.add_argument('--skip-ingest', action='store_true')
     parser.add_argument('--skip-judges', action='store_true')
+    parser.add_argument('--skip-eval', action='store_true')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--out', default='docs_local/evaluations/v4.34-migration-round')
     args = parser.parse_args(argv)

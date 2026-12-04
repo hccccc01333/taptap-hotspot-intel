@@ -255,7 +255,8 @@ def _order_key(item: tuple[datetime | None, sqlite3.Row]) -> tuple[int, datetime
 
 
 def scan_candidates(db_path: str | Path, *, limit: int = 20, since: Any = None,
-                    max_skipped: int = 200) -> CandidateScan:
+                    max_skipped: int = 200,
+                    topic_ids: Sequence[str] | None = None) -> CandidateScan:
     """只读扫描 V3 候选项。
 
     :param limit: 最多返回多少条**可用**候选（去重、过滤之后）。
@@ -265,6 +266,7 @@ def scan_candidates(db_path: str | Path, *, limit: int = 20, since: Any = None,
     if limit is None or int(limit) < 0:
         raise ValueError(f'limit 必须是非负整数：{limit!r}')
     limit = int(limit)
+    allowed_topics = {str(item) for item in (topic_ids or ()) if str(item)}
     since_at = coerce_since(since)
     scan = CandidateScan(database=str(Path(db_path)))
     if limit == 0:
@@ -298,6 +300,8 @@ def scan_candidates(db_path: str | Path, *, limit: int = 20, since: Any = None,
             continue
         scan.scanned += 1
         topic_id = _clean(row['topic_id'])
+        if allowed_topics and topic_id not in allowed_topics:
+            continue
         evidence_id = _clean(row['evidence_id'])
         # 标题只做空白归一（换行/制表符不进入命令行参数），不改字。
         title = ' '.join((_clean(row['topic_title'])
@@ -349,9 +353,10 @@ def scan_candidates(db_path: str | Path, *, limit: int = 20, since: Any = None,
 
 
 def list_candidates(db_path: str | Path, *, limit: int = 20,
-                    since: Any = None) -> list[Candidate]:
+                    since: Any = None,
+                    topic_ids: Sequence[str] | None = None) -> list[Candidate]:
     """只读列出候选；坏数据记录到日志（详细清单用 :func:`scan_candidates`）。"""
-    scan = scan_candidates(db_path, limit=limit, since=since)
+    scan = scan_candidates(db_path, limit=limit, since=since, topic_ids=topic_ids)
     if scan.skipped_total:
         LOGGER.warning('V3 候选扫描跳过 %d 条坏数据：%s',
                        scan.skipped_total, scan.skip_counts())

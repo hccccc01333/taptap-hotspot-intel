@@ -295,6 +295,8 @@ def build_parser() -> argparse.ArgumentParser:
         description='V4.31 接管 V3 历史资产（只读 V3，写 V4 状态；不删除 V3）')
     parser.add_argument('--db', default=str(DEFAULT_DB), help='V3 数据库（只读打开）')
     parser.add_argument('--limit', type=int, default=20, help='最多挑多少条候选')
+    parser.add_argument('--topic-id', action='append', default=[],
+                        help='只接管指定 V3 topic_id（可重复）')
     parser.add_argument('--since', default=None,
                         help='可选：只看 topic.last_seen_at >= since 的线索（ISO 时间）')
     parser.add_argument('--budget-cny', type=float, default=0.5,
@@ -408,7 +410,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_CONFIG
 
     try:
-        scan = scan_candidates(db_path, limit=args.limit, since=args.since)
+        scan = scan_candidates(db_path, limit=args.limit, since=args.since,
+                           topic_ids=args.topic_id)
     except (BridgeError, ValueError) as exc:
         print(f'候选扫描失败：{exc}', file=sys.stderr)
         return EXIT_CONFIG
