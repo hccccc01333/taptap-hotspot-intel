@@ -49,6 +49,14 @@ def build_steps(args: argparse.Namespace) -> list[dict[str, Any]]:
                     '--root', args.pack_root, '--db', args.context_db],
             'required': True,
         })
+    if not args.skip_event_engine:
+        steps.append({
+            'name': 'event_engine',
+            'cmd': [sys.executable, '-X', 'utf8', 'migration/v4_event_engine.py',
+                    '--root', args.pack_root,
+                    '--out', 'data/v4/context/event_engine'],
+            'required': True,
+        })
     if not args.skip_judges:
         steps.append({
             'name': 'ingest_judgments',
@@ -122,6 +130,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                                             'v4.24-real-judge-20261204/judges.json')
     parser.add_argument('--ops-store', default='data/ops_eval/opseval.sqlite')
     parser.add_argument('--skip-ingest', action='store_true')
+    parser.add_argument('--skip-event-engine', action='store_true')
     parser.add_argument('--skip-judges', action='store_true')
     parser.add_argument('--skip-eval', action='store_true')
     parser.add_argument('--skip-memory', action='store_true')

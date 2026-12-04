@@ -20,6 +20,7 @@ class Args:
     judges = 'judges.json'
     ops_store = 'ops.sqlite'
     skip_ingest = False
+    skip_event_engine = False
     skip_judges = False
     skip_eval = False
     skip_memory = False
@@ -30,7 +31,7 @@ class Args:
 class BuildStepsTests(unittest.TestCase):
     def test_default_steps_are_ingest_then_judges(self) -> None:
         names = [step['name'] for step in build_steps(Args())]
-        self.assertEqual(names, ['ingest_packs', 'ingest_judgments',
+        self.assertEqual(names, ['ingest_packs', 'event_engine', 'ingest_judgments',
                                  'eval_from_store', 'write_memory',
                                  'strategy_proposals'])
 
@@ -38,13 +39,14 @@ class BuildStepsTests(unittest.TestCase):
         args = Args()
         args.takeover = True
         names = [step['name'] for step in build_steps(args)]
-        self.assertEqual(names, ['takeover', 'ingest_packs', 'ingest_judgments',
-                                 'eval_from_store', 'write_memory',
-                                 'strategy_proposals'])
+        self.assertEqual(names, ['takeover', 'ingest_packs', 'event_engine',
+                                 'ingest_judgments', 'eval_from_store',
+                                 'write_memory', 'strategy_proposals'])
 
     def test_skips(self) -> None:
         args = Args()
         args.skip_ingest = True
+        args.skip_event_engine = True
         args.skip_judges = True
         args.skip_eval = True
         args.skip_memory = True
