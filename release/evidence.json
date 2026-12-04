@@ -1,13 +1,13 @@
 {
   "schema": "v4-release-evidence-v0.1",
-  "generated_at": "2026-12-04T15:20:00+08:00",
+  "generated_at": "2026-12-04T17:00:00+08:00",
   "tests": {
     "green": true,
-    "ci_ref": "v4.0-rc.2-20261204",
+    "ci_ref": "v4.0-rc.3-20261204",
     "suites": {
-      "knowledge": 71,
-      "scripts": 269,
-      "research": 535
+      "knowledge": 92,
+      "scripts": 334,
+      "research": 561
     }
   },
   "shadow": {

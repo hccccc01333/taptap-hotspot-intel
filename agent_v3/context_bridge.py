@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 from urllib.parse import urlsplit
 
-from business_knowledge.agent_context import DEFAULT_SEED, knowledge_enabled
+from business_knowledge.agent_context import knowledge_enabled, load_default_units
 from business_knowledge.schema import KnowledgeError
 from business_knowledge.store import load_units
 from research.context_selector import (
@@ -143,12 +143,15 @@ def _question_from_topic(topic: Any) -> str:
 def _knowledge_entries(gaps: list[dict[str, Any]],
                        seed: str | Path | None = None) -> list[dict[str, Any]]:
     """知识库 seed → 条目；知识库不可用时记缺口并返回空列表。"""
-    path = Path(seed) if seed is not None else Path(DEFAULT_SEED)
     try:
-        units = load_units(path)
+        units = (load_units(Path(seed)) if seed is not None
+                 else load_default_units())
     except (OSError, KnowledgeError, ValueError) as error:
         gaps.append(_gap('knowledge_unavailable', '',
                          f'{type(error).__name__}: {str(error)[:160]}'))
+        return []
+    if not units:
+        gaps.append(_gap('knowledge_unavailable', '', '知识库没有可用单元'))
         return []
     entries: list[dict[str, Any]] = []
     for unit in units:

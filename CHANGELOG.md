@@ -4,6 +4,24 @@
 
 每条只保留使用者可感知的变化。逐批次的实验档案、manifest 哈希与逐项判词属于内部实验台账，不随仓库发布；本文只收录蒸馏后的结论。
 
+## [4.0.0-rc.3] - 2026-12-04
+
+第三轮收尾：接线、真实裁判评测、知识补全、官方参考库、V4 运行调度与 V3 冻结重跑入口。
+
+### Added
+
+- `fallback` 接进 `research/provider_source.py`；`--planner model` 使用新的 `plan_with_model`，失败自动降级模板；研究层 561 例全绿。
+- `ops_eval/judge_runner.py` + `scripts/opseval_real_judge.py`：12 条交付、DeepSeek 真实裁判 12 次调用、10 条出分、2 条解析失败保留；约 ¥0.085；生成 12 份空白人工抽检包。
+- KB07–KB10 补 19 条官方来源知识单元（新 seed），知识库合计 **51 条 / 12 个知识包全覆盖**；官方内容参考库登记 10 个自采公开来源 / 4 个结构模式（structure only）。
+- `scripts/v4_runtime.py`（42 例）与 `scripts/v4_rollback_drill.py`：调度状态机、重试/退避、恢复、metrics/health；回滚演练 9/9，`data/v3` 未触碰。
+- `scripts/v3_frozen_rerun.py`：V3 冻结输入重跑入口（24 例）；真实运行 3 个事件均被 V3 判 watch，未产出 creative。
+- `release/human_review.py` + `scripts/v4_record_human_review.py`：G4 空白评审模板与真人签名登记（9 例）。
+
+### Blocked
+
+- G3 仍为 fail：V3 自身业务判断拒绝为这些单来源事件产出创意；需要官方公告/评论/第二独立来源等新冻结输入。
+- G4 仍为 fail：12 份抽检包待真人填写与签名。
+
 ## [4.0.0-rc.2] - 2026-12-04
 
 第二轮架构收尾：把五个「研究能力」从设计/提案推进到有实现、有测试、有边界声明的可运行模块。

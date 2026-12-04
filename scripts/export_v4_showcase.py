@@ -129,11 +129,12 @@ MODULES: tuple[dict[str, Any], ...] = (
         'progress_name': 'TapTap 业务知识',
         'declared_status': 'partial',
         'responsibility': '官方文档、运营案例与玩家需求观察的结构化知识单元，按阶段检索并注入。',
-        'limits': '32 条单元只覆盖 8/12 个知识包，KB07/08/09/10 仍为 0；不能宣称知识库已建成。',
+        'limits': '51 条单元覆盖 12/12 知识包（KB07–10 已补 19 条）；各包深度不均衡，不能宣称知识库已建成。',
         'evidence': (
             ('business_knowledge/seeds/taptap-v4.05.1.jsonl', '结构化知识单元'),
+            ('business_knowledge/seeds/taptap-v4.05.6-kb07-10.jsonl', 'KB07–10 扩充'),
             ('business_knowledge/store.py', '知识库校验'),
-            ('docs/V4.05-业务知识引擎.md', '知识引擎记录'),
+            ('docs/V4.25-知识包补全与官方参考库.md', '补全记录'),
         ),
     },
     {
@@ -141,11 +142,13 @@ MODULES: tuple[dict[str, Any], ...] = (
         'name': '官方内容参考库',
         'layer': '知识层',
         'progress_name': None,
-        'declared_status': 'gap',
+        'declared_status': 'partial',
         'responsibility': '官方文章、活动案例与表达规范的双路径登记（自采集公开页 / 授权签名）。',
-        'limits': '真实库仍为 0 来源 / 0 模式；公开页不是版权授权，需真实来源与人工身份确认。',
+        'limits': '自采公开库 10 来源 / 4 结构模式（structure only，不含原文）；公开页不是转载许可，语义复核仍需人工。',
         'evidence': (
             ('context/official_reference_library.py', '双路径契约'),
+            ('scripts/build_official_reference_library.py', '自采构建'),
+            ('docs/V4.25-知识包补全与官方参考库.md', '来源与模式'),
             ('docs/V4_OFFICIAL_REFERENCE_LIBRARY.md', '边界与现状'),
         ),
     },
@@ -248,6 +251,11 @@ SEED_SPECS: tuple[dict[str, str], ...] = (
         'key': 'units',
         'path': 'business_knowledge/seeds/taptap-v4.05.1.jsonl',
         'label': '结构化知识单元',
+    },
+    {
+        'key': 'units_extra',
+        'path': 'business_knowledge/seeds/taptap-v4.05.6-kb07-10.jsonl',
+        'label': 'KB07–KB10 扩充',
     },
     {
         'key': 'cases',
@@ -446,6 +454,7 @@ def _build_knowledge(root: Path, gaps: list[dict[str, str]]) -> dict[str, Any]:
         loaded, meta = _read_jsonl(root, spec['path'], 'knowledge', gaps)
         records[spec['key']] = loaded
         files.append({**meta, 'key': spec['key'], 'label': spec['label']})
+    records['units'] = records['units'] + records.pop('units_extra', [])
     units = records['units']
     cases = records['cases']
     needs = records['needs']

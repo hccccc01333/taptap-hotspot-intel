@@ -22,8 +22,11 @@ V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V
   （`acquisition/fallback.py`，61 例）、模型规划适配（`research/model_planner.py`，64 例）、
   业务上下文接线（`agent_v3/context_bridge.py`，真实注入，26 例）、裁判仲裁
   （`ops_eval/referee.py`，44 例）与受控实验（`research/adaptive_experiment.py`，43 例）。
-  测试：knowledge 71 / scripts 269 / research 535 / release 7 / acquisition 519 /
-  agent_v3 477 / ops_eval 245；门禁 6/8，阻断 G3（V3 同输入重跑）与 G4（真人评审），
+  第三轮完成 fallback/模型规划接线、真实 DeepSeek 裁判评测（12 次调用 / 10 条出分）、
+  KB07–10 补 19 条（合计 51 条 / 12 包全覆盖）、官方参考库自采 10 来源 / 4 模式、
+  `scripts/v4_runtime.py`（42 例）与回滚演练 9/9。测试：knowledge 92 / scripts 331 /
+  research 561 / release 7 / acquisition 519 / agent_v3 477 / ops_eval 299；门禁 6/8，
+  阻断 G3（V3 同输入重跑）与 G4（真人评审），
   见 [V4.0 发布说明](docs/V4.0-发布说明.md)。
 
 V4 按切片实现的证据底座与 Agent 能力，分布在：

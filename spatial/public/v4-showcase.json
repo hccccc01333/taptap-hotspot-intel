@@ -1,6 +1,6 @@
 {
   "schema": "v4-showcase-v1.0",
-  "generated_at": "2026-12-04T15:19:14+08:00",
+  "generated_at": "2026-12-04T16:56:04+08:00",
   "title": "V4.0 证据展示页",
   "source": {
     "kind": "repository_evidence",
@@ -11,14 +11,14 @@
     "modules": {
       "total": 12,
       "implemented": 2,
-      "partial": 9,
-      "gap": 1
+      "partial": 10,
+      "gap": 0
     },
     "knowledge": {
-      "units": 32,
+      "units": 51,
       "cases": 4,
       "needs": 10,
-      "packages_covered": 8,
+      "packages_covered": 12,
       "packages_total": 12
     },
     "deliveries": {
@@ -223,27 +223,32 @@
           "exists": true
         },
         {
+          "path": "business_knowledge/seeds/taptap-v4.05.6-kb07-10.jsonl",
+          "label": "KB07–10 扩充",
+          "exists": true
+        },
+        {
           "path": "business_knowledge/store.py",
           "label": "知识库校验",
           "exists": true
         },
         {
-          "path": "docs/V4.05-业务知识引擎.md",
-          "label": "知识引擎记录",
+          "path": "docs/V4.25-知识包补全与官方参考库.md",
+          "label": "补全记录",
           "exists": true
         }
       ],
-      "evidence_present": 3,
-      "evidence_total": 3,
-      "limits": "32 条单元只覆盖 8/12 个知识包，KB07/08/09/10 仍为 0；不能宣称知识库已建成。"
+      "evidence_present": 4,
+      "evidence_total": 4,
+      "limits": "51 条单元覆盖 12/12 知识包（KB07–10 已补 19 条）；各包深度不均衡，不能宣称知识库已建成。"
     },
     {
       "id": "official-reference-library",
       "name": "官方内容参考库",
       "layer": "知识层",
       "responsibility": "官方文章、活动案例与表达规范的双路径登记（自采集公开页 / 授权签名）。",
-      "status": "gap",
-      "status_label": "缺口",
+      "status": "partial",
+      "status_label": "部分",
       "progress": null,
       "progress_source": null,
       "evidence": [
@@ -253,14 +258,24 @@
           "exists": true
         },
         {
+          "path": "scripts/build_official_reference_library.py",
+          "label": "自采构建",
+          "exists": true
+        },
+        {
+          "path": "docs/V4.25-知识包补全与官方参考库.md",
+          "label": "来源与模式",
+          "exists": true
+        },
+        {
           "path": "docs/V4_OFFICIAL_REFERENCE_LIBRARY.md",
           "label": "边界与现状",
           "exists": true
         }
       ],
-      "evidence_present": 2,
-      "evidence_total": 2,
-      "limits": "真实库仍为 0 来源 / 0 模式；公开页不是版权授权，需真实来源与人工身份确认。"
+      "evidence_present": 4,
+      "evidence_total": 4,
+      "limits": "自采公开库 10 来源 / 4 结构模式（structure only，不含原文）；公开页不是转载许可，语义复核仍需人工。"
     },
     {
       "id": "delivery",
@@ -433,6 +448,17 @@
         "label": "结构化知识单元"
       },
       {
+        "path": "business_knowledge/seeds/taptap-v4.05.6-kb07-10.jsonl",
+        "exists": true,
+        "records": 19,
+        "parse_errors": 0,
+        "schemas": [
+          "taptap-business-knowledge-v0.1"
+        ],
+        "key": "units_extra",
+        "label": "KB07–KB10 扩充"
+      },
+      {
         "path": "business_knowledge/seeds/taptap-cases-v4.05.3.jsonl",
         "exists": true,
         "records": 4,
@@ -456,7 +482,7 @@
       }
     ],
     "units": {
-      "total": 32,
+      "total": 51,
       "by_kb": {
         "KB01": 4,
         "KB02": 8,
@@ -464,34 +490,41 @@
         "KB04": 1,
         "KB05": 8,
         "KB06": 3,
+        "KB07": 4,
+        "KB08": 5,
+        "KB09": 5,
+        "KB10": 5,
         "KB11": 2,
         "KB12": 4
       },
       "by_stage": {
-        "first_launch": 11,
-        "long_term": 15,
-        "reservation": 5,
-        "testing": 7,
-        "unknown": 6
+        "first_launch": 24,
+        "long_term": 26,
+        "reservation": 7,
+        "testing": 13,
+        "unknown": 11
       },
       "by_domain": {
         "业务指标": 2,
+        "内容传播": 4,
         "内容生态": 3,
         "发行与生命周期": 8,
         "合规与审核": 3,
+        "品类与行业": 5,
         "平台商业模式": 2,
         "平台定位": 1,
         "平台能力": 1,
         "权限与合规": 1,
         "游戏分发": 8,
-        "用户增长": 2,
+        "玩家洞察": 5,
+        "用户增长": 7,
         "社区运营": 1
       },
       "source_types": {
-        "official_document": 27,
+        "official_document": 46,
         "official_skill": 5
       },
-      "with_source_url": 27,
+      "with_source_url": 46,
       "review_date_min": "2026-12-03",
       "review_date_max": "2026-12-04"
     },
@@ -548,33 +581,33 @@
         "kb": "KB07",
         "name": "热点传播",
         "suggested_words": 50000,
-        "count": 0,
-        "status": "gap",
-        "status_label": "缺口"
+        "count": 4,
+        "status": "partial",
+        "status_label": "部分"
       },
       {
         "kb": "KB08",
         "name": "增长创意与案例",
         "suggested_words": 80000,
-        "count": 0,
-        "status": "gap",
-        "status_label": "缺口"
+        "count": 5,
+        "status": "partial",
+        "status_label": "部分"
       },
       {
         "kb": "KB09",
         "name": "玩家需求与画像",
         "suggested_words": 50000,
-        "count": 0,
-        "status": "gap",
-        "status_label": "缺口"
+        "count": 5,
+        "status": "partial",
+        "status_label": "部分"
       },
       {
         "kb": "KB10",
         "name": "品类与行业",
         "suggested_words": 60000,
-        "count": 0,
-        "status": "gap",
-        "status_label": "缺口"
+        "count": 5,
+        "status": "partial",
+        "status_label": "部分"
       },
       {
         "kb": "KB11",
@@ -593,7 +626,7 @@
         "status_label": "部分"
       }
     ],
-    "packages_covered": 8,
+    "packages_covered": 12,
     "packages_total": 12,
     "cases": {
       "total": 4,
@@ -1242,7 +1275,7 @@
   "release_gate": {
     "source": "release.gate.evaluate",
     "evidence_path": "release/evidence.json",
-    "evidence_generated_at": "2026-12-04T15:20:00+08:00",
+    "evidence_generated_at": "2026-12-04T17:00:00+08:00",
     "schema": "v4-release-gate-v0.1",
     "ready_for_release": false,
     "blocking_gates": [

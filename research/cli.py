@@ -18,16 +18,25 @@
         --urls https://ak.hypergryph.com/news/0799 --provider deepseek \
         --event-id evt_demo --out data/v4/research/evt_demo
 
-本命令不发布、不改生产默认；规划器默认 auto（有模型可用时用模型出题，失败回退模板），
-取证来源可以是回放样本、真实浏览器或真实工具 provider；所有失败与未解决问题原样保留。
+规划器（``--planner``）：
+
+- ``auto``（默认）：有可用模型客户端时走旧 ``plan_research``，失败回退模板（行为不变）；
+- ``model``：V4.20 适配器 ``plan_with_model`` + ``DeepSeekModelCaller``；无 key / 调用失败 /
+  输出不合法都降级模板并记录，**不中断研究**；
+- ``model-legacy``：显式保留旧 ``ModelPlanner`` 路径（客户端不可用时退出码 3）；
+- ``template``：确定性模板，零模型调用。
+
+本命令不发布、不改生产默认；取证来源可以是回放样本、真实浏览器或真实工具 provider；
+所有失败与未解决问题原样保留。
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -46,6 +55,11 @@ from .model import (  # noqa: E402
     normalize_text,
     stable_id,
 )
+from .model_planner import (  # noqa: E402
+    MODEL_ADAPTER_SCHEMA,
+    DeepSeekModelCaller,
+    plan_with_model,
+)
 from .pack import (  # noqa: E402
     MIN_INGEST_BODY_CHARS,
     PackError,
@@ -59,8 +73,13 @@ from .planner import (  # noqa: E402
     lead_from_text,
     plan_research,
     plan_with_template,
+    resolve_sources,
 )
 from .provider_source import provider_driver_factory  # noqa: E402
+
+
+class PlannerUnavailable(RuntimeError):
+    """模型规划器不可用；显式 legacy 路径沿用旧的退出码 3，不静默换模板。"""
 
 
 def _event_id_from(title: str, explicit: str | None) -> str:
@@ -137,13 +156,77 @@ def _provider_router(args: argparse.Namespace):
                                         'ocr': 4})
 
 
-def _write_provider_log(router, out_root: Path) -> Path:
-    """把本次 provider 调用（含搜索候选、抓取尝试、成本）写进研究目录。"""
+def _openai_client() -> Any:
+    """旧路径的 OpenAI 兼容客户端（延迟导入，避免无凭证环境付导入成本）。"""
+    from research.model_client import OpenAICompatibleClient  # noqa: PLC0415
+
+    return OpenAICompatibleClient()
+
+
+def _client_available(client: Any) -> tuple[bool, str]:
+    """客户端自检；没有 ``available`` 视为可用，自检异常按不可用处理。"""
+    checker = getattr(client, 'available', None)
+    if not callable(checker):
+        return True, 'ok'
+    try:
+        result = checker()
+    except Exception as exc:  # noqa: BLE001 - 自检失败按不可用降级，不拖垮规划
+        return False, f'{type(exc).__name__}: {exc}'
+    if isinstance(result, tuple) and result:
+        return bool(result[0]), str(result[1] if len(result) > 1 else '')
+    return bool(result), 'ok'
+
+
+def _plan(args: argparse.Namespace, lead: ResearchLead, *, index: Any, router: Any,
+          planner_caller: Any = None,
+          legacy_client: Any = None) -> tuple[Any, dict[str, Any]]:
+    """按 ``--planner`` 选择规划路径，返回 ``(plan, planner_info)``。
+
+    ``planner_caller`` / ``legacy_client`` 只用于测试注入，生产为 ``None``。
+    模型失败一律降级模板并写进 ``planner_info``，不向上抛研究级异常；只有
+    「没有候选来源」这类规划前提不满足才抛 :class:`PlannerError`。
+    """
+    if args.planner == 'template':
+        return plan_with_template(lead, index=index, router=router), {'planner': 'template'}
+    if args.planner == 'model-legacy':
+        client = legacy_client if legacy_client is not None else _openai_client()
+        available, reason = _client_available(client)
+        if not available:
+            raise PlannerUnavailable(f'模型规划不可用: {reason}')
+        return plan_research(lead, client=client, index=index, router=router)
+    if args.planner == 'model':
+        caller = planner_caller if planner_caller is not None else DeepSeekModelCaller()
+        sources = resolve_sources(lead, index=index, router=router)
+        result = plan_with_model(lead, caller=caller, sources=sources,
+                                 budget_units=args.budget_units)
+        info: dict[str, Any] = {'planner': 'model',
+                                'adapter': MODEL_ADAPTER_SCHEMA,
+                                'degraded': result.degraded,
+                                'call': result.call.as_dict()}
+        if result.degraded:
+            info['planner'] = 'template_fallback'
+            info['model_error'] = result.error
+        if result.dropped:
+            info['dropped'] = [dict(item) for item in result.dropped]
+        return result.plan, info
+    # auto：行为与旧版一致——客户端可用才交给 plan_research，否则纯模板。
+    client = legacy_client if legacy_client is not None else _openai_client()
+    available, _reason = _client_available(client)
+    return plan_research(lead, client=(client if available else None),
+                         index=index, router=router)
+
+
+def _write_provider_log(router, out_root: Path,
+                        fallbacks: Sequence[dict[str, Any]] = ()) -> Path:
+    """把本次 provider 调用（含搜索候选、抓取尝试、降级审计与成本）写进研究目录。"""
     path = out_root / 'provider-calls.json'
-    atomic_write_json(path, {
+    payload: dict[str, Any] = {
         'schema': 'research-provider-calls-v0.1', 'at': now_iso(),
         'provider': 'deepseek', 'limits': dict(router.limits),
-        'calls': [call.as_dict() for call in router.history]})
+        'calls': [call.as_dict() for call in router.history]}
+    if fallbacks:
+        payload['fallbacks'] = [dict(item) for item in fallbacks]
+    atomic_write_json(path, payload)
     return path
 
 
@@ -183,9 +266,12 @@ def build_parser() -> argparse.ArgumentParser:
                         help='provider 抓取超时（秒）')
     parser.add_argument('--resume', action='store_true', help='从既有研究状态恢复')
     parser.add_argument('--plan-only', action='store_true', help='只输出计划，不执行取证')
-    parser.add_argument('--planner', choices=('auto', 'model', 'template'),
+    parser.add_argument('--planner',
+                        choices=('auto', 'model', 'model-legacy', 'template'),
                         default='auto',
-                        help='auto=有模型就用模型出题（失败回退模板）；model=强制模型；template=模板')
+                        help='auto=有模型就用模型出题（失败回退模板）；'
+                             'model=DeepSeek 适配器出题（无 key/失败降级模板并记录）；'
+                             'model-legacy=旧的 ModelPlanner 路径；template=模板')
     parser.add_argument('--no-delivery', action='store_true', help='只写事件包，不生成交付包')
     parser.add_argument('--json', action='store_true', help='输出机器可读结果')
     return parser
@@ -204,7 +290,15 @@ def _load_index(path: str):
         return None
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Sequence[str] | None = None, *,
+         planner_caller: Any = None,
+         legacy_client: Any = None) -> int:
+    """CLI 入口。
+
+    ``planner_caller`` / ``legacy_client`` 是测试注入点：前者替换 ``--planner model``
+    的 :class:`~research.model_planner.ModelCaller`，后者替换旧 OpenAI 兼容客户端；
+    生产调用保持 ``main()`` 无参形式。
+    """
     args = build_parser().parse_args(argv)
     if args.live and args.replay:
         print('--live 与 --replay 不能同时使用', file=sys.stderr)
@@ -247,25 +341,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     router = _provider_router(args) if args.provider else None
     planner_info: dict[str, Any] = {'planner': 'template'}
     try:
-        if args.planner == 'template':
-            plan = plan_with_template(lead, index=index, router=router)
-        else:
-            client = None
-            if args.planner in ('auto', 'model'):
-                from research.model_client import OpenAICompatibleClient  # noqa: PLC0415
-
-                candidate = OpenAICompatibleClient()
-                available, reason = candidate.available()
-                if args.planner == 'model' and not available:
-                    print(f'模型规划不可用: {reason}', file=sys.stderr)
-                    return 3
-                if available:
-                    client = candidate
-            plan, planner_info = plan_research(lead, client=client, index=index,
-                                               router=router)
+        plan, planner_info = _plan(args, lead, index=index, router=router,
+                                   planner_caller=planner_caller,
+                                   legacy_client=legacy_client)
+    except PlannerUnavailable as exc:
+        print(str(exc), file=sys.stderr)
+        return 3
     except PlannerError as exc:
         print(f'规划失败: {exc}', file=sys.stderr)
         return 3
+    if args.planner == 'model' and planner_info.get('planner') == 'template_fallback':
+        print(f"模型规划降级模板：{planner_info.get('model_error', '')}",
+              file=sys.stderr)
     if args.plan_only:
         payload = {'ok': True, 'plan': plan.as_dict(), 'event_id': event_id,
                    'planner': planner_info}
@@ -284,6 +371,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         driver_factory = _fixture_factory(Path(args.fixtures))
 
     store = AcquisitionStore(out_root / 'acquisition.sqlite3')
+    fallbacks: list[dict[str, Any]] = []
     try:
         runner = ResearchRunner(
             driver_factory=driver_factory, store=store,
@@ -292,7 +380,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                            max_ocr_calls=8, max_vlm_calls=0, max_steps=args.max_steps))
         outcome = runner.run(plan, state_path=state_path, resume=args.resume)
         if router is not None:
-            _write_provider_log(router, out_root)
+            # 降级审计与 provider 调用一起落盘：degraded 来源不能只出现在日志文本里。
+            fallbacks = driver_factory.fallback_records()
+            _write_provider_log(router, out_root, fallbacks=fallbacks)
 
         primary = select_primary_evidence(outcome, store.evidence_by_capture)
         pack: dict[str, Any] | None = None
@@ -382,6 +472,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         'provider_calls': len(router.history) if router is not None else 0,
         'provider_log': (str(out_root / 'provider-calls.json')
                          if router is not None else ''),
+        'degraded_sources': [item.get('url', '') for item in fallbacks
+                             if item.get('degraded')],
         'note': '确定性研究闭环：覆盖判定为召回级，引文核验为确定性代理，未发布',
     }
     if args.json:
@@ -391,6 +483,8 @@ def main(argv: Sequence[str] | None = None) -> int:
               f"覆盖 {outcome.coverage()[0]}/{outcome.coverage()[1]}，"
               f"事实 {len(outcome.verified_facts)}/{len(outcome.facts)} 通过确定性核验")
         print(f"未解决问题：{', '.join(outcome.unknowns) or '无'}")
+        if result['degraded_sources']:
+            print(f"降级来源（degraded，不等于成功）：{', '.join(result['degraded_sources'])}")
         if pack:
             print(f"事件包：{out_root / 'pack'}")
             print(f"交付状态：{result['delivery_status'] or '未生成'}")

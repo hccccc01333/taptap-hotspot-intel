@@ -115,12 +115,12 @@ class RealRepositoryTests(unittest.TestCase):
     def test_knowledge_seed_counts(self) -> None:
         knowledge = self.showcase['knowledge']
         self.assertTrue(knowledge['available'])
-        self.assertEqual(knowledge['units']['total'], 32)
+        self.assertEqual(knowledge['units']['total'], 51)
         self.assertEqual(knowledge['cases']['total'], 4)
         self.assertEqual(knowledge['needs']['total'], 10)
         self.assertEqual(knowledge['packages_total'], 12)
-        self.assertEqual(knowledge['packages_covered'], 8)
-        self.assertEqual(sum(item['count'] for item in knowledge['packages']), 32)
+        self.assertEqual(knowledge['packages_covered'], 12)
+        self.assertEqual(sum(item['count'] for item in knowledge['packages']), 51)
         self.assertEqual(knowledge['needs']['prevalence_claims'], 0)
 
     def test_delivery_and_research_counts(self) -> None:
@@ -390,10 +390,10 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(modules['acquisition-harness']['status'], 'partial')
         self.assertEqual(modules['research-loop']['status'], 'gap')
         self.assertEqual(modules['research-loop']['progress'], 5)
-        # 不在进度表里的共享前端沿用声明状态；官方参考库保持缺口。
+        # 不在进度表里的共享前端沿用声明状态；官方参考库已有自采来源，标记为部分。
         self.assertIsNone(modules['shared-frontend']['progress'])
         self.assertEqual(modules['shared-frontend']['status'], 'implemented')
-        self.assertEqual(modules['official-reference-library']['status'], 'gap')
+        self.assertEqual(modules['official-reference-library']['status'], 'partial')
 
 
 class ReleaseGateTests(unittest.TestCase):

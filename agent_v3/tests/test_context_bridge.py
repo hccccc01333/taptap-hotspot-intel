@@ -136,7 +136,7 @@ class ContextBridgeTests(unittest.TestCase):
         self.assertIn('（来源：', context.text)
 
     def test_missing_knowledge_seed_returns_empty_with_gap(self):
-        with patch('agent_v3.context_bridge.DEFAULT_SEED', Path('no/such/seed.jsonl')):
+        with patch('agent_v3.context_bridge.load_default_units', return_value=()):
             context = build_business_context({'title': '预约'})
         self.assertEqual(context.text, '')
         self.assertEqual(context.used_ids, ())

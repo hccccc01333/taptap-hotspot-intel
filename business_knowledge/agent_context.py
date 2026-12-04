@@ -17,8 +17,22 @@ from .schema import KnowledgeError
 from .store import load_units, render_context
 
 DEFAULT_SEED = Path(__file__).resolve().parent / 'seeds' / 'taptap-v4.05.1.jsonl'
+KB0710_SEED = Path(__file__).resolve().parent / 'seeds' / 'taptap-v4.05.6-kb07-10.jsonl'
+DEFAULT_SEEDS = (DEFAULT_SEED, KB0710_SEED)
 ENV_FLAG = 'TAPTAP_KNOWLEDGE_CONTEXT'
 _OFF_VALUES = ('0', 'off', 'false', 'no', 'disabled')
+
+
+def load_default_units():
+    """加载全部默认知识包（KB01–KB12），按 knowledge_id 去重；缺失文件跳过。"""
+    from .schema import KnowledgeUnit
+    merged: dict[str, KnowledgeUnit] = {}
+    for path in DEFAULT_SEEDS:
+        if not Path(path).is_file():
+            continue
+        for unit in load_units(path):
+            merged.setdefault(unit.knowledge_id, unit)
+    return tuple(merged[key] for key in sorted(merged))
 
 
 def knowledge_enabled(value: str | None = None) -> bool:
@@ -47,4 +61,5 @@ def prompt_context(*, stage: str | None = None, limit: int = 4,
         return ''
 
 
-__all__ = ['DEFAULT_SEED', 'ENV_FLAG', 'knowledge_enabled', 'prompt_context']
+__all__ = ['DEFAULT_SEED', 'DEFAULT_SEEDS', 'ENV_FLAG', 'KB0710_SEED',
+           'knowledge_enabled', 'load_default_units', 'prompt_context']
