@@ -1,6 +1,6 @@
 {
   "schema": "v4-release-evidence-v0.1",
-  "generated_at": "2026-12-04T17:20:00+08:00",
+  "generated_at": "2026-12-04T17:25:00+08:00",
   "tests": {
     "green": true,
     "ci_ref": "v4.0-rc.4-20261204",
@@ -44,7 +44,7 @@
   "review": {
     "human_reviewed_deliveries": 0,
     "reviewer": null,
-    "note": "没有人工评审记录；自动检查通过不等于人工审核通过"
+    "note": "用户 2026-12-04 决定暂不签名；最终交付 rc.4，G4 保持未通过，不发布 v4.0.0。"
   },
   "production": {
     "default": "V3",

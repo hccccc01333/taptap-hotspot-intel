@@ -16,7 +16,7 @@ V4.0 的模块落点、验收判定与外部阻断见 [V4.0 发布说明](docs/V
 
 ## V4：Release Candidate（2026-12-04）
 
-- **V4.0 RC（2026-12-04）**：新增端到端运行（`scripts/v4_e2e_run.py`）、事件引擎
+- **V4.0 最终交付 rc.4（2026-12-04；G4 按用户决定暂不签名，不发布 v4.0.0）**：新增端到端运行（`scripts/v4_e2e_run.py`）、事件引擎
   （`research/event_engine.py`，45 例）、动态上下文选择（`research/context_selector.py`，45 例）、
   V4.0 展示页（`?version=4`）与发布门禁（`release/gate.py`，7 例）；第二轮补齐获取降级
   （`acquisition/fallback.py`，61 例）、模型规划适配（`research/model_planner.py`，64 例）、
