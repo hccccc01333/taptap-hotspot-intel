@@ -5,18 +5,18 @@
   "budget_cny": 0.5,
   "clues": [
     {
-      "title": "《明日方舟》制作组通讯#70期",
-      "url": "https://ak.hypergryph.com/news/0799",
+      "title": "《明日方舟》制作组通讯#71期",
+      "url": "https://ak.hypergryph.com/news/3029",
       "event_type": "patch",
-      "event_id": "daily_ark_comm70",
-      "note": "官方公告原文；与 research/cli.py 示例使用同一公开链接，仓库内可核对。"
+      "event_id": "daily_ark_comm71",
+      "note": "官方公告；固定基线线索，未替换时每日重跑同一页。"
     },
     {
-      "title": "《明日方舟》当日官方公告（占位线索，运行前替换）",
-      "url": "https://ak.hypergryph.com/news/REPLACE_WITH_TODAYS_NEWS_ID",
+      "title": "「星星不愿入睡」创作征集活动开启",
+      "url": "https://ak.hypergryph.com/news/8560",
       "event_type": "event",
-      "event_id": "daily_ark_news",
-      "note": "占位 URL：运行前替换为当日公开公告的 https 地址并同步改标题/event_id；未替换时该线索大概率抓取失败并记入 run.json，不影响其他线索。"
+      "event_id": "daily_ark_creation",
+      "note": "官方活动页；固定基线线索，用于验证每日链路。"
     }
   ]
 }

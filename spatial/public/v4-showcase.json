@@ -1,6 +1,6 @@
 {
   "schema": "v4-showcase-v1.0",
-  "generated_at": "2026-12-04T19:53:02+08:00",
+  "generated_at": "2026-12-04T20:40:12+08:00",
   "title": "V4.0 证据展示页",
   "source": {
     "kind": "repository_evidence",
@@ -22,7 +22,7 @@
       "packages_total": 12
     },
     "deliveries": {
-      "public_total": 14,
+      "public_total": 15,
       "research_total": 15
     },
     "evaluations": {
@@ -670,10 +670,10 @@
       "path": "spatial/public/v4-deliveries/index.json",
       "available": true,
       "schema": "v4-delivery-index-v0.1",
-      "generated_at": "2026-12-04T19:49:37+0800",
-      "total": 14,
-      "needs_review": 14,
-      "checks_passed": 14,
+      "generated_at": "2026-12-04T20:40:11+0800",
+      "total": 15,
+      "needs_review": 15,
+      "checks_passed": 15,
       "items": [
         {
           "event_id": "ark_71_roadmap_20261118",
@@ -847,6 +847,19 @@
         {
           "event_id": "ds_live_20261203",
           "title": "明日方舟 制作组通讯#70期",
+          "kind": "three_type",
+          "status": "needs_review",
+          "checks_passed": true,
+          "review_status": "needs_review",
+          "review_risks": [
+            "independent_fact_check_pending",
+            "human_approval_pending"
+          ],
+          "published_at": ""
+        },
+        {
+          "event_id": "v3_topic_c7fe2f46fd3102f02021",
+          "title": "曝《GTA6》预购销量远超COD 有望游戏史上最强首发",
           "kind": "three_type",
           "status": "needs_review",
           "checks_passed": true,

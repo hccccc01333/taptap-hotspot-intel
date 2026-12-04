@@ -135,6 +135,7 @@ flowchart LR
 | **真实裁判** | 12 条交付、DeepSeek 12 次调用、**10 条出分**、2 条解析失败原样保留；约 **¥0.085** |
 | **运行底座** | 调度状态机、重试/退避、崩溃恢复、`metrics.json` / `health.md`；回滚演练 **9/9** |
 | **网站默认入口** | **V4 交付首页（V4Home）**（2026-12-04 切换）；证据页 `?view=evidence`；V3 通过 `?version=3` 回滚 |
+| **每日运行** | `ArkIntelV4Daily` 已注册（每日 09:00）；V3 调度任务已停用，可回滚 |
 | **测试** | knowledge **92** · scripts **420** · research **561** · release **24**；另有 acquisition **519** / agent_v3 **477** / ops_eval **299** / migration **34** |
 | **生产后台** | **仍是 V3**（本地生产入口与 V3 数据库未迁移）；V4 交付全部 `draft / needs_review`，不自动发布、不迁移 |
 

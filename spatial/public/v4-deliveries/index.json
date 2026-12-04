@@ -1,6 +1,6 @@
 {
   "schema": "v4-delivery-index-v0.1",
-  "generated_at": "2026-12-04T19:49:37+0800",
+  "generated_at": "2026-12-04T20:40:11+0800",
   "deliveries": [
     {
       "event_id": "ark_71_roadmap_20261118",
@@ -205,6 +205,21 @@
       "checks_passed": true,
       "delivery": "ds_live_20261203/delivery.json",
       "preview": "ds_live_20261203/preview.html",
+      "review_status": "needs_review",
+      "review_risks": [
+        "independent_fact_check_pending",
+        "human_approval_pending"
+      ],
+      "published_at": ""
+    },
+    {
+      "event_id": "v3_topic_c7fe2f46fd3102f02021",
+      "title": "曝《GTA6》预购销量远超COD 有望游戏史上最强首发",
+      "kind": "three_type",
+      "status": "needs_review",
+      "checks_passed": true,
+      "delivery": "v3_topic_c7fe2f46fd3102f02021/delivery.json",
+      "preview": "v3_topic_c7fe2f46fd3102f02021/preview.html",
       "review_status": "needs_review",
       "review_risks": [
         "independent_fact_check_pending",
