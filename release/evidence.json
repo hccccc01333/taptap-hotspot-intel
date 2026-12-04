@@ -1,0 +1,48 @@
+{
+  "schema": "v4-release-evidence-v0.1",
+  "generated_at": "2026-12-04T13:35:00+08:00",
+  "tests": {
+    "green": true,
+    "ci_ref": "fe28637",
+    "suites": {
+      "knowledge": 71,
+      "scripts": 235,
+      "research": 350
+    }
+  },
+  "shadow": {
+    "pairs_total": 25,
+    "matched_total": 25,
+    "production_history_pairs": 6,
+    "benchmark_pairs": 19,
+    "v3_same_input_rerun": false,
+    "evidence": [
+      "docs_local/evaluations/v4.13-shadow6-20261204/summary.json",
+      "docs_local/evaluations/v4.13-bench-20261204/summary.json"
+    ]
+  },
+  "review": {
+    "human_reviewed_deliveries": 0,
+    "reviewer": null,
+    "note": "没有人工评审记录；自动检查通过不等于人工审核通过"
+  },
+  "production": {
+    "default": "V3",
+    "auto_publish": false,
+    "note": "V4 所有交付均为 draft/needs_review，不发布、不切换默认"
+  },
+  "rollback": {
+    "documented": true,
+    "doc": "docs/V4.14-发布门禁.md#回滚方案"
+  },
+  "cost_latency": {
+    "v4_cost_measured": false,
+    "v4_latency_measured": false,
+    "note": "V4 delivery.json 没有 cost/latency 字段；V3 侧口径也不统一"
+  },
+  "data": {
+    "raw_content_in_repo": false,
+    "internal_data": false,
+    "note": "原文只在 docs_local；无 TapTap 内部数据"
+  }
+}
