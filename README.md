@@ -152,6 +152,14 @@ flowchart LR
 </p>
 
 <p align="center">
+  <img src="docs/assets/v4-showcase.png" alt="V4.0 证据展示页：架构、知识、交付、评测与门禁" width="88%">
+</p>
+
+<p align="center">
+  <sub>V4.0 证据展示页（<code>?version=4</code>，2026-12-04 部署快照）：模块状态、知识库、交付、评测与发布门禁。</sub>
+</p>
+
+<p align="center">
   <a href="https://hccccc01333.github.io/taptap-hotspot-intel/"><b>🖥️ 打开网站</b></a> ·
   <a href="https://hccccc01333.github.io/taptap-hotspot-intel/?version=4"><b>🧭 打开 V4.0 展示页</b></a>
 </p>
