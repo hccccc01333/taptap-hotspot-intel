@@ -1,32 +1,18 @@
-<p align="center">
-  <img src="docs/assets/readme-hero.svg" alt="TapTap Hotspot Agent V4.0 — 从热点线索到增长创意的自主研究系统" width="100%">
-</p>
+<p align="center"><img src=".github/readme/hero.svg" alt="TapTap Hotspot: Signal to evidence" width="100%"></p>
 
-<p align="center">
-  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/"><b>打开网站（V4 默认）</b></a> ·
-  <a href="https://hccccc01333.github.io/taptap-hotspot-intel/?version=3"><b>V3 回滚入口</b></a> ·
-  <a href="docs/V4.0-发布说明.md">发布说明</a> ·
-  <a href="docs/V4_ARCHITECTURE.md">架构</a> ·
-  <a href="CHANGELOG.md">更新日志</a>
-</p>
+# TapTap Hotspot · 游戏热点情报
 
-<p align="center">
-  <a href="CHANGELOG.md"><img alt="version" src="https://img.shields.io/badge/version-4.0.0-087f8c"></a>
-  <a href="https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/pages.yml"><img alt="Pages" src="https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/pages.yml/badge.svg"></a>
-  <img alt="python" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
-  <img alt="license" src="https://img.shields.io/badge/license-MIT-2ea44f">
-</p>
+从公开讨论中发现游戏热点，核对来源，再把时间线、证据和疑点做成可以直接阅读的情报页。适合想快速判断一条游戏社区消息值不值得跟进的读者。
 
-> **V4 为网站默认入口（2026-12-04 切换），V3 通过 `?version=3` 回滚**
->
-> 打开网站即进入 **V4 交付首页**；证据页在 `?version=4&view=evidence`，V3 保留 `?version=3` 随时回滚。
-> 本地生产后台与 V3 数据库**未迁移**，生产默认仍是 V3。
-> `personal` 发布门禁 **8/8**（G4 真人评审 **waived**，保留未评估记录）；
-> `production` 口径仍 **7/8**，**企业生产验收不适用**，企业生产发布仍需 G4。
->
-> **统一迁移（V4 Unified Integration & Migration）进行中**：10 项迁移清单当前 **6 通过 / 4 部分 / 0 未完成**（只接管文本资产；TapTap 真人审批未进行），
-> 逐项证据见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md) · [V4.41 第一阶段收尾](docs/V4.41-迁移第一阶段收尾.md)，审计底稿见 [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md)。
+**[打开在线演示](https://hccccc01333.github.io/taptap-hotspot-intel/)** · [直接看证据页](https://hccccc01333.github.io/taptap-hotspot-intel/?version=4&view=evidence) · [本地运行](#快速开始)
+
+<img src="docs/assets/v4-showcase.png" alt="V4 证据展示页：来源、交付与评测" width="820">
+
+先在证据页找一条情报，打开引用，分别看**原帖说了什么、哪些说法有其他来源支持、哪些还不能确认**。这里展示的是公开来源研究，不是 TapTap 官方数据，也不是已验证的增长收益。
+
+[![CI](https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/ci.yml/badge.svg)](https://github.com/hccccc01333/taptap-hotspot-intel/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+
+---
 
 <details>
 <summary><b>目录</b>（点击展开）</summary>
@@ -157,7 +143,7 @@ flowchart LR
 </p>
 
 <p align="center">
-  <img src="docs/assets/v4-showcase.png" alt="V4.0 证据展示页：架构、知识、交付、评测与门禁" width="88%">
+  <a href="docs/assets/v4-showcase.png">查看 V4 证据展示原图</a>
 </p>
 
 <p align="center">
@@ -312,6 +298,21 @@ docs/                架构、实验、门禁、边界与逐版本记录
 
 ## 版本生命周期
 
+<details>
+<summary>展开 V3 / V4 回滚、迁移和验收状态</summary>
+
+> **V4 为网站默认入口（2026-12-04 切换），V3 通过 `?version=3` 回滚**
+>
+> 打开网站即进入 **V4 交付首页**；证据页在 `?version=4&view=evidence`，V3 保留 `?version=3` 随时回滚。
+> 本地生产后台与 V3 数据库**未迁移**，生产默认仍是 V3。
+> `personal` 发布门禁 **8/8**（G4 真人评审 **waived**，保留未评估记录）；
+> `production` 口径仍 **7/8**，**企业生产验收不适用**，企业生产发布仍需 G4。
+>
+> **统一迁移（V4 Unified Integration & Migration）进行中**：10 项迁移清单当前 **6 通过 / 4 部分 / 0 未完成**（只接管文本资产；TapTap 真人审批未进行），
+> 逐项证据见 [V4.40 迁移验收复核](docs/V4.40-迁移验收复核.md) · [V4.41 第一阶段收尾](docs/V4.41-迁移第一阶段收尾.md)，审计底稿见 [V4.30 统一迁移审计](docs/V4.30-统一迁移审计.md)。
+
+</details>
+
 | 阶段 | 任务 | 状态 |
 | :--- | :--- | :--- |
 | **V4.0** | 冻结核心架构，个人口径正式结项 | ✅ 已完成（2026-12-04） |
@@ -363,3 +364,5 @@ docs/                架构、实验、门禁、边界与逐版本记录
   <br>
   <sub>这是一个个人开源项目，不是 TapTap 官方项目。</sub>
 </p>
+
+<sub>[Project icon · SVG](.github/readme/icon.svg)</sub>
